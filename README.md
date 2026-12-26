@@ -2,7 +2,7 @@
 
 An open-source Qur'an study environment that runs entirely in the browser and is designed to be offline-first.
 
-Ayah is in early development. The basic reader works; reading settings and offline support are next. See the [design document](docs/design/SOFTWARE_DESIGN.md).
+Ayah is in early development. The basic reader works, with themes, text settings and resuming where you left off; offline support is next. See the [design document](docs/design/SOFTWARE_DESIGN.md).
 
 | Property | Status |
 |---|---|

@@ -20,9 +20,19 @@ const contentSecurityPolicy: Plugin = {
   ],
 }
 
+/** Waits with drawing until the script has set the reader's theme, so that no other theme flashes up. */
+const waitForTheme: Plugin = {
+  name: 'wait-for-theme',
+  apply: 'build',
+  transformIndexHtml: {
+    order: 'post',
+    handler: (html) => html.replace('<script type="module"', '<script type="module" blocking="render"'),
+  },
+}
+
 export default defineConfig({
   // Relative, so that the same build works on a custom domain and below a path.
   base: './',
-  plugins: [vue(), contentSecurityPolicy],
+  plugins: [vue(), contentSecurityPolicy, waitForTheme],
   build: { license: { fileName: 'licenses.md' } },
 })

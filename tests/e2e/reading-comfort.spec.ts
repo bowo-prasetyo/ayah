@@ -1,0 +1,175 @@
+import { AxeBuilder } from '@axe-core/playwright'
+import { expect, test, type Page } from '@playwright/test'
+
+const openSettings = (page: Page) => page.getByRole('button', { name: 'Display' }).click()
+const background = (page: Page) => page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor)
+const LIGHT = 'rgb(251, 252, 251)'
+const DARK = 'rgb(18, 24, 22)'
+
+/** The ayah just below the header, and how far its top is from the header. */
+const topAyah = (page: Page) =>
+  page.evaluate(() => {
+    const header = document.querySelector('.site-header')!.getBoundingClientRect().bottom
+    const ayahs = [...document.querySelectorAll('.ayahs li')]
+    return ayahs.findIndex((ayah) => ayah.getBoundingClientRect().bottom > header + 1) + 1
+  })
+
+test('follows the theme of the device until another one is chosen', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await page.goto('./#/1')
+  await expect.poll(() => background(page)).toBe(DARK)
+  await openSettings(page)
+  await page.getByLabel('Light').check()
+  await expect.poll(() => background(page)).toBe(LIGHT)
+  await page.reload()
+  await expect.poll(() => background(page)).toBe(LIGHT)
+  await openSettings(page)
+  await page.getByLabel('Device').check()
+  await expect.poll(() => background(page)).toBe(DARK)
+})
+
+test('keeps text size and line spacing after a reload, and can reset everything', async ({ page }) => {
+  const style = () =>
+    page.locator('.quran').first().evaluate((element) => {
+      const { fontSize, lineHeight } = getComputedStyle(element)
+      return { size: parseFloat(fontSize), spacing: Math.round((parseFloat(lineHeight) / parseFloat(fontSize)) * 10) / 10 }
+    })
+  await page.goto('./#/1')
+  await expect(page.locator('[data-ayah-text]')).toHaveCount(7)
+  const standard = await style()
+  expect(standard.spacing).toBe(2.8)
+
+  await openSettings(page)
+  await page.getByLabel('Arabic text size').press('ArrowRight')
+  await page.getByLabel('Wider').check()
+  await page.reload()
+  await expect(page.locator('[data-ayah-text]')).toHaveCount(7)
+  const changed = await style()
+  expect(changed.size).toBeCloseTo(standard.size * 1.1, 1)
+  expect(changed.spacing).toBe(3.9)
+
+  await openSettings(page)
+  await page.getByRole('button', { name: 'Reset and forget my place' }).click()
+  await expect.poll(style).toEqual(standard)
+  await page.goto('./#/')
+  await expect(page.locator('.surahs li')).toHaveCount(114)
+  await expect(page.getByRole('link', { name: 'Continue reading' })).toHaveCount(0)
+})
+
+test('continues at the ayah that was being read', async ({ page }) => {
+  await page.goto('./')
+  await expect(page.locator('.surahs li')).toHaveCount(114)
+  await expect(page.getByRole('link', { name: 'Continue reading' })).toHaveCount(0)
+
+  await page.goto('./#/2')
+  await expect(page.locator('[data-ayah-text]')).toHaveCount(286)
+  await page.locator('#ayah-100').evaluate((ayah) => ayah.scrollIntoView())
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('ayah:position'))).toBe('{"surah":2,"ayah":100}')
+
+  // Opening the place again must not move it, also when done repeatedly.
+  for (let visit = 0; visit < 3; visit++) {
+    await page.goto('./#/')
+    await page.reload()
+    await page.getByRole('link', { name: 'Continue reading Al-Baqara, ayah 100' }).click()
+    await expect(page.locator('#ayah-100')).toBeFocused()
+    await page.waitForTimeout(300) // longer than the delay before a position is saved
+    expect(await topAyah(page)).toBe(100)
+  }
+})
+
+test('keeps the place in the last ayahs, which cannot reach the top', async ({ page }) => {
+  await page.goto('./#/2/286')
+  await expect(page.locator('#ayah-286')).toBeFocused()
+  await page.waitForTimeout(300)
+  await page.goto('./#/')
+  await expect(page.getByRole('link', { name: 'Continue reading Al-Baqara, ayah 286' })).toBeVisible()
+})
+
+test('stays at the same ayah when the text changes size', async ({ page }) => {
+  await page.goto('./#/2/150')
+  await expect(page.locator('#ayah-150')).toBeFocused()
+  const before = await page.evaluate(() => window.scrollY)
+  await openSettings(page)
+  await page.getByLabel('Arabic text size').focus()
+  expect(await page.evaluate(() => window.scrollY), 'opening the settings must not move the text').toBe(before)
+  for (const key of ['End', 'Home']) {
+    await page.getByLabel('Arabic text size').press(key)
+    await page.waitForTimeout(300)
+    expect(await topAyah(page), key).toBe(150)
+  }
+  await page.getByLabel('Wider').check()
+  await page.waitForTimeout(300)
+  expect(await topAyah(page)).toBe(150)
+  expect(await page.evaluate(() => localStorage.getItem('ayah:position'))).toBe('{"surah":2,"ayah":150}')
+})
+
+test('works when the browser blocks storage', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', { get: () => { throw new DOMException('Blocked', 'SecurityError') } })
+  })
+  await page.goto('./#/2/255')
+  await expect(page.locator('#ayah-255')).toBeFocused()
+  await openSettings(page)
+  await page.getByLabel('Dark').check()
+  await expect.poll(() => background(page)).toBe(DARK)
+})
+
+test('has room for every mark between lines, and for every word on a narrow screen', async ({ page, request, baseURL }, { project }) => {
+  test.skip(project.name !== 'phone', 'The measurements do not depend on the project')
+  const words = new Set<string>()
+  const files = Array.from({ length: 114 }, (_, index) => `${String(index + 1).padStart(3, '0')}.json`)
+  const surahs = await Promise.all(
+    files.map(async (file) => (await (await request.get(`${baseURL}data/quran/surahs/${file}`)).json()) as { ayahs: string[] }),
+  )
+  for (const { ayahs } of surahs) {
+    for (const [index, text] of ayahs.entries()) {
+      const parts = text.split(' ')
+      const number = String(index + 1).replace(/\d/g, (digit) => String.fromCharCode(0x660 + Number(digit)))
+      parts.push(`${parts.pop()}\u00A0\u06DD${number}`) // the end-of-ayah sign stays with the last word
+      parts.forEach((word) => words.add(word))
+    }
+  }
+
+  await page.addInitScript(() => localStorage.setItem('ayah:preferences', '{"textSize":200}'))
+  await page.setViewportSize({ width: 320, height: 640 })
+  await page.goto('./#/2')
+  await expect(page.locator('[data-ayah-text]')).toHaveCount(286)
+  const measured = await page.evaluate((list) => document.fonts.ready.then(() => {
+    const context = document.createElement('canvas').getContext('2d')!
+    context.font = '1000px "Amiri Quran"'
+    const largest = { above: 0, below: 0, width: 0 }
+    for (const word of list) {
+      const size = context.measureText(word)
+      largest.above = Math.max(largest.above, size.actualBoundingBoxAscent / 1000)
+      largest.below = Math.max(largest.below, size.actualBoundingBoxDescent / 1000)
+      largest.width = Math.max(largest.width, size.width / 1000)
+    }
+    const paragraph = document.querySelector('.ayahs .quran')!
+    const { fontSize, lineHeight } = getComputedStyle(paragraph)
+    const em = parseFloat(fontSize)
+    return { ...largest, lineSpacing: parseFloat(lineHeight) / em, available: paragraph.clientWidth / em }
+  }), [...words])
+
+  expect(measured.above).toBeGreaterThan(1.5) // the marks were really measured
+  expect(measured.above + measured.below).toBeLessThanOrEqual(measured.lineSpacing)
+  expect(measured.width).toBeLessThanOrEqual(measured.available)
+})
+
+for (const theme of ['light', 'dark']) {
+  test(`settings are accessible and fit a narrow screen: ${theme}`, async ({ page }) => {
+    await page.addInitScript((value) => localStorage.setItem('ayah:preferences', JSON.stringify({ theme: value })), theme)
+    for (const path of ['./#/', './#/2/3', './#/about']) {
+      await page.goto(path)
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+      await expect(page.getByText('Loading…')).toHaveCount(0)
+      expect((await new AxeBuilder({ page }).analyze()).violations, path).toEqual([])
+    }
+    await page.setViewportSize({ width: 320, height: 480 })
+    await openSettings(page)
+    const panel = page.getByRole('region', { name: 'Display settings' })
+    await expect(panel).toBeInViewport({ ratio: 1 })
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+    await page.keyboard.press('Escape')
+    await expect(panel).toBeHidden()
+  })
+}

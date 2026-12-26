@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { nextTick, useTemplateRef } from 'vue'
 import { RouterLink, RouterView, useRouter } from 'vue-router'
+import DisplaySettings from './components/DisplaySettings.vue'
 
 const main = useTemplateRef('main')
 
@@ -17,11 +18,14 @@ useRouter().afterEach(async (to, from) => {
   <!-- A button, because the address after "#" belongs to the router. -->
   <button class="skip" type="button" @click="main?.focus()">Skip to content</button>
   <header class="site-header">
-    <RouterLink class="brand" to="/">Ayah</RouterLink>
-    <nav aria-label="Main">
-      <RouterLink to="/">Surahs</RouterLink>
-      <RouterLink to="/about">About the text</RouterLink>
-    </nav>
+    <div class="bar">
+      <RouterLink class="brand" to="/">Ayah</RouterLink>
+      <nav aria-label="Main">
+        <RouterLink to="/">Surahs</RouterLink>
+        <RouterLink to="/about">About</RouterLink>
+      </nav>
+      <DisplaySettings />
+    </div>
   </header>
   <main ref="main" tabindex="-1">
     <RouterView />

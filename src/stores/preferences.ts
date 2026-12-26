@@ -1,0 +1,60 @@
+import { reactive, shallowRef, watch } from 'vue'
+import { DEFAULTS, parsePosition, parsePreferences } from '../services/preferences.ts'
+import type { AyahRef } from '../types/quran.ts'
+
+const PREFERENCES_KEY = 'ayah:preferences'
+const POSITION_KEY = 'ayah:position'
+
+// Storage can be blocked or full. Reading must still work, so nothing is saved in that case.
+const read = (key: string) => {
+  try {
+    return localStorage.getItem(key)
+  } catch {
+    return null
+  }
+}
+const write = (key: string, value: unknown) => {
+  try {
+    if (value === null) localStorage.removeItem(key)
+    else localStorage.setItem(key, JSON.stringify(value))
+  } catch {
+    // See above.
+  }
+}
+
+export const preferences = reactive(parsePreferences(read(PREFERENCES_KEY)))
+
+/** Where the reader last was. */
+export const position = shallowRef<AyahRef | null>(parsePosition(read(POSITION_KEY)))
+
+export function savePosition(value: AyahRef) {
+  position.value = value
+  write(POSITION_KEY, value)
+}
+
+/** Shows the preferences on the page. The stylesheet does the rest. */
+function apply() {
+  const { dataset, style } = document.documentElement
+  dataset.theme = preferences.theme
+  dataset.lineSpacing = preferences.lineSpacing
+  style.setProperty('--text-size', String(preferences.textSize / 100))
+}
+
+apply()
+
+// After component updates ("post"), so that the reader can note its place before the text changes.
+watch(
+  preferences,
+  () => {
+    apply()
+    write(PREFERENCES_KEY, preferences)
+  },
+  { flush: 'post' },
+)
+
+/** Restores the defaults and removes everything that was saved on this device. */
+export function clearSavedData() {
+  Object.assign(preferences, DEFAULTS)
+  position.value = null
+  write(POSITION_KEY, null)
+}

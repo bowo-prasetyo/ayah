@@ -4,6 +4,7 @@ import { RouterLink } from 'vue-router'
 import LoadError from '../components/LoadError.vue'
 import SurahNavigation from '../components/SurahNavigation.vue'
 import { loadMetadata, loadSurah } from '../services/quran-data.ts'
+import { useReadingPlace } from '../composables/useReadingPlace.ts'
 import { arabicNumber, splitBasmalah } from '../services/surah-text.ts'
 import type { SurahInfo } from '../types/quran.ts'
 
@@ -23,6 +24,8 @@ const ayahExists = computed(() => props.ayah === null || (props.ayah >= 1 && pro
 const neighbour = (offset: number) => loaded.value?.surahs[props.surah - 1 + offset]
 const previous = computed(() => neighbour(-1))
 const next = computed(() => neighbour(1))
+
+const { settle } = useReadingPlace(() => props.surah)
 
 async function load() {
   const { surah } = props
@@ -47,12 +50,18 @@ async function load() {
 }
 
 async function showAyah() {
-  if (status.value !== 'ready' || props.ayah === null || !ayahExists.value) return
+  if (status.value !== 'ready') return
   await nextTick()
+  if (props.ayah === null || !ayahExists.value) {
+    settle(1)
+    return
+  }
   await document.fonts.ready // the position changes when the font arrives
   const target = document.getElementById(`ayah-${props.ayah}`)
-  target?.scrollIntoView({ block: 'center' })
-  target?.focus({ preventScroll: true })
+  if (!target) return
+  target.scrollIntoView()
+  target.focus({ preventScroll: true })
+  settle(props.ayah)
 }
 
 watch(() => props.surah, load, { immediate: true })
