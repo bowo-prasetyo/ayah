@@ -8,7 +8,7 @@
 **Deployment:** Static website / Progressive Web Application (PWA)  
 **Proposed frontend:** Vue 3 + TypeScript  
 **Application license:** MIT  
-**Version:** 0.5.0  
+**Version:** 0.5.1  
 **Date:** December 2026
 
 ---
@@ -836,6 +836,8 @@ All font files must be distributed with their respective license files.
 
 Font rendering must be tested across supported browsers and operating systems.
 
+Automated tests check that the bundled font has every character of the Uthmani text, and that Chromium draws the text with no other font. They do not show that every mark is positioned correctly. That needs review by someone qualified in Qur'anic orthography.
+
 ---
 
 # 8. Dataset Licensing and Provenance Policy
@@ -905,6 +907,8 @@ The application's MIT license must not be presented as overriding third-party da
 # 9. Offline-First Requirements
 
 Offline operation is a core requirement rather than an optional enhancement.
+
+**Status:** Not yet implemented. The reader keeps downloaded data only in memory, until the page is closed or reloaded. This section describes the intended behavior. Offline support will be recorded as implemented when a browser test reads a surah with network access disabled.
 
 ## 9.1 Initial Installation
 
@@ -1060,6 +1064,8 @@ Test current versions of:
 - Safari.
 
 Include desktop and mobile viewport testing.
+
+Test the build at the root of a domain and below a path such as `/ayah/`, on a server that answers 404 for unknown addresses.
 
 Arabic rendering must receive dedicated cross-browser testing.
 
@@ -1462,6 +1468,6 @@ The following decisions should be established before implementation:
 The following questions are still open:
 
 1. Which printing of the Medina Mushaf page numbers should follow.
-2. Review of ayah 17:7, the four recorded encoding differences, and the comparison rules by someone qualified in Qur'anic orthography.
+2. Review of ayah 17:7, the four recorded encoding differences, the comparison rules, and the drawing of the text in Amiri Quran by someone qualified in Qur'anic orthography.
 
 **End of Design Document**

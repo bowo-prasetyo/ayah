@@ -1,18 +1,22 @@
 import { defineConfig, devices } from '@playwright/test'
 
+const root = 'http://localhost:4173/'
+const nested = 'http://localhost:4174/ayah/'
+
+// Tests open relative addresses ("./#/1"), because "/" would leave the nested path.
 export default defineConfig({
   testDir: 'tests/e2e',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
-  use: { baseURL: 'http://localhost:4173' },
   webServer: {
-    command: 'npm run build && npm run preview -- --port 4173 --strictPort',
-    url: 'http://localhost:4173',
+    command: 'npm run build && node tests/e2e/server.ts',
+    url: root,
     // A server that is already running could be serving an old build.
     reuseExistingServer: false,
   },
   projects: [
-    { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
-    { name: 'phone', use: { ...devices['Pixel 7'] } },
+    { name: 'desktop', use: { ...devices['Desktop Chrome'], baseURL: root } },
+    { name: 'phone', use: { ...devices['Pixel 7'], baseURL: root } },
+    { name: 'nested', use: { ...devices['Desktop Chrome'], baseURL: nested } },
   ],
 })
