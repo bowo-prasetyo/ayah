@@ -49,6 +49,8 @@ These have not been clarified with the Tanzil Project. This notice does not inte
 1. CC BY 3.0 normally permits adaptations, but the terms above do not allow the text to be changed.
 2. The terms above allow use in "any website or application", while the project's [FAQ](https://tanzil.net/docs/faq) says of its resources: "They are available for non-commercial purposes."
 
+Ayah itself does not depend on the answers: it never changes the text, and it is free, with no advertising, paid features, or sponsorship.
+
 If you reuse this text, and especially if you plan to change it or use it commercially, check the terms with the Tanzil Project yourself.
 
 ## Tanzil Qur'an Metadata

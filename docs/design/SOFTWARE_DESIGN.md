@@ -8,7 +8,7 @@
 **Deployment:** Static website / Progressive Web Application (PWA)  
 **Proposed frontend:** Vue 3 + TypeScript  
 **Application license:** MIT  
-**Version:** 0.3.0  
+**Version:** 0.4.0  
 **Date:** December 2026
 
 ---
@@ -85,6 +85,7 @@ The initial project will not implement:
 - AI-generated tafsir.
 - Automated religious rulings (fatwas).
 - Online payment or subscription systems.
+- Advertising, paid features, or sponsorship.
 - Streaming audio services.
 
 Audio playback may be considered later using locally bundled or user-imported audio files, subject to their respective licenses.
@@ -639,7 +640,13 @@ The copyright notice in each file contains the year of download. A later downloa
 6. Include attribution in the application.
 7. Provide a link to Tanzil.
 
-The application may generate separate search-normalized representations without modifying the original dataset.
+The application may generate separate search-normalized representations without modifying the original dataset. These exist only in memory while searching or comparing. They are never displayed, stored, or distributed as Qur'an text.
+
+**Project decisions on Tanzil's terms:**
+
+- **The text is never modified.** Ayah does not rely on the adaptation right that CC BY 3.0 normally grants, so the relationship between that label and the no-modification condition does not affect it. Presentation, such as showing the basmalah on its own line or hiding words for memorization, must not alter the data.
+- **Ayah is non-commercial.** It is free, with no advertising, paid features, or sponsorship. This fits even the narrower statement in Tanzil's FAQ. Any change to this decision requires reviewing Tanzil's terms first.
+- **Others may have different needs.** The MIT license allows commercial use of Ayah's code, but it does not cover Tanzil's text. Anyone reusing the text must follow Tanzil's terms, and the license note in `public/data/quran/README.md` says so.
 
 ## 7.2 Qur'an Metadata
 
@@ -943,7 +950,7 @@ Ayah should collect no personal information.
 - No accounts.
 - No authentication.
 - No analytics trackers.
-- No advertising networks.
+- No advertising of any kind.
 - No external API calls.
 - No remote database.
 - No transmission of personal notes.
@@ -1351,7 +1358,7 @@ Future success will be measured by the quality of the study environment, accessi
 | Incorrect Arabic transcription | Use verified source data and checksums, and compare with an independent text |
 | A different reading or numbering is mistaken for an error | State the reading tradition and numbering system |
 | A provider's classification is taken as a ruling | Record the source of each classification and show it neutrally |
-| Unclear license terms | Quote the terms, record open questions, and ask the provider |
+| Unclear license terms | Quote the terms, never modify the text, remain non-commercial, and tell others who reuse the data to check the terms |
 | Translation licensing problems | Require explicit licensing verification |
 | Inaccurate linguistic annotations | Identify annotation provenance and confidence |
 | Offline storage limitations | Allow dataset selection and export |
@@ -1447,11 +1454,12 @@ The following decisions should be established before implementation:
 13. Export and import will ship together with notes and bookmarks.
 14. The first public release will be limited to Phases 1 to 4.
 15. The text follows Hafs 'an Asim with Kufan ayah numbering, and the application will say so.
+16. Tanzil's text will never be modified.
+17. Ayah will have no advertising, paid features, or sponsorship.
 
 The following questions are still open:
 
 1. Which printing of the Medina Mushaf page numbers should follow.
-2. How Tanzil's CC BY 3.0 label relates to its no-modification condition, and whether commercial use is permitted.
-3. Review of ayah 17:7, and of the comparison rules, by someone qualified in Qur'anic orthography.
+2. Review of ayah 17:7, and of the comparison rules, by someone qualified in Qur'anic orthography.
 
 **End of Design Document**
