@@ -35,6 +35,17 @@ export const logo = (onDark: boolean) =>
       `<path fill="${onDark ? inkOnDark : ink}" d="${WORD}${ARABIC_WORD}"/>`,
   )
 
+/** The picture that GitHub and others show with a link to the repository, 1280 by 640 pixels. */
+export const socialPreview = svg(
+  '0 0 1280 640',
+  `<path fill="${indigo}" d="M0 0h1280v640H0z"/>` +
+    `<g transform="translate(71 112) scale(6.5)"><path fill="none" stroke="${gold}" stroke-width="1.2" d="${MEDALLION}"/>${letter}</g>` +
+    `<path fill="${paper}" transform="translate(271 144) scale(3.8)" d="${WORD}${ARABIC_WORD}"/>` +
+    `<g fill="${paper}" font-family="system-ui, sans-serif">` +
+    `<text x="551" y="446" font-size="38" font-weight="600">A free, open-source Qur’an reader</text>` +
+    `<text x="551" y="502" font-size="30">Works offline. No accounts, ads or tracking.</text></g>`,
+)
+
 /** Files that are written as they are. The others are drawn from these by a browser. */
 export const SVG_FILES: Readonly<Record<string, string>> = {
   'public/icons/icon.svg': favicon,

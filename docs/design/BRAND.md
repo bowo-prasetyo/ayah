@@ -17,6 +17,7 @@ The design follows the project's principles: the Qur'an comes first, the interfa
 |---|---|
 | `docs/brand/logo.svg`, `logo-on-dark.svg` | Mark and name, on light and on dark backgrounds |
 | `docs/brand/mark.svg` | Mark alone, where the name is nearby or space is short |
+| `docs/brand/social-preview.png` | Links to the repository. GitHub has no copy of its own: after a change, upload it in the repository's settings, under Social preview |
 | `public/icons/icon.svg`, `public/favicon.ico` | Browser tabs. The SVG becomes lighter on dark tabs |
 | `public/icons/icon-*.png` | Installed application |
 | `public/icons/maskable-512.png`, `apple-touch-icon.png` | Home screens, which cut the icon into their own shape |
