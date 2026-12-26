@@ -266,6 +266,10 @@ main :is(li, a, button, input, select) {
   color: var(--muted);
 }
 
+.site-footer p {
+  margin: 0.5rem 0 0;
+}
+
 /* Surah list */
 
 .continue {
@@ -339,6 +343,24 @@ main :is(li, a, button, input, select) {
 
 .arabic-name {
   font-size: 1.25rem;
+}
+
+/* New version */
+
+.update {
+  position: fixed;
+  z-index: 1;
+  inset: auto 1rem 1rem;
+  max-width: 24rem;
+  margin-inline: auto;
+  padding: 1rem;
+  border: 1px solid var(--muted);
+  border-radius: 0.4rem;
+  background: var(--background);
+}
+
+.update p {
+  margin: 0 0 0.75rem;
 }
 
 /* Reader */

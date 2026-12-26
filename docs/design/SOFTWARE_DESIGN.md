@@ -8,7 +8,7 @@
 **Deployment:** Static website / Progressive Web Application (PWA)  
 **Proposed frontend:** Vue 3 + TypeScript  
 **Application license:** MIT  
-**Version:** 0.6.1  
+**Version:** 0.7.0  
 **Date:** December 2026
 
 ---
@@ -907,7 +907,7 @@ The application's MIT license must not be presented as overriding third-party da
 
 Offline operation is a core requirement rather than an optional enhancement.
 
-**Status:** Not yet implemented. The reader keeps downloaded data only in memory, until the page is closed or reloaded. This section describes the intended behavior. Offline support will be recorded as implemented when a browser test reads a surah with network access disabled.
+**Status:** Implemented for reading. During the first visit, a service worker saves the application, its font, and all 114 surahs, or nothing at all. The page says that it is ready only after that. Browser tests shut the server down and then read surahs that were never opened, at the root of a domain and below a path. They run in Chromium only. Translations, search, and personal data are not implemented yet.
 
 ## 9.1 Initial Installation
 
@@ -919,7 +919,7 @@ When users first open the application online:
 - Cache required fonts.
 - Initialize local storage.
 - Register the service worker.
-- Request persistent storage.
+- Request persistent storage, once there are notes to protect.
 
 ## 9.2 Subsequent Operation
 
@@ -941,6 +941,8 @@ The application must clearly identify which datasets are installed locally.
 Dataset updates must never silently replace a user's original source data or personal information.
 
 Updates should be versioned and validated.
+
+A new version of the application is saved completely in the background. The old version stays in use until the reader loads the new one or closes every tab of Ayah.
 
 ---
 
@@ -1466,6 +1468,7 @@ The following decisions should be established before implementation:
 20. Display settings and the last reading position are kept in localStorage, because they are small, must be available before the first drawing, and can be lost without harm. Notes, bookmarks, and reading history will use IndexedDB.
 21. The Arabic line spacing is never below 2.8 times the text size. Marks in Amiri Quran reach 1.82 em above and 0.95 em below the baseline, so tighter lines could touch.
 22. The Qur'an text is not shown until Amiri Quran has loaded, because other fonts can draw its marks incorrectly. If the font fails or takes longer than 10 seconds, the reader sees an explanation and can try again. Showing the text in a font of the device is possible only as an explicit choice, with a warning, because some browsers block web fonts (for example in Lockdown Mode on iPhone).
+23. The service worker comes from Workbox through the Vite PWA plugin. It saves only what the application uses, so not the original datasets or data for features that do not exist yet.
 
 The following questions are still open:
 

@@ -2,14 +2,14 @@
 
 An open-source Qur'an study environment that runs entirely in the browser and is designed to be offline-first.
 
-Ayah is in early development. The basic reader works, with themes, text settings and resuming where you left off; offline support is next. See the [design document](docs/design/SOFTWARE_DESIGN.md).
+Ayah is in early development. The basic reader works, with themes, text settings, resuming where you left off, and offline reading. See the [design document](docs/design/SOFTWARE_DESIGN.md).
 
 | Property | Status |
 |---|---|
 | Client-only, with no application server | Implemented |
 | No external application API | Implemented |
-| Works offline | Not yet implemented: reading needs a connection |
-| Offline-first | Intended architecture, not yet demonstrated |
+| Works offline | Implemented for everything the reader does, after the first complete visit. Tested in Chromium only |
+| Offline-first | Demonstrated for reading. Later features must meet the same requirement |
 
 Every change to `main` that passes the tests is published at <https://bowo-prasetyo.github.io/ayah/>.
 

@@ -69,4 +69,4 @@ If you reuse this text, and especially if you plan to change it or use it commer
 
 ## Libraries
 
-The build writes the licenses of the libraries it bundles to `licenses.md`, which the "About the text" page links to.
+The build writes the licenses of the libraries it bundles to `licenses.md`, which the "About the text" page links to. The service worker contains [Workbox](https://github.com/GoogleChrome/workbox), under the MIT License in `public/workbox-license.txt`.

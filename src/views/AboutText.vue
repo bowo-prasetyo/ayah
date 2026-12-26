@@ -60,6 +60,17 @@ load()
         >
       </p>
 
+      <h2>Offline reading and installation</h2>
+      <p>
+        Ayah saves the whole Qur'an, its font and the application on your device during the first visit. The bottom of
+        every page says when it is ready to read offline. Browsers can delete this data, for example after a long time
+        without a visit. Ayah then saves it again when you are online.
+      </p>
+      <p>
+        To open Ayah like an app, use “Add to Home Screen” or “Install” in the menu of your browser. On iPhone and iPad,
+        it is in the Share menu.
+      </p>
+
       <h2>Terms and licenses</h2>
       <p>Tanzil's text may be copied, but it must not be changed. Its notice reads:</p>
       <pre tabindex="0" aria-label="Tanzil copyright notice">{{ notice }}</pre>
@@ -68,7 +79,8 @@ load()
         The Arabic text is set in Amiri Quran, under the
         <a :href="`${base}fonts/amiri-quran/OFL.txt`">SIL Open Font License</a>. Ayah's own code is
         <a href="https://github.com/bowo-prasetyo/ayah">open source</a> under the MIT License, which does not cover the
-        Qur'an text. <a :href="`${base}licenses.md`">Licenses of the libraries used</a>
+        Qur'an text. <a :href="`${base}licenses.md`">Licenses of the libraries used</a> and
+        <a :href="`${base}workbox-license.txt`">of Workbox</a>
       </p>
     </template>
     <p v-else class="message">Loading…</p>

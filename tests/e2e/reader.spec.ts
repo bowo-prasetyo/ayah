@@ -1,17 +1,6 @@
 import { AxeBuilder } from '@axe-core/playwright'
 import { expect, test, type CDPSession, type Page } from '@playwright/test'
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
-
-const quran = join(import.meta.dirname, '../../public/data/quran')
-
-/** Tanzil's original file, read without the generator or the app's own code. */
-const original = new Map<number, string[]>()
-for (const line of readFileSync(join(quran, 'source/tanzil-uthmani.txt'), 'utf8').split('\n')) {
-  const [surah, , text] = line.split('|')
-  if (!text) continue
-  original.set(Number(surah), [...(original.get(Number(surah)) ?? []), text])
-}
+import { original } from './original.ts'
 
 /** The Qur'an text on screen, with the basmalah line put back in front of ayah 1. */
 const textOnScreen = (page: Page) =>
@@ -116,29 +105,35 @@ test('credits Tanzil on every page and states the reading tradition', async ({ p
   }
 })
 
-for (const path of ['./', './#/2/255', './#/about', './#/115']) {
-  test(`is accessible, fits the screen and stays private: ${path}`, async ({ page, baseURL }) => {
-    const problems: string[] = []
-    page.on('request', (request) => {
-      if (!request.url().startsWith(baseURL!)) problems.push(`request outside the site: ${request.url()}`)
-    })
-    page.on('console', (message) => {
-      if (message.type() === 'error') problems.push(message.text())
-    })
-    page.on('pageerror', (error) => problems.push(error.message))
+test.describe('with the service worker', () => {
+  test.use({ serviceWorkers: 'allow' })
 
-    await page.goto(path)
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-    await expect(page.getByText('Loading…')).toHaveCount(0)
-    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+  for (const path of ['./', './#/2/255', './#/about', './#/115']) {
+    test(`is accessible, fits the screen and stays private: ${path}`, async ({ page, context, baseURL }) => {
+      const problems: string[] = []
+      // The context also reports requests of the service worker, which saves the application.
+      context.on('request', (request) => {
+        if (!request.url().startsWith(baseURL!)) problems.push(`request outside the site: ${request.url()}`)
+      })
+      page.on('console', (message) => {
+        if (message.type() === 'error') problems.push(message.text())
+      })
+      page.on('pageerror', (error) => problems.push(error.message))
 
-    await page.setViewportSize({ width: 320, height: 640 })
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
-    expect(overflow).toBe(0)
-    // Browsers do not report a missing icon to the page.
-    const icon = await page.locator('link[rel=icon]').evaluate((link: HTMLLinkElement) => link.href)
-    expect(icon.startsWith(baseURL!)).toBe(true)
-    expect((await page.request.get(icon)).status()).toBe(200)
-    expect(problems).toEqual([])
-  })
-}
+      await page.goto(path)
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+      await expect(page.getByText('Loading…')).toHaveCount(0)
+      await expect(page.getByText('Ready to read offline.')).toBeVisible()
+      expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+
+      await page.setViewportSize({ width: 320, height: 640 })
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+      expect(overflow).toBe(0)
+      // Browsers do not report a missing icon to the page.
+      const icon = await page.locator('link[rel=icon]').evaluate((link: HTMLLinkElement) => link.href)
+      expect(icon.startsWith(baseURL!)).toBe(true)
+      expect((await page.request.get(icon)).status()).toBe(200)
+      expect(problems).toEqual([])
+    })
+  }
+})
