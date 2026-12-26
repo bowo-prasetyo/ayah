@@ -8,6 +8,8 @@ export default defineConfig({
   testDir: 'tests/e2e',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
+  // Service workers hide requests from the tests. Only offline.spec.ts, which is about them, allows them.
+  use: { serviceWorkers: 'block' },
   webServer: {
     command: 'npm run build && node tests/e2e/server.ts',
     url: root,

@@ -1,19 +1,23 @@
 import { createRouter, createWebHashHistory } from 'vue-router'
+import AboutText from './views/AboutText.vue'
+import NotFound from './views/NotFound.vue'
 import SurahList from './views/SurahList.vue'
+import SurahReader from './views/SurahReader.vue'
 
 export const router = createRouter({
   // Hash addresses work offline and on static hosting without server rules.
   history: createWebHashHistory(),
+  // Not loaded on demand: after an update, an open tab could no longer find the files of its version.
   routes: [
     { path: '/', name: 'surahs', component: SurahList },
     {
       path: '/:surah(\\d+)/:ayah(\\d+)?',
       name: 'reader',
-      component: () => import('./views/SurahReader.vue'),
+      component: SurahReader,
       props: ({ params }) => ({ surah: Number(params.surah), ayah: params.ayah ? Number(params.ayah) : null }),
     },
-    { path: '/about', name: 'about', component: () => import('./views/AboutText.vue') },
-    { path: '/:path(.*)*', name: 'not-found', component: () => import('./views/NotFound.vue') },
+    { path: '/about', name: 'about', component: AboutText },
+    { path: '/:path(.*)*', name: 'not-found', component: NotFound },
   ],
   scrollBehavior(to, from, savedPosition) {
     if (savedPosition) return savedPosition

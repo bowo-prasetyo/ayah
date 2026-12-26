@@ -3,8 +3,8 @@ import type { GeneratedMetadata, SurahFile } from '../types/quran.ts'
 const cache = new Map<string, Promise<unknown>>()
 
 /**
- * Loads a generated data file once. The cache is only in memory: it is lost when the page is closed
- * or reloaded, and does not make the reader work offline. A failed request is not remembered, so it can be retried.
+ * Loads a generated data file once. This cache is only in memory. For offline reading, the service
+ * worker answers the requests from the files it has saved. A failed request is not remembered, so it can be retried.
  */
 function load<T>(path: string): Promise<T> {
   const cached = cache.get(path)

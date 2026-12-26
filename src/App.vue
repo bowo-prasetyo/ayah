@@ -2,6 +2,8 @@
 import { nextTick, useTemplateRef } from 'vue'
 import { RouterLink, RouterView, useRouter } from 'vue-router'
 import DisplaySettings from './components/DisplaySettings.vue'
+import OfflineStatus from './components/OfflineStatus.vue'
+import UpdateNotice from './components/UpdateNotice.vue'
 
 const main = useTemplateRef('main')
 
@@ -33,5 +35,7 @@ useRouter().afterEach(async (to, from) => {
   <footer class="site-footer">
     Qur'an text from the <a href="https://tanzil.net/">Tanzil Project</a>, in the transmission of Hafs 'an Asim.
     <RouterLink to="/about">About the text</RouterLink>
+    <OfflineStatus />
   </footer>
+  <UpdateNotice />
 </template>

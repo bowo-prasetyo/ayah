@@ -28,7 +28,7 @@ test('shows no text while the font is on its way, and explains it after ten seco
   await page.clock.install()
   await page.route(FONT, () => {}) // never answered
   const surah = page.waitForResponse('**/surahs/011.json')
-  await page.goto('./#/11/41')
+  await page.goto('./#/11/41', { waitUntil: 'commit' }) // without the font, loading never ends
   await surah
   await page.clock.runFor(9_000)
   await expect(page.getByText('Loading…')).toBeVisible()
