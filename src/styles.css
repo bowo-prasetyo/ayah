@@ -1,11 +1,18 @@
 :root {
   color-scheme: light dark;
-  --background: light-dark(#fbfcfb, #121816);
-  --surface: light-dark(#eff4f1, #1d2623);
-  --text: light-dark(#17211e, #e4eae7);
-  --muted: light-dark(#56645f, #a5b2ad);
-  --line: light-dark(#d5dfda, #2e3a36);
-  --accent: light-dark(#1d5b4f, #8accbb);
+  /* Ink, paper and gold: docs/design/BRAND.md. Blue is for actions, gold for a place in the text. */
+  --background: light-dark(#fcfbf8, #12151e);
+  --surface: light-dark(#f0f1f6, #1d2230);
+  --highlight: light-dark(#faf1dc, #2b2517);
+  --text: light-dark(#1a1e2b, #e8e5dd);
+  --muted: light-dark(#565b6e, #a7abba);
+  --line: light-dark(#dcdde4, #2f3547);
+  --accent: light-dark(#23407e, #a9bff2);
+  --gold: light-dark(#85590c, #dfb765);
+  /* The logo keeps its own colours in both themes, except that the medallion is lighter on dark. */
+  --logo-medallion: light-dark(#23407e, #3f60b1);
+  --logo-madda: #e3b04f;
+  --logo-alef: #fcfbf8;
   --width: 50rem;
   --header: 3.75rem;
   /* Marks reach 1.82 em above and 0.95 em below the baseline: with less, two lines could touch. */
@@ -151,9 +158,32 @@ main {
   text-decoration-thickness: 2px;
 }
 
-.brand {
-  font-size: 1.25rem;
-  font-weight: 700;
+.site-header .brand {
+  color: var(--text);
+}
+
+.logo {
+  height: 2.25rem;
+  fill: currentColor;
+}
+
+.logo-medallion {
+  fill: var(--logo-medallion);
+}
+
+.logo-madda {
+  fill: var(--logo-madda);
+}
+
+.logo-alef {
+  fill: var(--logo-alef);
+}
+
+/* The medallion alone, where the name would not fit beside the navigation. */
+@media (width < 24rem) {
+  .logo {
+    width: 2.25rem;
+  }
 }
 
 main {
@@ -277,7 +307,7 @@ main :is(li, a, button, input, select) {
   margin-bottom: 1.25rem;
   padding: 0.75rem 1rem;
   border-radius: 0.4rem;
-  background: var(--surface);
+  background: var(--highlight);
 }
 
 .continue span {
@@ -434,11 +464,11 @@ main :is(li, a, button, input, select) {
 }
 
 .ayahs li.selected {
-  background: var(--surface);
+  background: var(--highlight);
 }
 
 .ayah-end {
-  color: var(--accent);
+  color: var(--gold);
   white-space: nowrap;
 }
 

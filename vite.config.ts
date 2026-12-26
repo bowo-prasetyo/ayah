@@ -1,6 +1,7 @@
 import vue from '@vitejs/plugin-vue'
 import { defineConfig, type Plugin } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
+import { COLORS } from './src/brand.ts'
 
 /**
  * GitHub Pages cannot send response headers, so the policy is a <meta> element. It is added
@@ -41,6 +42,7 @@ const offline = VitePWA({
     // Everything the reader needs. Not the original datasets, nor the search data that is not used yet.
     globPatterns: [
       'index.html',
+      'favicon.ico',
       'assets/*',
       'fonts/**/*',
       'icons/*',
@@ -64,8 +66,8 @@ const offline = VitePWA({
     start_url: './',
     scope: './',
     display: 'standalone',
-    theme_color: '#1d5b4f',
-    background_color: '#fbfcfb',
+    theme_color: COLORS.indigo,
+    background_color: COLORS.paper,
     icons: [
       { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
       { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },

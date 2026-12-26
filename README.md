@@ -1,8 +1,13 @@
-# Ayah (آية)
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/logo-on-dark.svg" />
+    <img src="docs/brand/logo.svg" alt="Ayah (آية)" height="72" />
+  </picture>
+</h1>
 
 An open-source Qur'an study environment that runs entirely in the browser and is designed to be offline-first.
 
-Ayah is in early development. The basic reader works, with themes, text settings, resuming where you left off, and offline reading. See the [design document](docs/design/SOFTWARE_DESIGN.md).
+Ayah is in early development. The basic reader works, with themes, text settings, resuming where you left off, and offline reading. See the [design document](docs/design/SOFTWARE_DESIGN.md) and the [brand guide](docs/design/BRAND.md).
 
 | Property | Status |
 |---|---|
@@ -27,6 +32,7 @@ Requires Node.js 22.18 or later.
 | `npm test` | Run the tests, including validation of the Qur'an text |
 | `npm run test:e2e` | Build the website and test it in a browser (first run `npx playwright install chromium`) |
 | `npm run data:verify-reference -- <file>` | Repeat the comparison with the King Fahd Complex text |
+| `npm run brand:build` | Generate the logo and icon files from `src/brand.ts` (needs the browser above) |
 | `npm run typecheck` | Check types |
 
 ## Qur'an data

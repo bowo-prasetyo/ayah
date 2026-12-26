@@ -3,8 +3,17 @@ import { expect, test, type Page } from '@playwright/test'
 
 const openSettings = (page: Page) => page.getByRole('button', { name: 'Display' }).click()
 const background = (page: Page) => page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor)
-const LIGHT = 'rgb(251, 252, 251)'
-const DARK = 'rgb(18, 24, 22)'
+const LIGHT = 'rgb(252, 251, 248)'
+const DARK = 'rgb(18, 21, 30)'
+
+/** The colour of the browser's own bars: that of the first element whose media query matches. */
+const barColor = (page: Page) =>
+  page.evaluate(() => {
+    const metas = [...document.querySelectorAll<HTMLMetaElement>('meta[name=theme-color]')]
+    const probe = document.createElement('div')
+    probe.style.color = metas.find(({ media }) => matchMedia(media).matches)?.content ?? ''
+    return probe.style.color
+  })
 
 /** The ayah just below the header, and how far its top is from the header. */
 const topAyah = (page: Page) =>
@@ -18,14 +27,18 @@ test('follows the theme of the device until another one is chosen', async ({ pag
   await page.emulateMedia({ colorScheme: 'dark' })
   await page.goto('./#/1')
   await expect.poll(() => background(page)).toBe(DARK)
+  expect(await barColor(page)).toBe(DARK)
   await openSettings(page)
   await page.getByLabel('Light').check()
   await expect.poll(() => background(page)).toBe(LIGHT)
+  expect(await barColor(page)).toBe(LIGHT)
   await page.reload()
   await expect.poll(() => background(page)).toBe(LIGHT)
+  expect(await barColor(page)).toBe(LIGHT)
   await openSettings(page)
   await page.getByLabel('Device').check()
   await expect.poll(() => background(page)).toBe(DARK)
+  expect(await barColor(page)).toBe(DARK)
 })
 
 test('keeps text size and line spacing after a reload, and can reset everything', async ({ page }) => {
