@@ -175,6 +175,63 @@ for (const base of ['/', '/ayah/']) {
       await site.stop()
     })
 
+    for (const moment of ['while Ayah opens', 'after it was ready']) {
+      test(`checks again after an unexpected error ${moment}`, async ({ page }) => {
+        const failOnce = () => {
+          const { postMessage } = ServiceWorker.prototype
+          ServiceWorker.prototype.postMessage = () => {
+            ServiceWorker.prototype.postMessage = postMessage
+            throw new Error('Unexpected')
+          }
+        }
+        const site = await serveSite(base)
+        await page.goto(site.url)
+        await expect(status(page)).toHaveText(READY)
+        expect(await deleteSaved(page, SURAH_50)).toBe(1)
+        if (moment === 'while Ayah opens') {
+          await page.addInitScript(failOnce)
+          await page.reload()
+        } else {
+          await page.evaluate(failOnce)
+          await returnToTab(page)
+        }
+        await expect(status(page)).toContainText(NOT_READY)
+        await returnToTab(page)
+        await expect(status(page)).toHaveText(READY)
+        await site.stop()
+        await page.goto(`${site.url}#/50`)
+        await expect(page.locator('#ayah-45')).toBeAttached()
+      })
+    }
+
+    test('does not wait for a service worker that cannot read what is saved', async ({ page }) => {
+      // Makes reading fail after a number of successful times, when the test asks for it.
+      const broken = `
+        let left = Infinity
+        const { keys } = Cache.prototype
+        Cache.prototype.keys = function () {
+          return left-- > 0 ? keys.call(this) : Promise.reject(new Error('Unreadable'))
+        }
+        self.addEventListener('message', ({ data }) => { if ('left' in data) left = data.left ?? Infinity })
+      `
+      const breakAfter = (left: number | null) =>
+        page.evaluate(async (value) => (await navigator.serviceWorker.ready).active!.postMessage({ left: value }), left)
+      const site = await serveSite(base, 0, new Map([['sw.js', `${broken};${readBuild('sw.js')}`]]))
+      await page.goto(site.url)
+      await expect(status(page)).toHaveText(READY)
+      // While counting the missing files, and while saving them. Ayah would otherwise wait 10 seconds or more.
+      for (const successful of [0, 1]) {
+        expect(await deleteSaved(page, SURAH_50)).toBe(1)
+        await breakAfter(successful)
+        await returnToTab(page)
+        await expect(status(page)).toContainText(NOT_READY)
+        await breakAfter(null)
+        await returnToTab(page)
+        await expect(status(page)).toHaveText(READY)
+      }
+      await site.stop()
+    })
+
     test('never saves files of another version', async ({ page }) => {
       const changed = new Map<string, string | null>()
       const site = await serveSite(base, 0, changed)

@@ -18,7 +18,7 @@ let loadingUpdate = false
 let verifying = false
 let verifyAgain = false
 
-/** Asks the service worker how many files are missing. Null if it does not answer. */
+/** Asks the service worker how many files are missing. Null if it cannot tell or does not answer. */
 function ask(worker: ServiceWorker, type: 'COUNT_MISSING' | 'SAVE_MISSING', timeout: number) {
   return new Promise<number | null>((resolve) => {
     const { port1, port2 } = new MessageChannel()
@@ -27,9 +27,9 @@ function ask(worker: ServiceWorker, type: 'COUNT_MISSING' | 'SAVE_MISSING', time
       port1.close()
       resolve(missing)
     }
-    const timer = setTimeout(done, timeout, null)
     port1.onmessage = ({ data }) => done(data)
     worker.postMessage({ type }, [port2])
+    const timer = setTimeout(done, timeout, null)
   })
 }
 
@@ -41,13 +41,20 @@ async function verify() {
   const worker = registration?.active
   if (!worker) return
   verifying = true
-  let missing = await ask(worker, 'COUNT_MISSING', 10_000)
-  if (missing && navigator.onLine) {
-    offlineStatus.value = 'saving'
-    missing = await ask(worker, 'SAVE_MISSING', 5 * 60_000)
+  let missing: number | null = null
+  try {
+    missing = await ask(worker, 'COUNT_MISSING', 10_000)
+    if (missing && navigator.onLine) {
+      offlineStatus.value = 'saving'
+      missing = await ask(worker, 'SAVE_MISSING', 5 * 60_000)
+    }
+  } catch {
+    // Unexpected. Not known to be ready, so the next check tries again.
+  } finally {
+    // Whatever happens, never block later checks or keep an old "ready".
+    verifying = false
+    offlineStatus.value = missing === 0 ? 'ready' : 'failed'
   }
-  offlineStatus.value = missing === 0 ? 'ready' : 'failed'
-  verifying = false
   if (verifyAgain && missing !== 0) verify()
 }
 
