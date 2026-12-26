@@ -105,6 +105,14 @@ test('credits Tanzil on every page and states the reading tradition', async ({ p
   }
 })
 
+test('introduces Ayah and its privacy, even when the text data cannot be loaded', async ({ page }) => {
+  await page.route('**/metadata.json', (route) => route.abort())
+  await page.goto('./#/about')
+  await expect(page.getByRole('heading', { level: 1, name: 'About Ayah' })).toBeVisible()
+  await expect(page.getByText('no accounts, ads or tracking')).toBeVisible()
+  await expect(page.getByRole('alert')).toContainText('could not be loaded')
+})
+
 test.describe('with the service worker', () => {
   test.use({ serviceWorkers: 'allow' })
 

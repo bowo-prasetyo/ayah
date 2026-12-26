@@ -35,7 +35,7 @@ useRouter().afterEach(async (to, from) => {
   </main>
   <footer class="site-footer">
     Qur'an text from the <a href="https://tanzil.net/">Tanzil Project</a>, in the transmission of Hafs 'an Asim.
-    <RouterLink to="/about">About the text</RouterLink>
+    <RouterLink to="/about">About Ayah and the text</RouterLink>
     <OfflineStatus />
   </footer>
   <UpdateNotice />
