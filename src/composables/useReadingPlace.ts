@@ -3,11 +3,21 @@ import { positionBeforeReload, preferences, savePosition } from '../stores/prefe
 
 const DELAY = 200
 
+/**
+ * The last ayah of every history entry of the reader, by the ID in the entry's state. When the
+ * reader leaves, the browser may already be at another entry, so the old one can no longer be
+ * changed. This is only in memory: after a reload, the ayah in the entry's state is used.
+ */
+const places = new Map<string, number>()
+let entries = 0
+
 /** Remembers which ayah is being read, and keeps it in place when the text changes size. */
-export function useReadingPlace(surah: () => number) {
+export function useReadingPlace(surah: () => number, ayah: () => number | null) {
   let timer: ReturnType<typeof setTimeout> | undefined
   /** Where the application itself scrolled to. Only scrolling by the reader changes the position. */
   let settledAt: number | null = null
+  /** The history entry on screen. None while another one is being opened. */
+  let entry: { id: string; surah: number } | null = null
 
   /** The bottom of the sticky header, where the visible text starts. */
   const textTop = () => document.querySelector('.site-header')?.getBoundingClientRect().bottom ?? 0
@@ -20,44 +30,61 @@ export function useReadingPlace(surah: () => number) {
     return index < 0 ? null : { number: index + 1, element: ayahs[index]! }
   }
 
-  /** Also notes the ayah in the browser's history, so that reloading or going back returns to it. */
-  function save(ayah: number) {
-    savePosition({ surah: surah(), ayah })
-    history.replaceState({ ...history.state, ayah }, '')
+  function save(number: number) {
+    if (!entry) return
+    places.set(entry.id, number)
+    savePosition({ surah: entry.surah, ayah: number })
+    // While the reader leaves, the browser can already be at another entry. That one stays as it is.
+    if (history.state?.place === entry.id) history.replaceState({ ...history.state, ayah: number }, '')
   }
 
-  /** The ayah that was being read when this address was last open in this tab, or null. */
+  /** The ayah that was being read when this history entry was last open, or null. */
   function previousPlace(): number | null {
     // Browsers ignore a change of the history while the page unloads, but do save the position.
     const beforeReload = positionBeforeReload()
     if (beforeReload?.surah === surah()) return beforeReload.ayah
-    const ayah: unknown = history.state?.ayah
-    return typeof ayah === 'number' ? ayah : null
+    const state = history.state as { place?: unknown; ayah?: unknown } | null
+    const inMemory = typeof state?.place === 'string' ? places.get(state.place) : undefined
+    return inMemory ?? (typeof state?.ayah === 'number' ? state.ayah : null)
   }
 
   /** Records an ayah that was opened, rather than reached by scrolling. */
-  function settle(ayah: number) {
+  function settle(number: number) {
     clearTimeout(timer)
     timer = undefined
     settledAt = window.scrollY
-    save(ayah)
+    const known: unknown = history.state?.place
+    const id = typeof known === 'string' ? known : `${performance.timeOrigin}-${++entries}`
+    history.replaceState({ ...history.state, place: id }, '')
+    entry = { id, surah: surah() }
+    save(number)
   }
 
   function onScroll() {
+    if (!entry) return
     if (settledAt !== null && Math.abs(window.scrollY - settledAt) < 2) return
     settledAt = null
     clearTimeout(timer)
-    timer = setTimeout(() => savePending(), DELAY)
+    timer = setTimeout(savePending, DELAY)
   }
 
   /** Saves a position that is still waiting for the delay, if there is one. */
-  function savePending(savePlace = save) {
+  function savePending() {
     if (timer === undefined) return
     clearTimeout(timer)
     timer = undefined
     const current = currentAyah()
-    if (current) savePlace(current.number)
+    if (current) save(current.number)
   }
+
+  /** Must run while the text is still on the page. */
+  function leave() {
+    savePending()
+    entry = null
+  }
+
+  // Another address in the reader does not unmount the component. This runs before the new text is shown.
+  watch([surah, ayah], leave)
 
   // Closing or reloading the page does not unmount the component. Phones often report only that the
   // page is hidden, and may close it later without another event.
@@ -79,18 +106,15 @@ export function useReadingPlace(surah: () => number) {
     },
   )
 
-  const onPageHide = () => savePending()
-
   onMounted(() => {
     window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('pagehide', onPageHide)
+    window.addEventListener('pagehide', savePending)
     document.addEventListener('visibilitychange', onHidden)
   })
   onBeforeUnmount(() => {
-    // The text is still on the page, but the history already belongs to the next address.
-    savePending((ayah) => savePosition({ surah: surah(), ayah }))
+    leave()
     window.removeEventListener('scroll', onScroll)
-    window.removeEventListener('pagehide', onPageHide)
+    window.removeEventListener('pagehide', savePending)
     document.removeEventListener('visibilitychange', onHidden)
   })
 

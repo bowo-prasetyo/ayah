@@ -27,7 +27,10 @@ const neighbour = (offset: number) => loaded.value?.surahs[props.surah - 1 + off
 const previous = computed(() => neighbour(-1))
 const next = computed(() => neighbour(1))
 
-const { settle, previousPlace } = useReadingPlace(() => props.surah)
+const { settle, previousPlace } = useReadingPlace(
+  () => props.surah,
+  () => props.ayah,
+)
 
 async function load() {
   const { surah } = props

@@ -137,6 +137,60 @@ test('returns to the place after a reload and after going back', async ({ page }
   expect(await topAyah(page)).toBe(7)
 })
 
+for (const way of ['a link', 'the surah menu', 'another ayah', 'Back and Forward']) {
+  test(`returns to the place when the reader scrolls and leaves at once: ${way}`, async ({ page }) => {
+    const position = () => page.evaluate(() => localStorage.getItem('ayah:position'))
+    await page.goto('./')
+    await expect(page.locator('.surahs li')).toHaveCount(114)
+    await page.goto('./#/2/20')
+    await expect(page.locator('#ayah-20')).toBeFocused()
+    // Leaves in the scroll event, well before a position is normally saved.
+    await page.evaluate(
+      (how) =>
+        new Promise<void>((resolve) => {
+          window.addEventListener('scroll', () => {
+            if (how === 'a link') document.querySelector<HTMLAnchorElement>('nav a[href="#/about"]')!.click()
+            if (how === 'another ayah') document.querySelector<HTMLAnchorElement>('.ayahs a[href="#/2/7"]')!.click()
+            if (how === 'Back and Forward') history.back()
+            if (how === 'the surah menu') {
+              const menu = document.querySelector<HTMLSelectElement>('#surah-select')!
+              menu.value = '36'
+              menu.dispatchEvent(new Event('change'))
+            }
+            resolve()
+          }, { once: true })
+          document.querySelector('#ayah-100')!.scrollIntoView()
+        }),
+      way,
+    )
+    const address = { 'a link': /about$/, 'the surah menu': /#\/36$/, 'another ayah': /#\/2\/7$/, 'Back and Forward': /\/(#\/)?$/ }[way]!
+    await expect(page).toHaveURL(address)
+    if (way === 'the surah menu') await expect(page).toHaveTitle(/^36\. /)
+    if (way === 'another ayah') await expect(page.locator('#ayah-7')).toBeFocused()
+    await page.waitForTimeout(300) // nothing may be saved late
+
+    await (way === 'Back and Forward' ? page.goForward() : page.goBack())
+    await expect(page).toHaveURL(/#\/2\/20$/)
+    await expect(page.locator('#ayah-286')).toBeAttached()
+    await expect.poll(() => topAyah(page)).toBe(100)
+    await page.waitForTimeout(300)
+    expect(await topAyah(page)).toBe(100)
+    expect(await position()).toBe('{"surah":2,"ayah":100}')
+  })
+}
+
+test('opens a surah at its beginning when it is visited again through a link', async ({ page }) => {
+  await page.goto('./#/2')
+  await expect(page.locator('#ayah-286')).toBeAttached()
+  await page.locator('#ayah-100').evaluate((ayah) => ayah.scrollIntoView())
+  await page.waitForTimeout(300)
+  await page.getByRole('link', { name: 'Surahs' }).click()
+  await page.getByRole('link', { name: 'Al-Baqara The Cow' }).click()
+  await expect(page.locator('#ayah-286')).toBeAttached()
+  await page.waitForTimeout(300)
+  expect(await page.evaluate(() => window.scrollY)).toBe(0)
+})
+
 test('keeps the place in the last ayahs, which cannot reach the top', async ({ page }) => {
   await page.goto('./#/2/286')
   await expect(page.locator('#ayah-286')).toBeFocused()
