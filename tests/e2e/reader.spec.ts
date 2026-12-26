@@ -1,5 +1,5 @@
 import { AxeBuilder } from '@axe-core/playwright'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type CDPSession, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
@@ -21,15 +21,28 @@ const textOnScreen = (page: Page) =>
     return basmalah ? [`${basmalah} ${ayahs[0]}`, ...ayahs.slice(1)] : ayahs
   })
 
-test('shows every ayah exactly as in the original file', async ({ page }, { project }) => {
-  test.skip(project.name !== 'desktop', 'The text does not depend on the screen size')
+/** The names of the fonts that the browser really used for the Qur'an text, not those requested. */
+async function fontsOnScreen(page: Page, devtools: CDPSession) {
+  await page.evaluate(() => document.fonts.ready)
+  const { root } = await devtools.send('DOM.getDocument', { depth: 0 })
+  const { nodeIds } = await devtools.send('DOM.querySelectorAll', { nodeId: root.nodeId, selector: '.quran' })
+  const used = await Promise.all(nodeIds.map((nodeId) => devtools.send('CSS.getPlatformFontsForNode', { nodeId })))
+  return new Set(used.flatMap(({ fonts }) => fonts.map((font) => `${font.familyName}${font.isCustomFont ? '' : ' (system)'}`)))
+}
+
+test('shows every ayah exactly as in the original file, in the bundled font', async ({ page }, { project }) => {
+  test.skip(project.name !== 'desktop', 'The text does not depend on the screen size or the address')
   test.setTimeout(120_000)
-  await page.goto('/#/1')
+  const devtools = await page.context().newCDPSession(page)
+  await devtools.send('DOM.enable')
+  await devtools.send('CSS.enable')
+  await page.goto('./#/1')
   let ayahs = 0
   for (let surah = 1; surah <= 114; surah++) {
     await expect(page).toHaveTitle(new RegExp(`^${surah}\\. `))
     const shown = await textOnScreen(page)
     expect(shown, `surah ${surah}`).toEqual(original.get(surah))
+    expect(await fontsOnScreen(page, devtools), `fonts of surah ${surah}`).toEqual(new Set(['Amiri Quran']))
     ayahs += shown.length
     if (surah < 114) await page.locator('a[rel=next]').click()
   }
@@ -37,15 +50,8 @@ test('shows every ayah exactly as in the original file', async ({ page }, { proj
   await expect(page.locator('a[rel=next]')).toHaveCount(0)
 })
 
-test('uses the bundled font for the Arabic text', async ({ page }) => {
-  await page.goto('/#/1')
-  await expect(page.locator('[data-ayah-text]')).toHaveCount(7)
-  expect(await page.evaluate(() => document.fonts.ready.then(() => document.fonts.check('30px "Amiri Quran"', 'ب')))).toBe(true)
-  await expect(page.locator('.quran').first()).toHaveCSS('font-family', '"Amiri Quran"')
-})
-
 test('finds and opens a surah from the list', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('./')
   await expect(page.locator('.surahs li')).toHaveCount(114)
   await page.getByLabel('Find a surah by name or number').fill('al kahf')
   await page.getByRole('link', { name: 'Al-Kahf' }).click()
@@ -55,7 +61,7 @@ test('finds and opens a surah from the list', async ({ page }) => {
 })
 
 test('opens an address with an ayah, and shows and selects that ayah', async ({ page }) => {
-  await page.goto('/#/2/255')
+  await page.goto('./#/2/255')
   const ayah = page.locator('#ayah-255')
   await expect(ayah).toBeInViewport()
   await expect(ayah).toBeFocused()
@@ -64,7 +70,7 @@ test('opens an address with an ayah, and shows and selects that ayah', async ({ 
 })
 
 test('navigates by surah and ayah with the keyboard', async ({ page }) => {
-  await page.goto('/#/2')
+  await page.goto('./#/2')
   await page.getByLabel('Ayah', { exact: true }).fill('282')
   await page.keyboard.press('Enter')
   await expect(page).toHaveURL(/#\/2\/282$/)
@@ -79,18 +85,18 @@ test('navigates by surah and ayah with the keyboard', async ({ page }) => {
 })
 
 test('explains addresses that do not exist', async ({ page }) => {
-  await page.goto('/#/115')
+  await page.goto('./#/115')
   await expect(page.getByRole('heading', { name: 'Surah 115 does not exist' })).toBeVisible()
-  await page.goto('/#/1/8')
+  await page.goto('./#/1/8')
   await expect(page.getByRole('alert')).toContainText('no ayah 8')
   await expect(page.locator('[data-ayah-text]')).toHaveCount(7)
-  await page.goto('/#/unknown')
+  await page.goto('./#/unknown')
   await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible()
 })
 
 test('can retry after a failed download', async ({ page }) => {
   await page.route('**/surahs/112.json', (route) => route.abort())
-  await page.goto('/#/112')
+  await page.goto('./#/112')
   await expect(page.getByRole('alert')).toContainText('could not be loaded')
   await page.unroute('**/surahs/112.json')
   await page.getByRole('button', { name: 'Try again' }).click()
@@ -98,7 +104,7 @@ test('can retry after a failed download', async ({ page }) => {
 })
 
 test('credits Tanzil on every page and states the reading tradition', async ({ page }) => {
-  for (const path of ['/', '/#/1', '/#/about']) {
+  for (const path of ['./', './#/1', './#/about']) {
     await page.goto(path)
     await expect(page.locator('footer a[href="https://tanzil.net/"]')).toBeVisible()
   }
@@ -106,15 +112,15 @@ test('credits Tanzil on every page and states the reading tradition', async ({ p
   await expect(page.getByLabel('Tanzil copyright notice')).toContainText('CHANGING IT IS NOT ALLOWED')
   for (const name of ['SIL Open Font License', 'Licenses of the libraries used']) {
     const href = await page.getByRole('link', { name }).getAttribute('href')
-    expect((await page.request.get(new URL(href!, page.url()).href)).headers()['content-type'], name).not.toContain('html')
+    expect((await page.request.get(new URL(href!, page.url()).href)).status(), name).toBe(200)
   }
 })
 
-for (const path of ['/', '/#/2/255', '/#/about', '/#/115']) {
+for (const path of ['./', './#/2/255', './#/about', './#/115']) {
   test(`is accessible, fits the screen and stays private: ${path}`, async ({ page, baseURL }) => {
     const problems: string[] = []
     page.on('request', (request) => {
-      if (!request.url().startsWith(`${baseURL}/`)) problems.push(`external request: ${request.url()}`)
+      if (!request.url().startsWith(baseURL!)) problems.push(`request outside the site: ${request.url()}`)
     })
     page.on('console', (message) => {
       if (message.type() === 'error') problems.push(message.text())
@@ -129,6 +135,10 @@ for (const path of ['/', '/#/2/255', '/#/about', '/#/115']) {
     await page.setViewportSize({ width: 320, height: 640 })
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
     expect(overflow).toBe(0)
+    // Browsers do not report a missing icon to the page.
+    const icon = await page.locator('link[rel=icon]').evaluate((link: HTMLLinkElement) => link.href)
+    expect(icon.startsWith(baseURL!)).toBe(true)
+    expect((await page.request.get(icon)).status()).toBe(200)
     expect(problems).toEqual([])
   })
 }

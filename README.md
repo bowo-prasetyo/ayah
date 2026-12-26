@@ -1,8 +1,15 @@
 # Ayah (آية)
 
-An open-source, offline-first Qur'an study environment that runs entirely in the browser.
+An open-source Qur'an study environment that runs entirely in the browser and is designed to be offline-first.
 
 Ayah is in early development. The basic reader works; reading settings and offline support are next. See the [design document](docs/design/SOFTWARE_DESIGN.md).
+
+| Property | Status |
+|---|---|
+| Client-only, with no application server | Implemented |
+| No external application API | Implemented |
+| Works offline | Not yet implemented: reading needs a connection |
+| Offline-first | Intended architecture, not yet demonstrated |
 
 ## Development
 
