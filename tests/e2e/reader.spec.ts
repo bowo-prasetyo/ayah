@@ -130,9 +130,14 @@ test.describe('with the service worker', () => {
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
       expect(overflow).toBe(0)
       // Browsers do not report a missing icon to the page.
-      const icon = await page.locator('link[rel=icon]').evaluate((link: HTMLLinkElement) => link.href)
-      expect(icon.startsWith(baseURL!)).toBe(true)
-      expect((await page.request.get(icon)).status()).toBe(200)
+      const icons = await page
+        .locator('link[rel=icon], link[rel=apple-touch-icon]')
+        .evaluateAll((links) => links.map((link) => (link as HTMLLinkElement).href))
+      expect(icons).toHaveLength(3)
+      for (const icon of icons) {
+        expect(icon.startsWith(baseURL!)).toBe(true)
+        expect((await page.request.get(icon)).status(), icon).toBe(200)
+      }
       expect(problems).toEqual([])
     })
   }

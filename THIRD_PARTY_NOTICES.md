@@ -67,6 +67,10 @@ If you reuse this text, and especially if you plan to change it or use it commer
 - **Copyright:** 2010-2022 The Amiri Quran Project Authors
 - **License:** SIL Open Font License 1.1, included as `public/fonts/amiri-quran/OFL.txt`
 
+## Amiri (logo lettering)
+
+The words “Ayah” and “آية” in the logo are outlines of Amiri Bold, from [The Amiri Project](https://github.com/aliftype/amiri), which is under the SIL Open Font License 1.1. The font itself is not included. The medallion and the letter in it were drawn for Ayah.
+
 ## Libraries
 
 The build writes the licenses of the libraries it bundles to `licenses.md`, which the "About the text" page links to. The service worker contains [Workbox](https://github.com/GoogleChrome/workbox), under the MIT License in `public/workbox-license.txt`.

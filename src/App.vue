@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { nextTick, useTemplateRef } from 'vue'
 import { RouterLink, RouterView, useRouter } from 'vue-router'
+import BrandLogo from './components/BrandLogo.vue'
 import DisplaySettings from './components/DisplaySettings.vue'
 import OfflineStatus from './components/OfflineStatus.vue'
 import UpdateNotice from './components/UpdateNotice.vue'
@@ -21,7 +22,7 @@ useRouter().afterEach(async (to, from) => {
   <button class="skip" type="button" @click="main?.focus()">Skip to content</button>
   <header class="site-header">
     <div class="bar">
-      <RouterLink class="brand" to="/">Ayah</RouterLink>
+      <RouterLink class="brand" to="/"><BrandLogo /></RouterLink>
       <nav aria-label="Main">
         <RouterLink to="/">Surahs</RouterLink>
         <RouterLink to="/about">About</RouterLink>

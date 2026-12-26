@@ -48,6 +48,12 @@ function apply() {
   dataset.theme = preferences.theme
   dataset.lineSpacing = preferences.lineSpacing
   style.setProperty('--text-size', String(preferences.textSize / 100))
+  // The bars of the browser follow the chosen theme too.
+  for (const meta of document.querySelectorAll<HTMLMetaElement>('[data-theme-color]')) {
+    const theme = meta.dataset.themeColor
+    if (preferences.theme === 'device') meta.media = `(prefers-color-scheme: ${theme})`
+    else meta.media = preferences.theme === theme ? 'all' : 'not all'
+  }
 }
 
 apply()
