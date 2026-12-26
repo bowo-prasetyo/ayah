@@ -501,11 +501,16 @@ main :is(li, a, button, input, select) {
   color: var(--muted);
 }
 
-/* About the text */
+/* About Ayah */
 
 .prose h2 {
   margin-top: 2rem;
   font-size: 1.2rem;
+}
+
+.prose h3 {
+  margin-top: 1.5rem;
+  font-size: 1rem;
 }
 
 .prose p {

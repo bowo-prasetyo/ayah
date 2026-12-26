@@ -99,7 +99,7 @@ for (const base of ['/', '/ayah/']) {
       expect(await version(other)).toBeNull()
       await expect(notice(other)).toBeVisible()
       await other.getByRole('link', { name: 'About', exact: true }).click()
-      await expect(other.getByRole('heading', { name: 'About the text' })).toBeVisible()
+      await expect(other.getByRole('heading', { name: 'About Ayah' })).toBeVisible()
       await other.getByRole('button', { name: 'Load it now' }).click()
       await expect.poll(() => version(other).catch(() => null)).toBe('2')
       await site.stop()

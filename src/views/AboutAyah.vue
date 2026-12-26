@@ -20,13 +20,46 @@ async function load() {
   }
 }
 
-document.title = 'About the text · Ayah'
+document.title = 'About Ayah'
 load()
 </script>
 
 <template>
   <div class="prose">
-    <h1>About the text</h1>
+    <h1>About Ayah</h1>
+    <p>
+      Ayah is a free, open-source app for reading the Qur'an. In Arabic, <i>ayah</i> (<span lang="ar" dir="rtl">آية</span>)
+      means both a verse of the Qur'an and a sign.
+    </p>
+    <p>
+      It is in early development. Today you can read the complete Arabic text, online or offline. Translations, search,
+      bookmarks and private notes are planned.
+    </p>
+
+    <h2>Your privacy</h2>
+    <p>
+      Ayah has no accounts, ads or tracking. Your settings and last place are saved only on this device. The website is
+      hosted by GitHub, which may record visits as any web host does.
+    </p>
+
+    <h2>Offline reading and installation</h2>
+    <p>
+      Ayah saves the whole Qur'an, its font and the application on your device during the first visit. The bottom of
+      every page says when it is ready to read offline. Browsers can delete this data, for example after a long time
+      without a visit. Ayah then saves it again when you are online.
+    </p>
+    <p>
+      To open Ayah like an app, use “Add to Home Screen” or “Install” in the menu of your browser. On iPhone and iPad,
+      it is in the Share menu.
+    </p>
+
+    <h2>Questions and corrections</h2>
+    <p>
+      Ayah is developed in the open on <a href="https://github.com/bowo-prasetyo/ayah">GitHub</a>. You can
+      <a href="https://github.com/bowo-prasetyo/ayah/issues">report a problem</a> there.
+    </p>
+
+    <h2>The Qur'an text</h2>
     <LoadError v-if="failed" @retry="load" />
     <template v-else-if="metadata">
       <p>
@@ -34,7 +67,7 @@ load()
         <a href="https://tanzil.net/">Tanzil Project</a>. Ayah shows the text exactly as Tanzil publishes it.
       </p>
 
-      <h2>Reading tradition</h2>
+      <h3>Reading tradition</h3>
       <dl>
         <dt>Reading (qira'ah)</dt>
         <dd>{{ metadata.readingTradition.qiraah }}</dd>
@@ -50,7 +83,7 @@ load()
         ayahs. If your Mushaf differs from this text, that is not in itself an error in either of them.
       </p>
 
-      <h2>How the text was checked</h2>
+      <h3>How the text was checked</h3>
       <p>
         The text was compared with the official Hafs text of the King Fahd Complex. Letters, vowels and word boundaries
         match in 6,235 of 6,236 ayahs once differences in computer encoding are set aside. One word in ayah 17:7 is written
@@ -58,17 +91,6 @@ load()
         <a href="https://github.com/bowo-prasetyo/ayah/blob/main/docs/data-sources/textual-verification.md"
           >Read the full comparison</a
         >
-      </p>
-
-      <h2>Offline reading and installation</h2>
-      <p>
-        Ayah saves the whole Qur'an, its font and the application on your device during the first visit. The bottom of
-        every page says when it is ready to read offline. Browsers can delete this data, for example after a long time
-        without a visit. Ayah then saves it again when you are online.
-      </p>
-      <p>
-        To open Ayah like an app, use “Add to Home Screen” or “Install” in the menu of your browser. On iPhone and iPad,
-        it is in the Share menu.
       </p>
 
       <h2>Terms and licenses</h2>

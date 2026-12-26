@@ -1,5 +1,5 @@
 import { createRouter, createWebHashHistory } from 'vue-router'
-import AboutText from './views/AboutText.vue'
+import AboutAyah from './views/AboutAyah.vue'
 import NotFound from './views/NotFound.vue'
 import SurahList from './views/SurahList.vue'
 import SurahReader from './views/SurahReader.vue'
@@ -16,7 +16,7 @@ export const router = createRouter({
       component: SurahReader,
       props: ({ params }) => ({ surah: Number(params.surah), ayah: params.ayah ? Number(params.ayah) : null }),
     },
-    { path: '/about', name: 'about', component: AboutText },
+    { path: '/about', name: 'about', component: AboutAyah },
     { path: '/:path(.*)*', name: 'not-found', component: NotFound },
   ],
   scrollBehavior(to, from, savedPosition) {
