@@ -8,7 +8,7 @@
 **Deployment:** Static website / Progressive Web Application (PWA)  
 **Proposed frontend:** Vue 3 + TypeScript  
 **Application license:** MIT  
-**Version:** 0.7.0  
+**Version:** 0.7.1  
 **Date:** December 2026
 
 ---
@@ -1468,7 +1468,7 @@ The following decisions should be established before implementation:
 20. Display settings and the last reading position are kept in localStorage, because they are small, must be available before the first drawing, and can be lost without harm. Notes, bookmarks, and reading history will use IndexedDB.
 21. The Arabic line spacing is never below 2.8 times the text size. Marks in Amiri Quran reach 1.82 em above and 0.95 em below the baseline, so tighter lines could touch.
 22. The Qur'an text is not shown until Amiri Quran has loaded, because other fonts can draw its marks incorrectly. If the font fails or takes longer than 10 seconds, the reader sees an explanation and can try again. Showing the text in a font of the device is possible only as an explicit choice, with a warning, because some browsers block web fonts (for example in Lockdown Mode on iPhone).
-23. The service worker comes from Workbox through the Vite PWA plugin. It saves only what the application uses, so not the original datasets or data for features that do not exist yet.
+23. The service worker uses Workbox through the Vite PWA plugin, and downloads all surahs in one file before saving each on its own. Workbox alone downloads files one by one, and Chromium allows a service worker only three requests at a time. On a simulated 3G connection, this reduced the time to save everything from 45 to 6 seconds. If the combined file fails, the surahs are downloaded separately. It saves only what the application uses, so not the original datasets or data for features that do not exist yet.
 24. The logo and colours follow the [brand guide](BRAND.md): ink, paper, and gold, with gold reserved for a place in the text.
 
 The following questions are still open:

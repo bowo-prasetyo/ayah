@@ -1,3 +1,4 @@
+import { readdirSync, readFileSync } from 'node:fs'
 import vue from '@vitejs/plugin-vue'
 import { defineConfig, type Plugin } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
@@ -32,13 +33,32 @@ const waitForTheme: Plugin = {
   },
 }
 
+/**
+ * Adds one file with all surahs, each exactly as in its own file, so that saving them for offline
+ * reading takes one request instead of 114. The name contains a hash of the content: a service
+ * worker can never get the text of another version.
+ */
+const combinedSurahs: Plugin = {
+  name: 'combined-surahs',
+  apply: 'build',
+  generateBundle() {
+    const folder = 'data/quran/surahs/'
+    const contents = readdirSync(`public/${folder}`)
+      .sort()
+      .map((name) => [folder + name, readFileSync(`public/${folder}${name}`, 'utf8')])
+    this.emitFile({ type: 'asset', name: 'surahs.json', source: JSON.stringify(Object.fromEntries(contents)) })
+  },
+}
+
 const offline = VitePWA({
   // src/services/offline.ts registers the service worker and lets the reader load new versions.
   injectRegister: false,
   registerType: 'prompt',
   includeManifestIcons: false,
-  workbox: {
-    cacheId: 'ayah',
+  strategies: 'injectManifest',
+  srcDir: 'src',
+  filename: 'sw.ts',
+  injectManifest: {
     // Everything the reader needs. Not the original datasets, nor the search data that is not used yet.
     globPatterns: [
       'index.html',
@@ -50,13 +70,9 @@ const offline = VitePWA({
       'data/quran/metadata.json',
       'data/quran/surahs/*.json',
     ],
+    // The file with all surahs is larger than the usual limit. It is not saved itself, see src/sw.ts.
+    maximumFileSizeToCacheInBytes: 4_000_000,
     dontCacheBustURLsMatching: /^assets\//,
-    ignoreURLParametersMatching: [/.*/],
-    navigateFallback: null,
-    // The first visit can go offline at once, without a reload.
-    clientsClaim: true,
-    cleanupOutdatedCaches: true,
-    inlineWorkboxRuntime: true,
   },
   manifest: {
     name: "Ayah: read the Qur'an",
@@ -79,6 +95,6 @@ const offline = VitePWA({
 export default defineConfig({
   // Relative, so that the same build works on a custom domain and below a path.
   base: './',
-  plugins: [vue(), contentSecurityPolicy, waitForTheme, offline],
+  plugins: [vue(), contentSecurityPolicy, waitForTheme, combinedSurahs, offline],
   build: { license: { fileName: 'licenses.md' } },
 })

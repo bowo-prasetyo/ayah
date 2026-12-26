@@ -1,11 +1,16 @@
 import { expect, test, type Page } from '@playwright/test'
 import { original } from './original.ts'
-import { readBuild, serveSite } from './site.ts'
+import { listBuild, readBuild, serveSite } from './site.ts'
 
 test.use({ serviceWorkers: 'allow' })
 
 const status = (page: Page) => page.locator('[data-offline-status]')
 const READY = 'Ready to read offline.'
+/** The file with all surahs. */
+let COMBINED: string
+test.beforeAll(() => {
+  COMBINED = `assets/${listBuild('assets').find((name) => name.startsWith('surahs-'))}`
+})
 const notice = (page: Page) => page.getByText('A new version of Ayah is ready.')
 
 for (const base of ['/', '/ayah/']) {
@@ -53,14 +58,44 @@ for (const base of ['/', '/ayah/']) {
     })
 
     test('does not say that it is ready when one file could not be saved', async ({ page }) => {
-      const changed = new Map<string, string | null>([['data/quran/surahs/050.json', null]])
+      const changed = new Map<string, string | null>([[COMBINED, null], ['data/quran/surahs/050.json', null]])
       const site = await serveSite(base, 0, changed)
       await page.goto(site.url)
       await expect(status(page)).toContainText('Not saved for offline reading yet')
 
       changed.clear()
+      site.requested.length = 0
       await page.evaluate(() => window.dispatchEvent(new Event('online')))
       await expect(status(page)).toHaveText(READY)
+      // Only the missing file, not everything again.
+      expect(site.requested.filter((name) => name !== 'sw.js')).toEqual(['data/quran/surahs/050.json'])
+      await site.stop()
+    })
+
+    test('saves all surahs with one request, each exactly like its own file', async ({ page }) => {
+      const site = await serveSite(base)
+      await page.goto(site.url)
+      await expect(status(page)).toHaveText(READY)
+      expect(site.requested.filter((name) => /surahs/.test(name))).toEqual([COMBINED])
+      await site.stop()
+      const saved = await page.evaluate(async () => {
+        const read = async (number: number) => (await fetch(`data/quran/surahs/${String(number).padStart(3, '0')}.json`)).text()
+        const cache = await caches.open((await caches.keys())[0]!)
+        const text = await Promise.all(Array.from({ length: 114 }, (_, index) => read(index + 1)))
+        return { text, addresses: (await cache.keys()).map(({ url }) => url) }
+      })
+      for (const [index, text] of saved.text.entries()) {
+        expect(text === readBuild(`data/quran/surahs/${String(index + 1).padStart(3, '0')}.json`), `surah ${index + 1}`).toBe(true)
+      }
+      // The text is not stored a second time.
+      expect(saved.addresses.filter((address) => address.includes('surahs'))).toHaveLength(114)
+    })
+
+    test('saves the surahs one by one when the file with all of them is not available', async ({ page }) => {
+      const site = await serveSite(base, 0, new Map([[COMBINED, null]]))
+      await page.goto(site.url)
+      await expect(status(page)).toHaveText(READY)
+      expect(site.requested.filter((name) => name.startsWith('data/quran/surahs/'))).toHaveLength(114)
       await site.stop()
     })
 
@@ -77,7 +112,7 @@ for (const base of ['/', '/ayah/']) {
 
       changed.set('index.html', readBuild('index.html').replace('<html', '<html data-version="2"'))
       const worker = readBuild('sw.js')
-      const newWorker = worker.replace(/(url:"index\.html",revision:")[^"]+/, '$1new-version')
+      const newWorker = worker.replace(/"revision":"[^"]+"(?=,"url":"index\.html")/, '"revision":"new-version"')
       expect(newWorker).not.toBe(worker)
       changed.set('sw.js', newWorker)
 

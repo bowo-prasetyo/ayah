@@ -16,7 +16,7 @@
     "data:check": "node scripts/generate-data/index.ts --check",
     "data:verify-reference": "node scripts/verify-reference/index.ts",
     "brand:build": "node scripts/generate-brand/index.ts",
-    "typecheck": "tsc --noEmit && vue-tsc --noEmit -p tsconfig.app.json",
+    "typecheck": "tsc --noEmit && vue-tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.sw.json",
     "test": "vitest run",
     "test:e2e": "playwright test"
   },
@@ -32,7 +32,10 @@
     "vite": "^8.4.6",
     "vite-plugin-pwa": "^2.0.0",
     "vitest": "^5.1.2",
-    "vue-tsc": "^3.4.5"
+    "vue-tsc": "^3.4.5",
+    "workbox-core": "^7.4.1",
+    "workbox-precaching": "^7.4.1",
+    "workbox-routing": "^7.4.1"
   },
   "dependencies": {
     "vue": "^3.5.48",
