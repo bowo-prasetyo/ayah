@@ -6,9 +6,32 @@
       "provider": "Tanzil Project",
       "version": "1.1",
       "source": "https://tanzil.net/download/",
-      "license": "CC BY 3.0, with a no-modification condition",
-      "modification_allowed": false,
-      "redistribution_allowed": true,
+      "reading_tradition": {
+        "qiraah": "Asim",
+        "riwayah": "Hafs 'an Asim",
+        "orthography": "Uthmani",
+        "ayah_numbering": "Kufan (6,236 ayahs)",
+        "sources": [
+          "https://tanzil.net/docs/faq",
+          "https://tanzil.net/docs/medina_mushaf"
+        ]
+      },
+      "mushaf_edition": "Medina Mushaf; printing not stated by the provider",
+      "license": "CC BY 3.0 as labelled by the provider, together with the provider's own terms",
+      "terms": {
+        "source": "https://tanzil.net/docs/text_license",
+        "quotes": [
+          "Permission is granted to copy and distribute verbatim copies of this text, but CHANGING IT IS NOT ALLOWED.",
+          "This Quran text can be used in any website or application, provided that its source (Tanzil Project) is clearly indicated, and a link is made to tanzil.net to enable users to keep track of changes.",
+          "This copyright notice shall be included in all verbatim copies of the text, and shall be reproduced appropriately in all files derived from or containing substantial portion of this text."
+        ]
+      },
+      "open_questions": [
+        "The text is labelled CC BY 3.0, a license that normally permits adaptations, but the terms above prohibit changing the text. How the two relate has not been clarified with the provider.",
+        "The provider's FAQ (https://tanzil.net/docs/faq) says of the project's resources: \"They are available for non-commercial purposes.\" The text's own terms allow use in any website or application. Which statement governs commercial use has not been clarified."
+      ],
+      "text_modification_allowed": false,
+      "verbatim_redistribution_allowed": true,
       "attribution_required": true,
       "attribution": "Tanzil Project, https://tanzil.net/",
       "obtained": "2026-12-26",
@@ -22,8 +45,8 @@
         "tatweel": true,
         "stanween": false
       },
-      "checksum": "sha256:7f30c647331a61100ebf24a80507dc0fcdd9f2df97f1312b5b2dfcb982a7f326",
-      "notes": "Terms permit verbatim copies only, require the copyright notice in all copies and derived files, and require a link to tanzil.net. The notice contains the year of download, so a later download can have a different checksum even when the text is unchanged."
+      "source_checksum": "sha256:7f30c647331a61100ebf24a80507dc0fcdd9f2df97f1312b5b2dfcb982a7f326",
+      "notes": "The provider's notice contains the year of download, so a later download can have a different checksum even when the text is unchanged."
     },
     {
       "dataset": "quran-arabic-simple-clean",
@@ -31,9 +54,31 @@
       "provider": "Tanzil Project",
       "version": "1.1",
       "source": "https://tanzil.net/download/",
-      "license": "CC BY 3.0, with a no-modification condition",
-      "modification_allowed": false,
-      "redistribution_allowed": true,
+      "reading_tradition": {
+        "qiraah": "Asim",
+        "riwayah": "Hafs 'an Asim",
+        "orthography": "Imla'i (modern spelling)",
+        "ayah_numbering": "Kufan (6,236 ayahs)",
+        "sources": [
+          "https://tanzil.net/docs/faq",
+          "https://tanzil.net/docs/medina_mushaf"
+        ]
+      },
+      "license": "CC BY 3.0 as labelled by the provider, together with the provider's own terms",
+      "terms": {
+        "source": "https://tanzil.net/docs/text_license",
+        "quotes": [
+          "Permission is granted to copy and distribute verbatim copies of this text, but CHANGING IT IS NOT ALLOWED.",
+          "This Quran text can be used in any website or application, provided that its source (Tanzil Project) is clearly indicated, and a link is made to tanzil.net to enable users to keep track of changes.",
+          "This copyright notice shall be included in all verbatim copies of the text, and shall be reproduced appropriately in all files derived from or containing substantial portion of this text."
+        ]
+      },
+      "open_questions": [
+        "The text is labelled CC BY 3.0, a license that normally permits adaptations, but the terms above prohibit changing the text. How the two relate has not been clarified with the provider.",
+        "The provider's FAQ (https://tanzil.net/docs/faq) says of the project's resources: \"They are available for non-commercial purposes.\" The text's own terms allow use in any website or application. Which statement governs commercial use has not been clarified."
+      ],
+      "text_modification_allowed": false,
+      "verbatim_redistribution_allowed": true,
       "attribution_required": true,
       "attribution": "Tanzil Project, https://tanzil.net/",
       "obtained": "2026-12-26",
@@ -47,8 +92,8 @@
         "tatweel": false,
         "stanween": false
       },
-      "checksum": "sha256:228df2a717671aeb9d2ff573002bd28d6b3f973f4bc7153554e3a81663d67610",
-      "notes": "Terms permit verbatim copies only, require the copyright notice in all copies and derived files, and require a link to tanzil.net. The notice contains the year of download, so a later download can have a different checksum even when the text is unchanged."
+      "source_checksum": "sha256:228df2a717671aeb9d2ff573002bd28d6b3f973f4bc7153554e3a81663d67610",
+      "notes": "The provider's notice contains the year of download, so a later download can have a different checksum even when the text is unchanged."
     },
     {
       "dataset": "quran-metadata",
@@ -56,15 +101,53 @@
       "provider": "Tanzil Project",
       "version": "1.0",
       "source": "https://tanzil.net/res/text/metadata/quran-data.xml",
-      "license": "CC BY (declared as cc-by, without a version)",
+      "license": "cc-by, as declared in the file, without a version",
+      "terms": {
+        "source": "https://tanzil.net/res/text/metadata/quran-data.xml",
+        "quotes": [
+          "copyright=\"(C) 2008-2009 Tanzil.info\" license=\"cc-by\""
+        ]
+      },
+      "open_questions": [
+        "The provider's FAQ (https://tanzil.net/docs/faq) says of the project's resources: \"They are available for non-commercial purposes.\" The metadata file is labelled cc-by. Which statement governs commercial use has not been clarified."
+      ],
+      "verbatim_redistribution_allowed": true,
       "modification_allowed": true,
-      "redistribution_allowed": true,
       "attribution_required": true,
       "attribution": "Tanzil Project, https://tanzil.net/",
       "obtained": "2026-12-26",
       "file": "source/tanzil-quran-data.xml",
-      "checksum": "sha256:8867c1d88191472adec9db694b3cd9f135b1a2ef580574d32cf888dcb22c5c7a",
-      "notes": "Page numbers refer to the 604-page Medina Mushaf."
+      "source_checksum": "sha256:8867c1d88191472adec9db694b3cd9f135b1a2ef580574d32cf888dcb22c5c7a",
+      "classifications": {
+        "revelation": {
+          "convention": "Not stated by the provider",
+          "note": "Scholars differ on whether some surahs are Meccan or Medinan, and on the order of revelation."
+        },
+        "juzs": {
+          "convention": "Not stated by the provider",
+          "note": "The first ayah of a juz can differ between printed editions."
+        },
+        "hizbQuarters": {
+          "convention": "Not stated by the provider",
+          "note": "The first ayah of a division can differ between printed editions."
+        },
+        "manzils": {
+          "convention": "Not stated by the provider",
+          "note": "A division into seven parts for weekly reading."
+        },
+        "rukus": {
+          "convention": "Not stated by the provider",
+          "note": "Ruku divisions are not marked in every printing tradition."
+        },
+        "pages": {
+          "convention": "Medina Mushaf, 604 pages; printing not stated by the provider",
+          "note": "Page boundaries are not universal. 25 pages start at a different ayah in the King Fahd Complex's Hafs text 3.0."
+        },
+        "sajdahs": {
+          "convention": "Not stated by the provider",
+          "note": "Schools of law differ on the number of sajdahs and on whether they are obligatory. The provider's labels must not be presented as a ruling."
+        }
+      }
     }
   ]
 }

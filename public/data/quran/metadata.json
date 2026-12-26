@@ -1,5 +1,55 @@
 {
  "notice": "Quran metadata 1.0, copyright (C) 2008-2009 Tanzil.info, license: cc-by. Source: https://tanzil.net/",
+ "readingTradition": {
+  "qiraah": "Asim",
+  "riwayah": "Hafs 'an Asim",
+  "orthography": "Uthmani",
+  "ayahNumbering": "Kufan (6,236 ayahs)"
+ },
+ "classifications": {
+  "revelation": {
+   "source": "Tanzil Project",
+   "sourceVersion": "1.0",
+   "convention": "Not stated by the provider",
+   "note": "Scholars differ on whether some surahs are Meccan or Medinan, and on the order of revelation."
+  },
+  "juzs": {
+   "source": "Tanzil Project",
+   "sourceVersion": "1.0",
+   "convention": "Not stated by the provider",
+   "note": "The first ayah of a juz can differ between printed editions."
+  },
+  "hizbQuarters": {
+   "source": "Tanzil Project",
+   "sourceVersion": "1.0",
+   "convention": "Not stated by the provider",
+   "note": "The first ayah of a division can differ between printed editions."
+  },
+  "manzils": {
+   "source": "Tanzil Project",
+   "sourceVersion": "1.0",
+   "convention": "Not stated by the provider",
+   "note": "A division into seven parts for weekly reading."
+  },
+  "rukus": {
+   "source": "Tanzil Project",
+   "sourceVersion": "1.0",
+   "convention": "Not stated by the provider",
+   "note": "Ruku divisions are not marked in every printing tradition."
+  },
+  "pages": {
+   "source": "Tanzil Project",
+   "sourceVersion": "1.0",
+   "convention": "Medina Mushaf, 604 pages; printing not stated by the provider",
+   "note": "Page boundaries are not universal. 25 pages start at a different ayah in the King Fahd Complex's Hafs text 3.0."
+  },
+  "sajdahs": {
+   "source": "Tanzil Project",
+   "sourceVersion": "1.0",
+   "convention": "Not stated by the provider",
+   "note": "Schools of law differ on the number of sajdahs and on whether they are obligatory. The provider's labels must not be presented as a ruling."
+  }
+ },
  "surahs": [
   {
    "number": 1,
@@ -6904,77 +6954,77 @@
   {
    "surah": 7,
    "ayah": 206,
-   "type": "recommended"
+   "tanzilClassification": "recommended"
   },
   {
    "surah": 13,
    "ayah": 15,
-   "type": "recommended"
+   "tanzilClassification": "recommended"
   },
   {
    "surah": 16,
    "ayah": 50,
-   "type": "recommended"
+   "tanzilClassification": "recommended"
   },
   {
    "surah": 17,
    "ayah": 109,
-   "type": "recommended"
+   "tanzilClassification": "recommended"
   },
   {
    "surah": 19,
    "ayah": 58,
-   "type": "recommended"
+   "tanzilClassification": "recommended"
   },
   {
    "surah": 22,
    "ayah": 18,
-   "type": "recommended"
+   "tanzilClassification": "recommended"
   },
   {
    "surah": 22,
    "ayah": 77,
-   "type": "recommended"
+   "tanzilClassification": "recommended"
   },
   {
    "surah": 25,
    "ayah": 60,
-   "type": "recommended"
+   "tanzilClassification": "recommended"
   },
   {
    "surah": 27,
    "ayah": 26,
-   "type": "recommended"
+   "tanzilClassification": "recommended"
   },
   {
    "surah": 32,
    "ayah": 15,
-   "type": "obligatory"
+   "tanzilClassification": "obligatory"
   },
   {
    "surah": 38,
    "ayah": 24,
-   "type": "recommended"
+   "tanzilClassification": "recommended"
   },
   {
    "surah": 41,
    "ayah": 38,
-   "type": "obligatory"
+   "tanzilClassification": "obligatory"
   },
   {
    "surah": 53,
    "ayah": 62,
-   "type": "obligatory"
+   "tanzilClassification": "obligatory"
   },
   {
    "surah": 84,
    "ayah": 21,
-   "type": "recommended"
+   "tanzilClassification": "recommended"
   },
   {
    "surah": 96,
    "ayah": 19,
-   "type": "obligatory"
+   "tanzilClassification": "obligatory"
   }
  ]
 }

@@ -14,12 +14,15 @@ Requires Node.js 22.18 or later.
 | `npm run data:build` | Generate the data files from the original datasets |
 | `npm run data:check` | Verify that the generated files are up to date |
 | `npm test` | Run the tests, including validation of the Qur'an text |
+| `npm run data:verify-reference -- <file>` | Repeat the comparison with the King Fahd Complex text |
 | `npm run typecheck` | Check types |
 
 ## Qur'an data
 
+The text is Tanzil's Uthmani text, in the transmission of Hafs 'an Asim with Kufan ayah numbering (6,236 ayahs). Other canonical readings and numbering systems exist, so a difference from another Mushaf is not in itself an error. The text has been [compared with the King Fahd Complex's official text](docs/data-sources/textual-verification.md).
+
 - `public/data/quran/source/` holds the original Tanzil files. **Never edit them.** Their checksums are recorded in `public/data/quran/manifest.json`, and generation stops if they do not match.
-- Everything in `surahs/` and `search/`, and `metadata.json`, is generated. Do not edit these files by hand.
+- Everything in `surahs/` and `search/`, plus `metadata.json` and `checksums.json`, is generated. Do not edit these files by hand.
 - Do not apply Unicode normalization to any of this data. It would change the order of the Arabic marks.
 
 ## License

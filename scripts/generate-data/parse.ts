@@ -21,6 +21,16 @@ export interface SurahInfo {
   rukuCount: number
 }
 
+/** Where a classification comes from. None of them is universally agreed. */
+export interface Classification {
+  source: string
+  sourceVersion: string
+  convention: string
+  note: string
+}
+
+export const CLASSIFIED = ['revelation', 'juzs', 'hizbQuarters', 'manzils', 'rukus', 'pages', 'sajdahs'] as const
+
 export interface QuranMetadata {
   notice: string
   surahs: SurahInfo[]
@@ -30,7 +40,11 @@ export interface QuranMetadata {
   manzils: AyahRef[]
   rukus: AyahRef[]
   pages: AyahRef[]
-  sajdahs: (AyahRef & { type: 'recommended' | 'obligatory' })[]
+  /**
+   * The provider's label is not a ruling: schools of law differ on the number of sajdahs and
+   * on whether they are obligatory.
+   */
+  sajdahs: (AyahRef & { tanzilClassification: 'recommended' | 'obligatory' })[]
 }
 
 /** Parses Tanzil's "Text (with aya numbers)" format: `surah|ayah|text` lines, then a `#` notice. */
@@ -126,7 +140,7 @@ export function parseTanzilMetadata(xml: string): QuranMetadata {
     pages: indexed('page').map(ref),
     sajdahs: indexed('sajda').map((a) => ({
       ...ref(a),
-      type: oneOf(a, 'type', ['recommended', 'obligatory']),
+      tanzilClassification: oneOf(a, 'type', ['recommended', 'obligatory']),
     })),
   }
 }
