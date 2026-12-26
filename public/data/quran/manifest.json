@@ -1,0 +1,70 @@
+{
+  "datasets": [
+    {
+      "dataset": "quran-arabic-uthmani",
+      "purpose": "display",
+      "provider": "Tanzil Project",
+      "version": "1.1",
+      "source": "https://tanzil.net/download/",
+      "license": "CC BY 3.0, with a no-modification condition",
+      "modification_allowed": false,
+      "redistribution_allowed": true,
+      "attribution_required": true,
+      "attribution": "Tanzil Project, https://tanzil.net/",
+      "obtained": "2026-12-26",
+      "file": "source/tanzil-uthmani.txt",
+      "download_options": {
+        "quranType": "uthmani",
+        "outType": "txt-2",
+        "marks": true,
+        "sajdah": true,
+        "rub": true,
+        "tatweel": true,
+        "stanween": false
+      },
+      "checksum": "sha256:7f30c647331a61100ebf24a80507dc0fcdd9f2df97f1312b5b2dfcb982a7f326",
+      "notes": "Terms permit verbatim copies only, require the copyright notice in all copies and derived files, and require a link to tanzil.net. The notice contains the year of download, so a later download can have a different checksum even when the text is unchanged."
+    },
+    {
+      "dataset": "quran-arabic-simple-clean",
+      "purpose": "search",
+      "provider": "Tanzil Project",
+      "version": "1.1",
+      "source": "https://tanzil.net/download/",
+      "license": "CC BY 3.0, with a no-modification condition",
+      "modification_allowed": false,
+      "redistribution_allowed": true,
+      "attribution_required": true,
+      "attribution": "Tanzil Project, https://tanzil.net/",
+      "obtained": "2026-12-26",
+      "file": "source/tanzil-simple-clean.txt",
+      "download_options": {
+        "quranType": "simple-clean",
+        "outType": "txt-2",
+        "marks": false,
+        "sajdah": false,
+        "rub": false,
+        "tatweel": false,
+        "stanween": false
+      },
+      "checksum": "sha256:228df2a717671aeb9d2ff573002bd28d6b3f973f4bc7153554e3a81663d67610",
+      "notes": "Terms permit verbatim copies only, require the copyright notice in all copies and derived files, and require a link to tanzil.net. The notice contains the year of download, so a later download can have a different checksum even when the text is unchanged."
+    },
+    {
+      "dataset": "quran-metadata",
+      "purpose": "navigation",
+      "provider": "Tanzil Project",
+      "version": "1.0",
+      "source": "https://tanzil.net/res/text/metadata/quran-data.xml",
+      "license": "CC BY (declared as cc-by, without a version)",
+      "modification_allowed": true,
+      "redistribution_allowed": true,
+      "attribution_required": true,
+      "attribution": "Tanzil Project, https://tanzil.net/",
+      "obtained": "2026-12-26",
+      "file": "source/tanzil-quran-data.xml",
+      "checksum": "sha256:8867c1d88191472adec9db694b3cd9f135b1a2ef580574d32cf888dcb22c5c7a",
+      "notes": "Page numbers refer to the 604-page Medina Mushaf."
+    }
+  ]
+}

@@ -606,7 +606,9 @@ Important: Although the license is labelled CC BY 3.0, Tanzil's additional no-mo
 
 **Datasets used:** Uthmani for display and Simple Clean for search, both version 1.1. The two are obtained and recorded separately.
 
-The download page offers options such as pause marks, sajdah signs, rub-el-hizb signs, and tatweel. These change the resulting file, so the selected options must be recorded in the manifest.
+The download page offers options such as pause marks, sajdah signs, rub-el-hizb signs, and tatweel. These change the resulting file, so the selected options must be recorded in the manifest. Simple Clean must be downloaded with these options off, because they add marks to it.
+
+The copyright notice in each file contains the year of download. A later download can therefore have a different checksum even when the text is unchanged, so updates must be reviewed by comparing the ayah text.
 
 **Integration requirements:**
 
@@ -1044,9 +1046,7 @@ ayah/
 │   └── data-validation/
 │
 ├── scripts/
-│   ├── validate-data/
-│   ├── generate-data/
-│   └── verify-checksums/
+│   └── generate-data/       # Verifies checksums, then generates the data files
 │
 ├── docs/
 │   ├── design/
