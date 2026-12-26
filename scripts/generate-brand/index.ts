@@ -2,7 +2,7 @@
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
-import { mark, SVG_FILES, tile } from './art.ts'
+import { mark, socialPreview, SVG_FILES, tile } from './art.ts'
 
 const write = (path: string, content: string | Buffer) => {
   writeFileSync(join(import.meta.dirname, '../..', path), content)
@@ -31,8 +31,8 @@ function ico(images: { size: number; png: Buffer }[]): Buffer {
 const browser = await chromium.launch()
 try {
   const page = await browser.newPage()
-  const draw = async (svg: string, size: number) => {
-    await page.setViewportSize({ width: size, height: size })
+  const draw = async (svg: string, width: number, height = width) => {
+    await page.setViewportSize({ width, height })
     await page.setContent(`<style>body{margin:0}svg{display:block;width:100vw;height:100vh}</style>${svg}`)
     return page.screenshot({ omitBackground: true })
   }
@@ -42,6 +42,7 @@ try {
   write('public/icons/icon-512.png', await draw(mark, 512))
   write('public/icons/maskable-512.png', await draw(tile, 512))
   write('public/icons/apple-touch-icon.png', await draw(tile, 180))
+  write('docs/brand/social-preview.png', await draw(socialPreview, 1280, 640))
   const images = []
   for (const size of [16, 32, 48]) images.push({ size, png: await draw(mark, size) })
   write('public/favicon.ico', ico(images))
