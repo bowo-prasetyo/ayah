@@ -15,7 +15,13 @@ const surahs = Array.from({ length: 114 }, (_, i) =>
   json<GeneratedSurah & { notice: string; number: number }>(`surahs/${String(i + 1).padStart(3, '0')}.json`),
 )
 
-const BASMALAH = 'بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ'
+// Escaped because the order of the marks matters, and editors and keyboards may change it.
+const BASMALAH = [
+  '\u0628\u0650\u0633\u0652\u0645\u0650',
+  '\u0671\u0644\u0644\u0651\u064E\u0647\u0650',
+  '\u0671\u0644\u0631\u0651\u064E\u062D\u0652\u0645\u064E\u0640\u0670\u0646\u0650',
+  '\u0671\u0644\u0631\u0651\u064E\u062D\u0650\u064A\u0645\u0650',
+].join(' ')
 const SIMPLE_BASMALAH = 'بسم الله الرحمن الرحيم'
 
 /** Rebuilds the `surah|ayah|text` lines of the original file. */
