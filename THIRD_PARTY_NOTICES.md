@@ -59,3 +59,14 @@ If you reuse this text, and especially if you plan to change it or use it commer
 - **Files:** `public/data/quran/source/tanzil-quran-data.xml` and `public/data/quran/metadata.json`, which is a conversion of it to JSON
 - **Copyright:** (C) 2008-2009 Tanzil.info
 - **License:** Declared in the file as `cc-by`, without a version. The second question above also applies to this file.
+
+## Amiri Quran
+
+- **Source:** [The Amiri Project](https://github.com/aliftype/amiri), version 1.003, as packaged in `@fontsource/amiri-quran` 6.0.0 (Arabic subset)
+- **File:** `public/fonts/amiri-quran/amiri-quran-arabic.woff2`, unchanged from that package
+- **Copyright:** 2010-2022 The Amiri Quran Project Authors
+- **License:** SIL Open Font License 1.1, included as `public/fonts/amiri-quran/OFL.txt`
+
+## Libraries
+
+The build writes the licenses of the libraries it bundles to `licenses.md`, which the "About the text" page links to.

@@ -2,7 +2,7 @@
 
 An open-source, offline-first Qur'an study environment that runs entirely in the browser.
 
-Ayah is in early development. The Qur'an data pipeline is in place; the reader is next. See the [design document](docs/design/SOFTWARE_DESIGN.md).
+Ayah is in early development. The basic reader works; reading settings and offline support are next. See the [design document](docs/design/SOFTWARE_DESIGN.md).
 
 ## Development
 
@@ -11,9 +11,12 @@ Requires Node.js 22.18 or later.
 | Command | Purpose |
 |---|---|
 | `npm install` | Install dependencies |
+| `npm run dev` | Start the development server |
+| `npm run build` | Build the website into `dist/` |
 | `npm run data:build` | Generate the data files from the original datasets |
 | `npm run data:check` | Verify that the generated files are up to date |
 | `npm test` | Run the tests, including validation of the Qur'an text |
+| `npm run test:e2e` | Build the website and test it in a browser (first run `npx playwright install chromium`) |
 | `npm run data:verify-reference -- <file>` | Repeat the comparison with the King Fahd Complex text |
 | `npm run typecheck` | Check types |
 

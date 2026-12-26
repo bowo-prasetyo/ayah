@@ -1,7 +1,14 @@
 import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { CLASSIFIED, parseTanzilMetadata, parseTanzilText, type Classification, type QuranMetadata, type QuranText } from './parse.ts'
+import {
+  CLASSIFIED,
+  type Classification,
+  type GeneratedMetadata,
+  type GeneratedSurah,
+  type QuranMetadata,
+} from '../../src/types/quran.ts'
+import { parseTanzilMetadata, parseTanzilText, type QuranText } from './parse.ts'
 
 export const DATA_DIR = join(import.meta.dirname, '../../public/data/quran')
 
@@ -29,24 +36,8 @@ interface Manifest {
   datasets: Dataset[]
 }
 
-/** The content of metadata.json. */
-export interface GeneratedMetadata extends QuranMetadata {
-  readingTradition: { qiraah: string; riwayah: string; orthography: string; ayahNumbering: string }
-  classifications: Record<(typeof CLASSIFIED)[number], Classification>
-}
-
 /** The content of checksums.json: which source produced each generated file, and its checksum. */
 export type GeneratedChecksums = Record<string, { sourceChecksum: string; files: Record<string, string> }>
-
-export interface GeneratedSurah {
-  /**
-   * Length, in UTF-16 code units, of the basmalah that precedes ayah 1, without the space
-   * after it. Zero if there is none. The basmalah stays in the text of ayah 1; this only
-   * lets the reader show it on a separate line.
-   */
-  basmalahLength: number
-  ayahs: string[]
-}
 
 /** Marks and letter forms that vary between surahs are ignored when recognizing the basmalah. */
 const skeleton = (text: string) => text.replace(/[\p{M}\u0640]/gu, '').replaceAll('\u0671', '\u0627')

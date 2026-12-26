@@ -1,0 +1,33 @@
+<script setup lang="ts">
+import { nextTick, useTemplateRef } from 'vue'
+import { RouterLink, RouterView, useRouter } from 'vue-router'
+
+const main = useTemplateRef('main')
+
+// Screen readers do not notice a change of view, so focus moves to the new content.
+useRouter().afterEach(async (to, from) => {
+  const sameView = to.name === from.name && to.params.surah === from.params.surah
+  if (from.matched.length === 0 || sameView) return
+  await nextTick()
+  main.value?.focus({ preventScroll: true })
+})
+</script>
+
+<template>
+  <!-- A button, because the address after "#" belongs to the router. -->
+  <button class="skip" type="button" @click="main?.focus()">Skip to content</button>
+  <header class="site-header">
+    <RouterLink class="brand" to="/">Ayah</RouterLink>
+    <nav aria-label="Main">
+      <RouterLink to="/">Surahs</RouterLink>
+      <RouterLink to="/about">About the text</RouterLink>
+    </nav>
+  </header>
+  <main ref="main" tabindex="-1">
+    <RouterView />
+  </main>
+  <footer class="site-footer">
+    Qur'an text from the <a href="https://tanzil.net/">Tanzil Project</a>, in the transmission of Hafs 'an Asim.
+    <RouterLink to="/about">About the text</RouterLink>
+  </footer>
+</template>

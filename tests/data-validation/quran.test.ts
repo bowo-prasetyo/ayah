@@ -2,8 +2,9 @@ import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { buildData, DATA_DIR, type GeneratedChecksums, type GeneratedMetadata, type GeneratedSurah } from '../../scripts/generate-data/build.ts'
-import { CLASSIFIED, parseTanzilText, type AyahRef } from '../../scripts/generate-data/parse.ts'
+import { buildData, DATA_DIR, type GeneratedChecksums } from '../../scripts/generate-data/build.ts'
+import { parseTanzilText } from '../../scripts/generate-data/parse.ts'
+import { CLASSIFIED, type AyahRef, type GeneratedMetadata, type GeneratedSurah } from '../../src/types/quran.ts'
 
 const read = (path: string) => readFileSync(join(DATA_DIR, path), 'utf8')
 const json = <T>(path: string): T => JSON.parse(read(path)) as T
