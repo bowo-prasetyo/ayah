@@ -1,16 +1,42 @@
 import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { parseTanzilMetadata, parseTanzilText, type QuranText } from './parse.ts'
+import { CLASSIFIED, parseTanzilMetadata, parseTanzilText, type Classification, type QuranMetadata, type QuranText } from './parse.ts'
 
 export const DATA_DIR = join(import.meta.dirname, '../../public/data/quran')
 
 /** Surahs whose first ayah does not start with a separate basmalah. */
 const NO_BASMALAH_PREFIX = new Set([1, 9])
 
-interface Manifest {
-  datasets: { dataset: string; file: string; checksum: string }[]
+interface ReadingTradition {
+  qiraah: string
+  riwayah: string
+  orthography: string
+  ayah_numbering: string
 }
+
+interface Dataset {
+  dataset: string
+  provider: string
+  version: string
+  file: string
+  source_checksum: string
+  reading_tradition?: ReadingTradition
+  classifications?: Record<string, Pick<Classification, 'convention' | 'note'>>
+}
+
+interface Manifest {
+  datasets: Dataset[]
+}
+
+/** The content of metadata.json. */
+export interface GeneratedMetadata extends QuranMetadata {
+  readingTradition: { qiraah: string; riwayah: string; orthography: string; ayahNumbering: string }
+  classifications: Record<(typeof CLASSIFIED)[number], Classification>
+}
+
+/** The content of checksums.json: which source produced each generated file, and its checksum. */
+export type GeneratedChecksums = Record<string, { sourceChecksum: string; files: Record<string, string> }>
 
 export interface GeneratedSurah {
   /**
@@ -37,26 +63,62 @@ export function basmalahLength(text: QuranText, surah: number): number {
   return prefix.length
 }
 
-/** Reads an original file and refuses to continue if it differs from the recorded checksum. */
-async function readSource(manifest: Manifest, dataset: string): Promise<string> {
+const sha256 = (content: string | Uint8Array) => `sha256:${createHash('sha256').update(content).digest('hex')}`
+
+function findDataset(manifest: Manifest, dataset: string): Dataset {
   const entry = manifest.datasets.find((d) => d.dataset === dataset)
   if (!entry) throw new Error(`Dataset "${dataset}" is not in the manifest`)
+  return entry
+}
+
+/** Reads an original file and refuses to continue if it differs from the recorded checksum. */
+async function readSource(entry: Dataset): Promise<string> {
   const bytes = await readFile(join(DATA_DIR, entry.file))
-  const checksum = `sha256:${createHash('sha256').update(bytes).digest('hex')}`
-  if (checksum !== entry.checksum) {
-    throw new Error(`${entry.file} does not match its checksum.\n  expected ${entry.checksum}\n  actual   ${checksum}`)
+  const checksum = sha256(bytes)
+  if (checksum !== entry.source_checksum) {
+    throw new Error(`${entry.file} does not match its checksum.\n  expected ${entry.source_checksum}\n  actual   ${checksum}`)
   }
   return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes)
 }
 
 const toJson = (value: unknown) => `${JSON.stringify(value, null, 1)}\n`
 
+/** Adds the reading tradition and the origin of each classification to the navigation metadata. */
+function describe(metadata: QuranMetadata, dataset: Dataset, text: Dataset): GeneratedMetadata {
+  const tradition = text.reading_tradition
+  if (!tradition) throw new Error(`Dataset "${text.dataset}" does not state its reading tradition`)
+
+  const classifications = Object.fromEntries(
+    CLASSIFIED.map((name) => {
+      const entry = dataset.classifications?.[name]
+      if (!entry) throw new Error(`The origin of "${name}" is not in the manifest`)
+      return [name, { source: dataset.provider, sourceVersion: dataset.version, ...entry }]
+    }),
+  ) as GeneratedMetadata['classifications']
+
+  const { notice, ...rest } = metadata
+  return {
+    notice,
+    readingTradition: {
+      qiraah: tradition.qiraah,
+      riwayah: tradition.riwayah,
+      orthography: tradition.orthography,
+      ayahNumbering: tradition.ayah_numbering,
+    },
+    classifications,
+    ...rest,
+  }
+}
+
 /** Returns the content of every generated file, keyed by its path relative to DATA_DIR. */
 export async function buildData(): Promise<Map<string, string>> {
   const manifest: Manifest = JSON.parse(await readFile(join(DATA_DIR, 'manifest.json'), 'utf8'))
-  const uthmani = parseTanzilText(await readSource(manifest, 'quran-arabic-uthmani'))
-  const simple = parseTanzilText(await readSource(manifest, 'quran-arabic-simple-clean'))
-  const metadata = parseTanzilMetadata(await readSource(manifest, 'quran-metadata'))
+  const uthmaniDataset = findDataset(manifest, 'quran-arabic-uthmani')
+  const simpleDataset = findDataset(manifest, 'quran-arabic-simple-clean')
+  const metadataDataset = findDataset(manifest, 'quran-metadata')
+  const uthmani = parseTanzilText(await readSource(uthmaniDataset))
+  const simple = parseTanzilText(await readSource(simpleDataset))
+  const metadata = parseTanzilMetadata(await readSource(metadataDataset))
 
   for (const text of [uthmani, simple]) {
     if (text.surahs.length !== metadata.surahs.length) throw new Error('Surah counts differ between datasets')
@@ -73,16 +135,27 @@ export async function buildData(): Promise<Map<string, string>> {
   })
 
   const files = new Map<string, string>()
-  files.set('metadata.json', toJson(metadata))
-  files.set(
+  const checksums: GeneratedChecksums = {}
+  const add = (dataset: Dataset, path: string, value: unknown) => {
+    const content = toJson(value)
+    files.set(path, content)
+    checksums[dataset.dataset] ??= { sourceChecksum: dataset.source_checksum, files: {} }
+    checksums[dataset.dataset]!.files[path] = sha256(content)
+  }
+
+  add(metadataDataset, 'metadata.json', describe(metadata, metadataDataset, uthmaniDataset))
+  add(
+    simpleDataset,
     'search/simple-clean.json',
-    toJson({ notice: simple.notice, surahs: simple.surahs.map((_, i) => surah(simple, i + 1)) }),
+    { notice: simple.notice, surahs: simple.surahs.map((_, i) => surah(simple, i + 1)) },
   )
   for (const { number } of metadata.surahs) {
-    files.set(
-      `surahs/${String(number).padStart(3, '0')}.json`,
-      toJson({ notice: uthmani.notice, number, ...surah(uthmani, number) }),
-    )
+    add(uthmaniDataset, `surahs/${String(number).padStart(3, '0')}.json`, {
+      notice: uthmani.notice,
+      number,
+      ...surah(uthmani, number),
+    })
   }
+  files.set('checksums.json', toJson(checksums))
   return files
 }

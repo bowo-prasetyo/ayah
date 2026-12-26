@@ -1,0 +1,293 @@
+{
+  "source": {
+    "provider": "King Fahd Complex for the Printing of the Holy Quran",
+    "title": "Hafs 'an Asim, Uthmanic script",
+    "version": "3.0",
+    "page": "https://qurancomplex.gov.sa/fonts/hafs",
+    "download": "https://qurancomplex.gov.sa/files/fonts/hafs-3.0.zip",
+    "sha256": "db6329e457b912e012160ec1eaa5cf15bd2116f47ea0f466a6c8951ea5f95c29"
+  },
+  "ayahCounts": [7, 286, 200, 176, 120, 165, 206, 75, 129, 109, 123, 111, 43, 52, 99, 128, 111, 110, 98, 135, 112, 78, 118, 64, 77, 227, 93, 88, 69, 60, 34, 30, 73, 54, 45, 83, 182, 88, 75, 85, 54, 53, 89, 59, 37, 35, 38, 29, 18, 45, 60, 49, 62, 55, 78, 96, 29, 22, 24, 13, 14, 11, 11, 18, 12, 12, 30, 52, 52, 44, 28, 28, 20, 56, 40, 31, 50, 40, 46, 42, 29, 19, 36, 25, 22, 17, 19, 26, 30, 20, 15, 21, 11, 8, 8, 19, 5, 8, 8, 11, 11, 8, 3, 9, 5, 4, 7, 3, 6, 3, 5, 4, 5, 6],
+  "surahDigests": [
+    "400f01b8ed85379987ac30ece96278c3bd8e19e6b14af4d3a876b4407e4ebd5a",
+    "99e365c69f879ba8e2e8426cc87c25c8073a496ed94af844239eaaff0e0b1453",
+    "827bc43fbcf90829abfcce182fdf8b53bd3f96dab9ad73824676d085d7134303",
+    "758285392e75a4b85ae98b1fff3a79244755fc1dda272600e263483e78d294a3",
+    "429ead481cd2339593658700962e5b54009c7595dc5207042f6526c6128e92df",
+    "0f90ad215b9f473fb331e6d251154c63d60a52ad27e06d56d60c9e373f387e60",
+    "84af1bf7c9b7ff0fed6cd3aa8f65fa9ad9c6157203f79a1d767eb0e7f8427fee",
+    "8c53d09a6e2b79b07574ee8745823133a0a302c8dd4f04c124c208ff07c170c9",
+    "174d98b63b619627969f5d4c5ccdb4b548124b111a50c97d34d9303530021e94",
+    "5cc6aab79c330149605a74766c794de17d72522d242cbbee5f094aa9a37ec4dd",
+    "2e52228ab9c7a0fb69c28b717a91d24647ce19250a326991297aa9ea3ab76d06",
+    "2ac8725f5e16f41875b1b7abab37fd6e5b9156058eedc076ed0a44cbb420d394",
+    "81d656db1b029a437055947d2ecdbf9b4ff1f839be7d95401b13c215b346c660",
+    "44a02c386d61ba0cc72da99bbec02783d8d31c0c208f6523c70ae6aa5bc99066",
+    "5331bd58ab3cf78e5f575daef647b8a08b712ded70d009b333a4dc16719f8b5c",
+    "7642a7e48ef44eef4720a510cbae7f6211a703934a65022fe126678fc4bd6131",
+    "cc8a1f245f67cf96d17b35d4b485519f85ba1d6cf6fec79c80917b9d31b34e81",
+    "3162825a340472d8f092ec7daa2cd4e745106272ada93425bf88d578e0b24d43",
+    "9fb2e295e393b968811b644a1d855884dfda354414ca360f399b157bfcbca75b",
+    "b35f0995980c76d9c78a1814ce58cf431f32c49fede6e69b6df987269ecc9ed3",
+    "b376580550024bf59e5caf7f49d577992dbb309596fccd24fb14d5ecac50a79f",
+    "72cf5c023e37a3ca89ae6fbaa20f9857beff248abd6ca354cbf400b52701b518",
+    "6f14bdf9a0663c4ce1912ce784c29ffd340ff894fd8d53b98e4c83bd3f9d6d9b",
+    "8e2d99377a8f2f4ed96cf0c23b760ac2ba9c4878e71fa2248800837d63295730",
+    "2c6da7e8fe80cdd3f923cff06daa8a3f2121e73886cef0117edefbe66f775125",
+    "52ba8e48749dfdb5dbfa52d70576c8e46d5bc0946462413760b2213f02f6d847",
+    "b6dbb1b1295c8ad3d5350159dac6c79450531a8bc7743cb0f387b312a58b0f70",
+    "b4735e509e4c45c6ce94adbda2de571586b5f8a488bc45fec46ab5756003a616",
+    "b35f55088e99711c532d866d0727b0f9a315cd1a607da20a67387548bf768d77",
+    "603cfca750e7f5f453763b78f876e3633d96ee6aac9522780e3ce3ddab790fca",
+    "a9abb82b76ab4839eab4ad3c8910f26c22f6415bdef715c2a7d22a5b49fd84ac",
+    "3f2b06ef16d370c71136522bc01b9ad4bac81827cbe1aafefc4f4df83b1567df",
+    "a97951af873148ea68b4a782466ea2b6be7f45d4d3354ee631bf1c4ad9153894",
+    "7e0c1108d4bf7ea6dc7c48b0bec622e7ec8b9cc998bb5710f0686fd3cb78f7e4",
+    "bae31434fab8dd5ec42a77f7781fd8d52f775a7e01055fc7e0d47d7017c776e6",
+    "cadeb2145750437ea330b4df494e37b10c0453ef0f20f55ea25003f94aafd1d3",
+    "c5d35d517b6a619a4193c317e1ffd20c21ab39ab66fe1e0cbbac57ff04957adf",
+    "f25b45ffa4d39aaea0bf6d5793c5ea5f95f889b4df0e18b7625be50a1552978a",
+    "b1c6155450d27a53705099cfee7624bfbbfac3f397744c6499578f1c8df82388",
+    "81745b67aba5bc133f0fdb55628c01519e6a9652f027fe61cb1d3e4d031823fd",
+    "bb14ea5c3c50000b6313d785290a259f803f3453f295df556ecfa8a76d411fd3",
+    "ba0ddfde70a29a2ab2b0b5dd757b73cd907ad2f9cd07af96346243274b0b9e94",
+    "2ae991846c3066238962dff5f8eff4c74e2e06ff7e4a4c0c0d98ddee0bfd8c39",
+    "1c191036e26a5773c77dda0bc807415e21287bce208f142b636cf764d675ade2",
+    "438550473ec1d32539889c69da1068994ab6224222f6e3bf8d288d34a668cf42",
+    "2e5be8da3b0e60ab1e89eb5fc4545152c258b6a68dadb621ad8c9ff36d4937e7",
+    "2afabc3ceb9753fd28345cccba177d3963f8d83e8f71250cb650851b4f2aaa2e",
+    "045ab3896ce2c963ba59634c2d3392c0f30888a6962e8d616da580c9b81388fd",
+    "819697d13919d4399d9324419862dc7f1bc65cc9dea1e9c586eb46cd9ff00705",
+    "2ac6f83259c24ca146eeb3068b1e5947caaade517f4527f1af2dcc8e09c0db0e",
+    "adb7f556358e65a8afaf892dbca6321a68c3df9ed4f0742dcedd60bcd7f14162",
+    "26b1813d41d89ce0cbc65bd503ae450c382123873f6c0ee00ddb1aa8832553ff",
+    "54069c69ac006c21ddaf500bf5eed3ae59241090ab554be9c0064a7cfdfb50ec",
+    "7c6f84a95b3cb83ce1649d76e12651beae71da3c3c32ddb1a8521e1505bf6b96",
+    "f5546eb2d558597b915554f145683340f8bd1e8b386a95bd43066e20aff60114",
+    "196bb3cd1bd5ca9ddf0bcbe0493f727b622e6d089debfae61121bbe86b8db968",
+    "ee06640e4be336ea7f806625ef18d1e7e5c675d0d5f1f07321945366f49e15b2",
+    "b26cd7d9c9b429e6a3ee0b8598829eb0fc8d74e6fb02043ac792ec14c967dc2e",
+    "450ab9a4ad4a4413d382b9c1a71d4c9becd92347d0b08311e4b3719c56ce2be8",
+    "234159b2577362136749fe6fcaf91efc90a2b8bb53a94985fd9eb1ccd8fb9559",
+    "8b72a7a61049003129e73b7f765b6a6367cd0ecb8b81aec71dda765fc44c155b",
+    "74266b99ddedd3ff2b15d5d819be10cdef5095d67276d3cc9432397a597351f4",
+    "f70faf3833d3c9ebca8821a0727181b987755480ebcff4814683f2b764174069",
+    "471aa96f3ca93ffb8d87e070b5e5eb7ec9511f7f1a51ac11d6eb49ce3b8cb82e",
+    "56b711633f5892bebad770ccd30de42a105cb240aef04c4f09fa96432da999fe",
+    "11c108bb44fb4c5b906b4859e18c5e11e480463b0608ece92d5a7b8f51e4e78b",
+    "687daa730eeff0157e00db92037b52ae99b0eaccaa2fa483c482ccd5399fdbaa",
+    "7cb3e77ac238f5964c2af5dd297975a9590a099740492f1f21f97c4cdd287f8f",
+    "1365454c888131fe108759d5d8af77fcd3ca96283c23e68b8e0b32088fcf4e37",
+    "1f8a0805993375f225dc441c895012163cad71128657b24494b702195e46887d",
+    "8bf297aa83712fd8825f52657273bb441935a947e1221dfe8ab26422ddd976c4",
+    "8bec20acbb6aaadd357dce6a352094cc9a22bc61ecc1891311b3f1561b5618e7",
+    "3071d3a1a4c58a03c76110e191780660260d6c7f229949270c647ecd72966b0a",
+    "8131782ed2b7ae3c69b2eda560152af8f2ed4df0f77d49d1379fc4d4504bce33",
+    "01f57657c22196c44dcdf1c2dca0d859077c442ae098f0e144d40200892b4fc6",
+    "cba42fa4584330ab3db8f9a25afab6d880e29a260c9861e887df4f5cca0b15a5",
+    "e68b6c53953b18544de9d7135bd2d62285a1213579418676cfad3af86dc92ad0",
+    "0a02f2e4b58bf4405573b76feae82dd5f2a7ca89602d2ab11a1a36cd5cd201d8",
+    "e187de9015301d1bd95a86709916e0b5f79e08bd66c6cf2cf6365d199f3ca657",
+    "3303011a10fbfdd28f2d4cec9bcc196c8315196247919c50cdd1ce59c2eec34f",
+    "5c103b895ec9cff4f5b96235dcc84edb5907d85749e38fa3c14c32b8b0a2e7fd",
+    "5a1971dfebe27d3087a34ec086611d77380cc0e079d90b0bba268f4f15dbead9",
+    "e3b41219d6db3da31a6b1377f2e2be9a20fb45abca6d4b84aa117fb25ed8aa56",
+    "6e31f4fd3793ba59964035c33625c3cd1f8c489cc7b2399b2eccd459f0c17bc4",
+    "dc920135c8594f12e6bab0e070eb6de8164641351aa0c9b87fc187405569353c",
+    "79e40c38c4249a61a5d39423bbf40af1d41a413930bd69b3a58dfeb016a322bc",
+    "7bb2a444f7dabd9a91942fb1efeffc36ef4b2f5f503279db3481d0e621548146",
+    "eb838d72c9ed86a792d7dbc11361cfd4478a62ccbe9e3472138b1239c105bec1",
+    "f8c8fb83d29ea9eed81584e99773823c41edceef83ed607d5f9cd18e60efb698",
+    "2cb12540256ace6cb58119162f278323f46a603ea00021c595028e52fdf8037a",
+    "7159d6f9cc2b038ef45e3f73936aa21cb04ed9932c4f21db2ac14f67cbe9f087",
+    "b89a30ad8d8e64dd5d5f495dc710bd5ac8ad93c8d24391e47ceba08dedaf78f2",
+    "08902c0630347d56f0e51f5e15bdf387ef08741deb74a485d5f6856e1d17b00a",
+    "d4599ef1e695e30f667d53b7858a51ad8c5a87fa23b99f0d1640d583c3eb18e3",
+    "144703e7f0fa71ed52a7784c5b7d26880c4e9c83fdcb7939e2027400e885c33a",
+    "aa86391ccec4840f039a8031ae14dcd12ae0163d0099c5cd168913053af0defe",
+    "dcfacf72cf8cc22af0e31ce94bf1cde6d483fce7e368fae274a7b83b1f9e6893",
+    "cd21ea5e350c810a0dde7bcacc257ad286c35b292b542843d87dd1717aab3e8c",
+    "b5ed4838bb3a7c9f219736415ae1f345b41fe73a5b7eb1263ac515466ecd47b7",
+    "1726df8e3f76ee46fb0da44fabdd3c067e5c94e4f26de97cf87d5397e9003ded",
+    "0f1f4febc3c57217cb694cbfd25645d1eeb39215a48ba70011f754fd4964109d",
+    "aba6c9055b8cc722cc3ba9fe0201a5cee3bf4a031898ff08fb8b797ef6415175",
+    "d9443de1d3657e2e36232ae9170034b35f10593fc59371c402bed77b360eda9d",
+    "48b7841ace9d43afbc8bcdfade5339017910d3d6e5ed01fcdc7663f15f428508",
+    "5d1be5df05c32a23fd11a56d3595f1cfb334f62f5a44d227d367adcb7133f8c1",
+    "99e41f92eaa5378e97ccb278054887b50d4e046bb4d15a9ec01b21c959be8082",
+    "4099b6b9df8be15d9818574ed8ff87cfc8ab468fd09d02921e5e02b1f9739322",
+    "0728c82be12ad2777f7d578d3928d41ebf9677e0cc0e2716288e862e41a9527a",
+    "e5df9b6402480effab3ae246c10dd0c118aa96911423f8b92c736aa2fc1a2c37",
+    "892a3124ba73ddbe1cc29374d28fbd7acd21332f7aee55cdc05bc9c8bc8c06b4",
+    "52dfdddd24a3a4ec45ae46d8c8671b321ab2de4c66b24fdea83e083da9e81503",
+    "2c8ca847856c15b639a6ed78b3a004b2c1b10f236fce4d78703ba0a443388dab",
+    "2878847b88de5637887fc0797a8fdef6ad35e20367e3348d8d3b02b2f37b4f13",
+    "c24805afc0da4f9ecf32616e8ad18bd9228850eafff820978538be5b68cbc238"
+  ],
+  "pageStartsDigest": "5e99ab7c38e79cdea5d9af68438eac81a5998b6483a76e578b25caea9f701cec",
+  "textDifferences": [
+    {
+      "ayah": "2:72",
+      "tanzil": "0631 064E 0652 0654 0670 062A",
+      "reference": "0631 064E 0670 0621 0652 062A",
+      "status": "encoding",
+      "note": "The same hamza: a combining mark in Tanzil, a separate letter in the reference."
+    },
+    {
+      "ayah": "11:41",
+      "tanzil": "0631 06EA 0649",
+      "reference": "0631 065C 0649",
+      "status": "encoding",
+      "note": "Different code points for the dot that marks imalah."
+    },
+    {
+      "ayah": "12:11",
+      "tanzil": "0645 064E 06EB 0646",
+      "reference": "0645 064E 06EC 0646",
+      "status": "encoding",
+      "note": "Different code points for the dot above the word that marks its special pronunciation."
+    },
+    {
+      "ayah": "15:7",
+      "tanzil": "0644 064E 0651 0648 0652 0020 0645 064E 0627",
+      "reference": "0644 064E 0651 0648 0652 0645 064E 0627",
+      "status": "encoding",
+      "note": "The same letters and marks: two words in Tanzil, one in the reference."
+    },
+    {
+      "ayah": "17:7",
+      "tanzil": "0633 064F 064F 0653 0654 06E5 0648",
+      "reference": "0633 064F 064F 0654 0648",
+      "status": "needs-review",
+      "note": "Tanzil writes a small waw with a madda before the hamza. The reference text does not."
+    }
+  ],
+  "pageDifferences": [
+    {
+      "page": 121,
+      "tanzil": "5:77",
+      "reference": "5:78"
+    },
+    {
+      "page": 122,
+      "tanzil": "5:83",
+      "reference": "5:84"
+    },
+    {
+      "page": 123,
+      "tanzil": "5:90",
+      "reference": "5:91"
+    },
+    {
+      "page": 145,
+      "tanzil": "6:132",
+      "reference": "6:131"
+    },
+    {
+      "page": 532,
+      "tanzil": "55:17",
+      "reference": "55:19"
+    },
+    {
+      "page": 533,
+      "tanzil": "55:41",
+      "reference": "55:42"
+    },
+    {
+      "page": 534,
+      "tanzil": "55:68",
+      "reference": "55:70"
+    },
+    {
+      "page": 565,
+      "tanzil": "68:16",
+      "reference": "68:17"
+    },
+    {
+      "page": 568,
+      "tanzil": "69:35",
+      "reference": "69:36"
+    },
+    {
+      "page": 570,
+      "tanzil": "70:40",
+      "reference": "70:41"
+    },
+    {
+      "page": 576,
+      "tanzil": "74:18",
+      "reference": "74:19"
+    },
+    {
+      "page": 584,
+      "tanzil": "79:16",
+      "reference": "79:17"
+    },
+    {
+      "page": 586,
+      "tanzil": "81:1",
+      "reference": "80:41"
+    },
+    {
+      "page": 588,
+      "tanzil": "83:7",
+      "reference": "83:5"
+    },
+    {
+      "page": 589,
+      "tanzil": "83:35",
+      "reference": "83:34"
+    },
+    {
+      "page": 590,
+      "tanzil": "85:1",
+      "reference": "84:25"
+    },
+    {
+      "page": 592,
+      "tanzil": "87:16",
+      "reference": "87:11"
+    },
+    {
+      "page": 593,
+      "tanzil": "89:1",
+      "reference": "88:23"
+    },
+    {
+      "page": 594,
+      "tanzil": "89:24",
+      "reference": "89:23"
+    },
+    {
+      "page": 595,
+      "tanzil": "91:1",
+      "reference": "90:19"
+    },
+    {
+      "page": 596,
+      "tanzil": "92:15",
+      "reference": "92:10"
+    },
+    {
+      "page": 597,
+      "tanzil": "95:1",
+      "reference": "94:3"
+    },
+    {
+      "page": 598,
+      "tanzil": "97:1",
+      "reference": "96:13"
+    },
+    {
+      "page": 599,
+      "tanzil": "98:8",
+      "reference": "98:6"
+    },
+    {
+      "page": 600,
+      "tanzil": "100:10",
+      "reference": "100:6"
+    }
+  ],
+  "pauseMarkDifferences": ["2:25", "2:57", "2:61", "2:81", "2:95", "2:103", "2:105", "2:112", "2:120", "2:126", "2:129", "2:133", "2:138", "2:145", "2:147", "2:159", "2:160", "2:162", "2:170", "2:174", "2:184", "2:195", "2:197", "2:203", "2:205", "2:206", "2:207", "2:216", "2:217", "2:219", "2:222", "2:224", "2:232", "2:246", "2:261", "2:262", "2:280", "2:282", "3:7", "3:12", "3:13", "3:15", "3:31", "3:49", "3:51", "3:76", "3:78", "3:80", "3:93", "3:95", "3:107", "3:114", "3:116", "3:144", "3:151", "3:154", "3:162", "3:167", "3:176", "3:177", "3:178", "3:194", "3:195", "3:197", "3:199", "4:32", "4:60", "4:102", "4:140", "4:141", "4:152", "5:3", "5:4", "5:9", "5:13", "5:24", "5:39", "5:53", "5:93", "5:95", "5:103", "5:106", "5:119", "6:3", "6:5", "6:21", "6:25", "6:32", "6:51", "6:54", "6:56", "6:74", "6:80", "6:119", "6:128", "6:135", "6:144", "6:151", "6:152", "7:27", "7:30", "7:34", "7:35", "7:54", "7:65", "7:70", "7:73", "7:85", "7:141", "7:157", "7:163", "7:164", "7:167", "7:169", "7:172", "8:17", "8:31", "8:42", "8:43", "8:50", "8:52", "8:53", "8:54", "8:70", "8:75", "9:2", "9:3", "9:12", "9:25", "9:30", "9:53", "9:67", "9:79", "9:99", "9:101", "10:13", "10:15", "10:22", "10:49", "10:54", "10:81", "11:31", "11:37", "11:64", "11:66", "11:84", "12:40", "12:64", "12:109", "13:8", "13:14", "13:17", "13:25", "13:27", "13:35", "14:9", "14:22", "14:47", "15:13", "15:60", "16:5", "16:11", "16:12", "16:13", "16:14", "16:17", "16:24", "16:25", "16:28", "16:32", "16:38", "16:43", "16:51", "16:55", "16:57", "16:61", "16:62", "16:64", "16:67", "16:69", "16:76", "16:78", "16:79", "16:80", "16:94", "16:96", "16:101", "16:125", "17:8", "17:44", "17:69", "17:82", "17:83", "18:86", "18:91", "19:10", "19:34", "19:38", "20:12", "20:54", "20:128", "21:10", "21:24", "21:30", "21:42", "21:67", "21:74", "22:30", "22:32", "22:40", "22:44", "22:59", "22:60", "22:63", "22:64", "22:65", "22:70", "22:72", "22:74", "22:76", "23:23", "23:27", "23:32", "23:44", "23:62", "24:6", "24:8", "24:22", "24:30", "24:35", "24:37", "25:7", "25:44", "25:59", "26:59", "26:139", "26:158", "27:34", "27:36", "27:52", "28:29", "28:31", "28:35", "28:37", "28:71", "28:72", "28:80", "29:10", "29:33", "29:41", "29:50", "29:53", "29:66", "30:54", "31:27", "31:28", "31:29", "32:26", "32:27", "33:1", "33:32", "34:22", "34:33", "35:5", "35:13", "36:19", "36:35", "36:68", "36:73", "37:42", "37:138", "38:8", "38:30", "38:44", "38:59", "38:76", "39:7", "39:8", "39:20", "39:33", "39:75", "40:7", "40:12", "40:46", "40:56", "41:21", "41:28", "41:40", "41:44", "41:45", "42:11", "42:36", "43:51", "44:37", "46:8", "46:10", "46:33", "47:2", "47:4", "47:10", "47:20", "47:25", "48:9", "57:4", "57:8", "57:12", "57:13", "57:27", "57:29", "58:8", "58:18", "60:1", "60:10", "60:12", "64:6", "65:6", "65:12", "67:23", "68:39", "69:7", "71:4", "71:28", "73:20", "74:31", "84:15", "89:21"]
+}

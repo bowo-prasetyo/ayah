@@ -2,14 +2,14 @@ import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { buildData, DATA_DIR, type GeneratedSurah } from '../../scripts/generate-data/build.ts'
-import { parseTanzilText, type AyahRef, type QuranMetadata } from '../../scripts/generate-data/parse.ts'
+import { buildData, DATA_DIR, type GeneratedChecksums, type GeneratedMetadata, type GeneratedSurah } from '../../scripts/generate-data/build.ts'
+import { CLASSIFIED, parseTanzilText, type AyahRef } from '../../scripts/generate-data/parse.ts'
 
 const read = (path: string) => readFileSync(join(DATA_DIR, path), 'utf8')
 const json = <T>(path: string): T => JSON.parse(read(path)) as T
 
 // These tests read the committed files, not the output of the generator.
-const metadata = json<QuranMetadata>('metadata.json')
+const metadata = json<GeneratedMetadata>('metadata.json')
 const search = json<{ notice: string; surahs: GeneratedSurah[] }>('search/simple-clean.json')
 const surahs = Array.from({ length: 114 }, (_, i) =>
   json<GeneratedSurah & { notice: string; number: number }>(`surahs/${String(i + 1).padStart(3, '0')}.json`),
@@ -39,15 +39,42 @@ describe('original files', () => {
 
   it.each(datasets.map((d) => [d.dataset, d] as const))('%s matches its checksum', (_, d) => {
     const bytes = readFileSync(join(DATA_DIR, String(d.file)))
-    expect(`sha256:${createHash('sha256').update(bytes).digest('hex')}`).toBe(d.checksum)
+    expect(`sha256:${createHash('sha256').update(bytes).digest('hex')}`).toBe(d.source_checksum)
   })
 
   it.each(datasets.map((d) => [d.dataset, d] as const))('%s has complete provenance', (_, d) => {
     for (const field of ['provider', 'source', 'version', 'license', 'attribution', 'obtained']) {
       expect(d[field], field).toEqual(expect.stringMatching(/\S/))
     }
-    for (const field of ['redistribution_allowed', 'modification_allowed', 'attribution_required']) {
+    for (const field of ['verbatim_redistribution_allowed', 'attribution_required']) {
       expect(d[field], field).toBeTypeOf('boolean')
+    }
+    expect(d.terms).toMatchObject({ source: expect.stringMatching(/^https:/), quotes: expect.any(Array) })
+  })
+})
+
+describe('terms', () => {
+  it('quotes the notice in the original files word for word', () => {
+    const plain = (notice: string) => notice.replace(/[#\s]+/g, ' ')
+    const { datasets } = json<{ datasets: { dataset: string; terms: { quotes: string[] } }[] }>('manifest.json')
+    for (const [dataset, notice] of [
+      ['quran-arabic-uthmani', surahs[0]!.notice],
+      ['quran-arabic-simple-clean', search.notice],
+    ] as const) {
+      const { quotes } = datasets.find((d) => d.dataset === dataset)!.terms
+      expect(quotes).toHaveLength(3)
+      for (const quote of quotes) expect(plain(notice)).toContain(quote)
+    }
+  })
+})
+
+describe('generated checksums', () => {
+  it('match every generated file', () => {
+    const checksums = json<GeneratedChecksums>('checksums.json')
+    const files = Object.values(checksums).flatMap((d) => Object.entries(d.files))
+    expect(files).toHaveLength(116)
+    for (const [path, checksum] of files) {
+      expect(`sha256:${createHash('sha256').update(read(path)).digest('hex')}`, path).toBe(checksum)
     }
   })
 })
@@ -107,6 +134,24 @@ describe('basmalah', () => {
 })
 
 describe('metadata', () => {
+  it('states the reading tradition', () => {
+    expect(metadata.readingTradition).toEqual({
+      qiraah: 'Asim',
+      riwayah: "Hafs 'an Asim",
+      orthography: 'Uthmani',
+      ayahNumbering: 'Kufan (6,236 ayahs)',
+    })
+  })
+
+  it('states the origin of every classification', () => {
+    for (const name of CLASSIFIED) {
+      const classification = metadata.classifications[name]
+      for (const field of ['source', 'sourceVersion', 'convention', 'note'] as const) {
+        expect(classification[field], `${name}.${field}`).toMatch(/\S/)
+      }
+    }
+  })
+
   const divisions: [string, AyahRef[], number][] = [
     ['juzs', metadata.juzs, 30],
     ['hizbQuarters', metadata.hizbQuarters, 240],

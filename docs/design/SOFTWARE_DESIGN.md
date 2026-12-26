@@ -8,7 +8,7 @@
 **Deployment:** Static website / Progressive Web Application (PWA)  
 **Proposed frontend:** Vue 3 + TypeScript  
 **Application license:** MIT  
-**Version:** 0.2.0  
+**Version:** 0.3.0  
 **Date:** December 2026
 
 ---
@@ -132,6 +132,23 @@ The Qur'an Reader is the primary application interface.
 - Bookmark individual ayahs.
 - Resume the previous reading position.
 
+### Reading Tradition
+
+The Qur'an is transmitted in several canonical readings, and there are several established systems for numbering its ayahs. Ayah's text follows one of each:
+
+| Property | Value |
+|---|---|
+| Qira'ah (canonical reading) | Asim |
+| Riwayah (transmission) | Hafs 'an Asim |
+| Orthography for display | Uthmani |
+| Orthography for search | Imla'i (modern spelling) |
+| Ayah numbering | Kufan, 6,236 ayahs |
+| Page numbering | Medina Mushaf, 604 pages, as given by Tanzil |
+
+Tanzil states that its text is based on the Medina Mushaf in the narration of Hafs. The numbering system is identified from the transmission and the ayah count, since Tanzil does not name it.
+
+The application must state the reading tradition wherever it describes the text. It must explain that other readings and numbering systems exist, and that a difference from another Mushaf is not in itself an error. Every Qur'an text dataset must declare its reading tradition in the manifest.
+
 ### Textual Requirements
 
 The Arabic text must be treated as an immutable source dataset.
@@ -155,6 +172,8 @@ Tanzil's text formats place the basmalah at the start of ayah 1 in 112 surahs. T
 The reader may display this basmalah as a separate line above ayah 1, but only as a presentation decision. The boundary must be recorded in derived data, and the stored text must not be altered.
 
 ### Page Navigation
+
+Page boundaries are not universal, even among 604-page editions of the Medina Mushaf. Tanzil's page metadata and the King Fahd Complex's Hafs text 3.0 start 25 pages at different ayahs. Page numbers must therefore be presented with their source. The edition to follow must be decided before page navigation is implemented, because readers who memorize by page depend on it.
 
 Page navigation identifies which ayahs belong to each Mushaf page. It does not reproduce the printed line layout, which would require additional fonts and layout data and is outside the initial scope.
 
@@ -245,7 +264,7 @@ Because the basmalah is included in ayah 1 of 112 surahs, the search must define
 
 **Root-based search is P1.** It depends on the morphological data described in Section 7.3 and will be delivered with Word Explorer.
 
-Search results must identify the surah, ayah, and translation edition where applicable.
+Search results must identify the surah, ayah, and translation edition where applicable. Ayah numbers follow the numbering system stated in Section 4.1.
 
 ## 4.4 Comparative Translation
 
@@ -638,6 +657,13 @@ Potential data:
 - Medina Mushaf page boundaries (604 pages).
 - Ruku, manzil, and sajdah locations.
 
+**These classifications depend on their source.** Sajdahs are the clearest case: schools of law differ on how many there are and on whether they are obligatory. Divisions, page boundaries, and the classification of surahs as Meccan or Medinan can also differ.
+
+- Each classification must record its source, source version, and convention. These are stored once per classification in `metadata.json`, not on every entry.
+- Labels that belong to a provider must be named as such, for example `tanzilClassification` for sajdahs.
+- The reader shows the location of a sajdah. It must not present the provider's label as a ruling.
+- The structure must allow another source to be added later.
+
 The metadata file (version 1.0) declares its license as `cc-by`, without stating a license version. It must be attributed separately from the Arabic text.
 
 ## 7.3 Arabic Linguistic Analysis
@@ -809,9 +835,9 @@ Font rendering must be tested across supported browsers and operating systems.
 
 Because Ayah combines several independently licensed datasets, licensing must be managed explicitly.
 
-Every dataset must have a manifest.
+Every dataset must have a manifest entry. The entries are in `public/data/quran/manifest.json`.
 
-Example:
+Shortened example:
 
 ```json
 {
@@ -819,11 +845,22 @@ Example:
   "provider": "Tanzil Project",
   "version": "1.1",
   "source": "https://tanzil.net/",
-  "license": "CC BY 3.0",
-  "modification_allowed": false,
-  "redistribution_allowed": true,
+  "reading_tradition": {
+    "qiraah": "Asim",
+    "riwayah": "Hafs 'an Asim",
+    "orthography": "Uthmani",
+    "ayah_numbering": "Kufan (6,236 ayahs)"
+  },
+  "license": "CC BY 3.0 as labelled by the provider, together with the provider's own terms",
+  "terms": {
+    "source": "https://tanzil.net/docs/text_license",
+    "quotes": ["Permission is granted to copy and distribute verbatim copies of this text, but CHANGING IT IS NOT ALLOWED."]
+  },
+  "open_questions": ["How the CC BY 3.0 label relates to the condition above"],
+  "text_modification_allowed": false,
+  "verbatim_redistribution_allowed": true,
   "attribution_required": true,
-  "checksum": "SHA256_VALUE"
+  "source_checksum": "sha256:VALUE"
 }
 ```
 
@@ -840,8 +877,15 @@ Each dataset must include:
 - Redistribution conditions.
 - Modification conditions.
 - Date obtained.
-- Checksum.
+- Reading tradition, for Qur'an text.
+- The provider's terms, quoted word for word.
+- Open legal questions.
+- Checksum of the original file.
 - Download options, where the provider offers them.
+
+Checksums of generated files are recorded separately in `checksums.json`, together with the checksum of the source they were generated from. An update then shows whether the source, the generator, or both have changed.
+
+Open legal questions must be recorded rather than resolved by interpretation. The project must not make broader licensing claims than the provider's own words support.
 
 The project must not include datasets with unresolved licensing conditions in its default distribution.
 
@@ -965,6 +1009,10 @@ Tests must verify:
 - Correct basmalah boundaries: 112 surahs with a basmalah before ayah 1, excluding surahs 1 and 9.
 - Matching ayah counts per surah in the Uthmani and Simple Clean texts.
 - Coverage of all 604 pages.
+- A declared reading tradition, and a declared source for every classification.
+- Agreement with an independently published text, except for reviewed differences.
+
+Reproducing the source exactly shows only that the project has not changed it. The Uthmani text is therefore also compared with the King Fahd Complex's official Hafs text. The method, results, and limits are described in [Verification of the Arabic text](../data-sources/textual-verification.md).
 
 The application must not rely exclusively on visual inspection.
 
@@ -1046,7 +1094,8 @@ ayah/
 │   └── data-validation/
 │
 ├── scripts/
-│   └── generate-data/       # Verifies checksums, then generates the data files
+│   ├── generate-data/       # Verifies checksums, then generates the data files
+│   └── verify-reference/    # Compares the text with an independent source
 │
 ├── docs/
 │   ├── design/
@@ -1299,7 +1348,10 @@ Future success will be measured by the quality of the study environment, accessi
 
 | Risk | Mitigation |
 |---|---|
-| Incorrect Arabic transcription | Use verified source data and checksums |
+| Incorrect Arabic transcription | Use verified source data and checksums, and compare with an independent text |
+| A different reading or numbering is mistaken for an error | State the reading tradition and numbering system |
+| A provider's classification is taken as a ruling | Record the source of each classification and show it neutrally |
+| Unclear license terms | Quote the terms, record open questions, and ask the provider |
 | Translation licensing problems | Require explicit licensing verification |
 | Inaccurate linguistic annotations | Identify annotation provenance and confidence |
 | Offline storage limitations | Allow dataset selection and export |
@@ -1394,5 +1446,12 @@ The following decisions should be established before implementation:
 12. A custom domain will be chosen before the first public release.
 13. Export and import will ship together with notes and bookmarks.
 14. The first public release will be limited to Phases 1 to 4.
+15. The text follows Hafs 'an Asim with Kufan ayah numbering, and the application will say so.
+
+The following questions are still open:
+
+1. Which printing of the Medina Mushaf page numbers should follow.
+2. How Tanzil's CC BY 3.0 label relates to its no-modification condition, and whether commercial use is permitted.
+3. Review of ayah 17:7, and of the comparison rules, by someone qualified in Qur'anic orthography.
 
 **End of Design Document**

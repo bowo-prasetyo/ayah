@@ -6,7 +6,8 @@ The MIT license in `LICENSE` covers Ayah's source code only. The materials below
 
 - **Source:** [Tanzil Project](https://tanzil.net/), version 1.1 (Uthmani and Simple Clean)
 - **Files:** `public/data/quran/source/tanzil-uthmani.txt`, `public/data/quran/source/tanzil-simple-clean.txt`, and the files generated from them in `public/data/quran/surahs/` and `public/data/quran/search/`
-- **License:** Creative Commons Attribution 3.0, with the additional condition that the text must not be changed
+- **License label:** Creative Commons Attribution 3.0, together with the provider's own terms below
+- **Use in this project:** The text is redistributed word for word. The generated files arrange the same text in JSON. They do not change it.
 
 The original notice, included in every file above, reads:
 
@@ -41,9 +42,18 @@ The original notice, included in every file above, reads:
 #====================================================================
 ```
 
+### Open questions
+
+These have not been clarified with the Tanzil Project. This notice does not interpret them, and is not legal advice.
+
+1. CC BY 3.0 normally permits adaptations, but the terms above do not allow the text to be changed.
+2. The terms above allow use in "any website or application", while the project's [FAQ](https://tanzil.net/docs/faq) says of its resources: "They are available for non-commercial purposes."
+
+If you reuse this text, and especially if you plan to change it or use it commercially, check the terms with the Tanzil Project yourself.
+
 ## Tanzil Qur'an Metadata
 
 - **Source:** [Tanzil Project](https://tanzil.net/docs/quran_metadata), version 1.0
 - **Files:** `public/data/quran/source/tanzil-quran-data.xml` and `public/data/quran/metadata.json`, which is a conversion of it to JSON
 - **Copyright:** (C) 2008-2009 Tanzil.info
-- **License:** Declared in the file as `cc-by`
+- **License:** Declared in the file as `cc-by`, without a version. The second question above also applies to this file.
