@@ -8,7 +8,7 @@
 **Deployment:** Static website / Progressive Web Application (PWA)  
 **Proposed frontend:** Vue 3 + TypeScript  
 **Application license:** MIT  
-**Version:** 0.7.2  
+**Version:** 0.7.3  
 **Date:** December 2026
 
 ---
@@ -729,17 +729,16 @@ Use it as a research and data-conversion reference, not as an automatic substitu
 
 ### Pickthall Translation
 
-Marmaduke Pickthall's 1930 translation, *The Meaning of the Glorious Koran*, is a promising public-domain candidate.
+Marmaduke Pickthall's 1930 translation, *The Meaning of the Glorious Koran*, is the first translation in Ayah.
 
-Reference:
+**Status:** The data is included. The reader does not show it yet, and a person who knows the translation has not reviewed it yet.
 
-https://en.wikisource.org/wiki/The_Meaning_of_the_Glorious_Koran
+The first edition is in the public domain in the United States, and where copyright ends 70 years or less after the author's death. Digital copies found online follow later revisions of unclear origin, so the text was transcribed from scans of the 1930 book. The [README of the dataset](../../public/data/translations/en/pickthall-1930/README.md) describes the edition, the method, its limits, and the rights.
 
-The original 1930 edition is identified as public domain in the United States and jurisdictions applying sufficiently short posthumous copyright terms.
-
-The project should use a verified transcription of the original edition rather than assuming that every modern digital revision is public domain.
-
-The verse numbering of the original edition must be checked against Tanzil's numbering before alignment.
+- The transcription keeps the book's own verse numbers and its misprints. Corrections are recorded separately, each with the printed form.
+- The verse numbers of 8 surahs (1, 4, 6, 10, 18, 36, 38, and 106) differ from Tanzil's. A separate file states how they correspond, and the per-surah files follow Tanzil's numbering.
+- In 36:34-35 the book has one verse, which is divided in the middle of a sentence.
+- Footnotes and introductions are left out.
 
 Tanzil also distributes a Pickthall text, but it provides all translations on its site for non-commercial purposes only. That condition is unsuitable for a project intended for unrestricted reuse, so Tanzil should not be used as a source of translations.
 
@@ -1430,7 +1429,7 @@ The original Qur'an text will remain protected from accidental modification, whi
 | Tanzil translations | Not used | Non-commercial use only |
 | Quranic Arabic Corpus | Morphology and syntax | GPL-labelled; additional restrictions require clarification |
 | Q-RAN | Linguistic data and research | CC BY 4.0 for its identified data; upstream restrictions apply |
-| Pickthall 1930 | English translation | Public domain candidate; verify exact edition |
+| Pickthall 1930 | English translation | Public domain in the United States and where copyright ends 70 years or less after the author's death; transcribed from the first edition |
 | Qur'an Kemenag | Indonesian translation | Obtain redistribution clarification |
 | QuranEnc | Japanese and possibly Indonesian translation | Republishing allowed under conditions; confirm for each translation |
 | Tokyo Camii Publishing | Japanese translation | Permission required unless otherwise licensed |
@@ -1470,6 +1469,7 @@ The following decisions should be established before implementation:
 22. The Qur'an text is not shown until Amiri Quran has loaded, because other fonts can draw its marks incorrectly. If the font fails or takes longer than 10 seconds, the reader sees an explanation and can try again. Showing the text in a font of the device is possible only as an explicit choice, with a warning, because some browsers block web fonts (for example in Lockdown Mode on iPhone).
 23. The service worker uses Workbox through the Vite PWA plugin, and downloads all surahs in one file before saving each on its own. Workbox alone downloads files one by one, and Chromium allows a service worker only three requests at a time. On a simulated 3G connection, this reduced the time to save everything from 45 to 6 seconds. If the combined file fails, the surahs are downloaded separately. Every file has a SHA-256 hash in the list, so that a service worker never saves a file of another version. It saves only what the application uses, so not the original datasets or data for features that do not exist yet.
 24. The logo and colours follow the [brand guide](BRAND.md): ink, paper, and gold, with gold reserved for a place in the text.
+25. The English translation is a new transcription of the 1930 first edition, not a copy of a digital revision. The reader must be able to see the edition, and that the numbering of the book differs in 8 surahs.
 
 The following questions are still open:
 

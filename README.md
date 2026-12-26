@@ -27,7 +27,7 @@ Requires Node.js 22.18 or later.
 | `npm install` | Install dependencies |
 | `npm run dev` | Start the development server |
 | `npm run build` | Build the website into `dist/` |
-| `npm run data:build` | Generate the data files from the original datasets |
+| `npm run data:build` | Generate the data files from the original datasets and the translation |
 | `npm run data:check` | Verify that the generated files are up to date |
 | `npm test` | Run the tests, including validation of the Qur'an text |
 | `npm run test:e2e` | Build the website and test it in a browser (first run `npx playwright install chromium`) |
@@ -42,6 +42,10 @@ The text is Tanzil's Uthmani text, in the transmission of Hafs 'an Asim with Kuf
 - `public/data/quran/source/` holds the original Tanzil files. **Never edit them.** Their checksums are recorded in `public/data/quran/manifest.json`, and generation stops if they do not match.
 - Everything in `surahs/` and `search/`, plus `metadata.json` and `checksums.json`, is generated. Do not edit these files by hand.
 - Do not apply Unicode normalization to any of this data. It would change the order of the Arabic marks.
+
+## Translation data
+
+`public/data/translations/en/pickthall-1930/` holds Marmaduke Pickthall's English translation, transcribed from the first edition of 1930. The reader does not show it yet. Its [README](public/data/translations/en/pickthall-1930/README.md) describes the method, its limits, and the rights. A person who knows the translation has not reviewed it yet.
 
 ## License
 

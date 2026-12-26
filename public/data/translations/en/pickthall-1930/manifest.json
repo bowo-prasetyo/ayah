@@ -1,0 +1,74 @@
+{
+  "dataset": "translation-en-pickthall-1930",
+  "purpose": "display",
+  "title": "The Meaning of the Glorious Koran: An Explanatory Translation",
+  "translator": "Marmaduke Pickthall (1875-1936)",
+  "language": "en",
+  "provider": "Ayah project (transcription of the printed book)",
+  "version": "1.0",
+  "source": "https://archive.org/details/dli.ministry.16944",
+  "edition": "First edition, 1930: Alfred A. Knopf, New York, and George Allen & Unwin, London. Both imprints were printed in England by Richard Clay & Sons from the same setting of type.",
+  "notice": "The Meaning of the Glorious Koran, translated by Marmaduke Pickthall, 1930. Public domain in the United States and where copyright ends 70 years or less after the death of the author. Transcribed from the first edition by the Ayah project.",
+  "license": "Public domain in the United States (published 1930) and in countries where copyright ends 70 years or less after the death of the author (1936). Not verified for other countries.",
+  "terms": {
+    "source": "https://web.law.duke.edu/cspd/publicdomainday/2026/",
+    "quotes": []
+  },
+  "open_questions": [
+    "Copyright law differs between countries. This entry is not legal advice.",
+    "The transcription has not yet been reviewed by a person who knows the translation."
+  ],
+  "text_modification_allowed": true,
+  "verbatim_redistribution_allowed": true,
+  "attribution_required": false,
+  "attribution": "Marmaduke Pickthall, The Meaning of the Glorious Koran, 1930",
+  "obtained": "2026-12-26",
+  "file": "source/pickthall-1930.txt",
+  "source_checksum": "sha256:289fca75ba71debbf55f963dd66b67421f6afc412a194c4a57ca4d953341a8a0",
+  "corrections_file": "source/corrections.json",
+  "alignment_file": "source/alignment.json",
+  "left_out": [
+    "footnotes and their reference marks",
+    "introductions, notes on surahs, and headings",
+    "italics and small capitals"
+  ],
+  "ayah_numbering": "The book numbers its verses after another copy of the Qur'an. alignment.json states how they correspond to the Kufan numbering of the Arabic text; 8 surahs differ.",
+  "scans": [
+    {
+      "source": "https://archive.org/details/dli.ministry.16944",
+      "imprint": "George Allen & Unwin, London, 1930",
+      "ocr_checksum": "sha256:325b38facc087b2d4a06b85d775f70f840d88c2d0b05aa1fe30380a71fc38d61",
+      "use": "machine-read text; page images"
+    },
+    {
+      "source": "https://archive.org/details/MN40248ucmf_9",
+      "imprint": "Alfred A. Knopf, New York, 1930 (microfilm)",
+      "ocr_checksum": "sha256:afad3a16bd57454021930b1f2eac6226256750ab19b7aa73766405df7327ff7b",
+      "use": "machine-read text; page images for single passages"
+    },
+    {
+      "source": "https://archive.org/details/dli.csl.3756",
+      "imprint": "George Allen & Unwin, London, dated 1930 in the catalogue",
+      "ocr_checksum": "sha256:57e8e01c69ad9bc77b62186d4af2f0616c04287ae95f6192f5c283b11e41f4d3",
+      "use": "machine-read text"
+    },
+    {
+      "source": "https://archive.org/details/in.ernet.dli.2015.283503",
+      "imprint": "Alfred A. Knopf, London, dated 1930 in the catalogue",
+      "ocr_checksum": "sha256:b05c10437b919b683ec4a4c666b1b0a80a8f451c7e3df9cdfb3b1e922caeb590",
+      "use": "machine-read text"
+    },
+    {
+      "source": "https://archive.org/details/in.ernet.dli.2015.216140",
+      "imprint": "Dated 1930 in the catalogue",
+      "ocr_checksum": "sha256:cf25c60ab73cb7dabfa4b8c179c83653ccefbd387b7e34c429c34f373feabc7f",
+      "use": "machine-read text"
+    },
+    {
+      "source": "https://archive.org/details/in.ernet.dli.2015.125196",
+      "imprint": "Fourth impression, 1957",
+      "ocr_checksum": "sha256:8e1b528742e02a16dce96297fd1f7aa7da307372e575c2283aa3fd8c71e5fe75",
+      "use": "machine-read text, only to decide between the others"
+    }
+  ]
+}
