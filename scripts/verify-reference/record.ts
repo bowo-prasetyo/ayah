@@ -1,8 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import type { GeneratedSurah } from '../generate-data/build.ts'
 import { DATA_DIR } from '../generate-data/build.ts'
-import type { QuranMetadata } from '../generate-data/parse.ts'
+import type { GeneratedSurah, QuranMetadata } from '../../src/types/quran.ts'
 import type { KING_FAHD_HAFS } from './king-fahd.ts'
 
 /** A difference in the text itself, in canonical code points. */

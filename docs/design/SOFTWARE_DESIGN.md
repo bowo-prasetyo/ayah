@@ -8,7 +8,7 @@
 **Deployment:** Static website / Progressive Web Application (PWA)  
 **Proposed frontend:** Vue 3 + TypeScript  
 **Application license:** MIT  
-**Version:** 0.4.0  
+**Version:** 0.5.0  
 **Date:** December 2026
 
 ---
@@ -1456,6 +1456,8 @@ The following decisions should be established before implementation:
 15. The text follows Hafs 'an Asim with Kufan ayah numbering, and the application will say so.
 16. Tanzil's text will never be modified.
 17. Ayah will have no advertising, paid features, or sponsorship.
+18. The Qur'an text will be set in Amiri Quran, bundled with the application. It covers every character in the Uthmani text.
+19. Addresses use the part after `#` (for example `#/2/255`), so links to an ayah work offline and on static hosting.
 
 The following questions are still open:
 

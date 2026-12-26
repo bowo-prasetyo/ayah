@@ -1,50 +1,10 @@
+import { type AyahRef, type QuranMetadata } from '../../src/types/quran.ts'
+
 export interface QuranText {
   /** The provider's copyright notice, exactly as distributed. */
   notice: string
   /** surahs[s][a] is the text of ayah a + 1 of surah s + 1, exactly as distributed. */
   surahs: string[][]
-}
-
-export interface AyahRef {
-  surah: number
-  ayah: number
-}
-
-export interface SurahInfo {
-  number: number
-  name: string
-  transliteration: string
-  englishName: string
-  revelationType: 'Meccan' | 'Medinan'
-  revelationOrder: number
-  ayahCount: number
-  rukuCount: number
-}
-
-/** Where a classification comes from. None of them is universally agreed. */
-export interface Classification {
-  source: string
-  sourceVersion: string
-  convention: string
-  note: string
-}
-
-export const CLASSIFIED = ['revelation', 'juzs', 'hizbQuarters', 'manzils', 'rukus', 'pages', 'sajdahs'] as const
-
-export interface QuranMetadata {
-  notice: string
-  surahs: SurahInfo[]
-  /** Each entry is the first ayah of that division; the index is its number minus one. */
-  juzs: AyahRef[]
-  hizbQuarters: AyahRef[]
-  manzils: AyahRef[]
-  rukus: AyahRef[]
-  pages: AyahRef[]
-  /**
-   * The provider's label is not a ruling: schools of law differ on the number of sajdahs and
-   * on whether they are obligatory.
-   */
-  sajdahs: (AyahRef & { tanzilClassification: 'recommended' | 'obligatory' })[]
 }
 
 /** Parses Tanzil's "Text (with aya numbers)" format: `surah|ayah|text` lines, then a `#` notice. */
