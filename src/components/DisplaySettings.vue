@@ -1,0 +1,44 @@
+<script setup lang="ts">
+import { LINE_SPACINGS, TEXT_SIZE, THEMES } from '../services/preferences.ts'
+import { clearSavedData, preferences } from '../stores/preferences.ts'
+
+const themeNames = { device: 'Device', light: 'Light', dark: 'Dark' }
+const spacingNames = { normal: 'Normal', wide: 'Wide', wider: 'Wider' }
+</script>
+
+<template>
+  <button type="button" popovertarget="display-settings">Display</button>
+  <section id="display-settings" class="settings" popover aria-label="Display settings">
+    <fieldset>
+      <legend>Theme</legend>
+      <label v-for="theme in THEMES" :key="theme">
+        <input v-model="preferences.theme" type="radio" name="theme" :value="theme" />
+        {{ themeNames[theme] }}
+      </label>
+    </fieldset>
+    <div>
+      <label for="text-size">Arabic text size</label>
+      <div class="size">
+        <input
+          id="text-size"
+          v-model.number="preferences.textSize"
+          type="range"
+          :min="TEXT_SIZE.min"
+          :max="TEXT_SIZE.max"
+          :step="TEXT_SIZE.step"
+          :aria-valuetext="`${preferences.textSize}%`"
+        />
+        <span aria-hidden="true">{{ preferences.textSize }}%</span>
+      </div>
+    </div>
+    <fieldset>
+      <legend>Arabic line spacing</legend>
+      <label v-for="spacing in LINE_SPACINGS" :key="spacing">
+        <input v-model="preferences.lineSpacing" type="radio" name="line-spacing" :value="spacing" />
+        {{ spacingNames[spacing] }}
+      </label>
+    </fieldset>
+    <p>These settings and your last place are saved only on this device.</p>
+    <button type="button" @click="clearSavedData">Reset and forget my place</button>
+  </section>
+</template>

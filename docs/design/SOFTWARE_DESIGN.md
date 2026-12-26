@@ -8,7 +8,7 @@
 **Deployment:** Static website / Progressive Web Application (PWA)  
 **Proposed frontend:** Vue 3 + TypeScript  
 **Application license:** MIT  
-**Version:** 0.5.1  
+**Version:** 0.6.0  
 **Date:** December 2026
 
 ---
@@ -526,7 +526,6 @@ Use IndexedDB for:
 - Reading history.
 - Reading plans.
 - Memorization progress.
-- User preferences.
 
 Use Cache Storage for:
 
@@ -537,7 +536,7 @@ Use Cache Storage for:
 - Fonts.
 - Other offline resources.
 
-Use localStorage only for small, non-critical preferences if necessary.
+Use localStorage only for small, non-critical data: the display settings and the last reading position.
 
 ### Storage Durability
 
@@ -1464,6 +1463,8 @@ The following decisions should be established before implementation:
 17. Ayah will have no advertising, paid features, or sponsorship.
 18. The Qur'an text will be set in Amiri Quran, bundled with the application. It covers every character in the Uthmani text.
 19. Addresses use the part after `#` (for example `#/2/255`), so links to an ayah work offline and on static hosting.
+20. Display settings and the last reading position are kept in localStorage, because they are small, must be available before the first drawing, and can be lost without harm. Notes, bookmarks, and reading history will use IndexedDB.
+21. The Arabic line spacing is never below 2.8 times the text size. Marks in Amiri Quran reach 1.82 em above and 0.95 em below the baseline, so tighter lines could touch.
 
 The following questions are still open:
 

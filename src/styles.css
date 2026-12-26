@@ -6,18 +6,39 @@
 }
 
 :root {
-  color-scheme: light;
-  --background: #fbfcfb;
-  --surface: #eff4f1;
-  --text: #17211e;
-  --muted: #56645f;
-  --line: #d5dfda;
-  --accent: #1d5b4f;
+  color-scheme: light dark;
+  --background: light-dark(#fbfcfb, #121816);
+  --surface: light-dark(#eff4f1, #1d2623);
+  --text: light-dark(#17211e, #e4eae7);
+  --muted: light-dark(#56645f, #a5b2ad);
+  --line: light-dark(#d5dfda, #2e3a36);
+  --accent: light-dark(#1d5b4f, #8accbb);
   --width: 50rem;
+  --header: 3.75rem;
+  /* Marks reach 1.82 em above and 0.95 em below the baseline: with less, two lines could touch. */
+  --line-spacing: 2.8;
+  /* Set by the script. */
+  --text-size: 1;
   font-family: system-ui, sans-serif;
   line-height: 1.5;
   color: var(--text);
   background: var(--background);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+:root[data-line-spacing='wide'] {
+  --line-spacing: 3.3;
+}
+
+:root[data-line-spacing='wider'] {
+  --line-spacing: 3.9;
 }
 
 *,
@@ -88,14 +109,14 @@ button {
   position: absolute;
   top: 0.5rem;
   left: 0.5rem;
-  z-index: 1;
+  z-index: 2;
 }
 
 .skip:not(:focus) {
   transform: translateY(-200%);
 }
 
-.site-header,
+.bar,
 .site-footer,
 main {
   width: 100%;
@@ -105,12 +126,18 @@ main {
 }
 
 .site-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  border-bottom: 1px solid var(--line);
+  background: var(--background);
+}
+
+.bar {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  column-gap: 1.5rem;
-  padding-block: 0.5rem;
+  gap: clamp(0.75rem, 4vw, 1.25rem);
+  height: calc(var(--header) - 1px);
 }
 
 .site-header a {
@@ -122,7 +149,8 @@ main {
 
 .site-header nav {
   display: flex;
-  gap: 1.25rem;
+  gap: inherit;
+  margin-inline-start: auto;
 }
 
 .site-header nav .router-link-exact-active {
@@ -147,6 +175,14 @@ main {
   color: var(--muted);
 }
 
+/*
+ * Keeps ayahs and focused controls clear of the sticky header. Not scroll-padding on the page:
+ * that would also apply to the header's own buttons, and focusing them would move the text.
+ */
+main :is(li, a, button, input, select) {
+  scroll-margin-top: var(--header);
+}
+
 .message {
   padding: 1rem;
   border-radius: 0.4rem;
@@ -161,7 +197,91 @@ main {
   margin-top: 0;
 }
 
+/* Display settings */
+
+.settings {
+  position: fixed;
+  inset: calc(var(--header) + 0.25rem) max(1rem, (100vw - var(--width)) / 2 + 1rem) auto auto;
+  width: 19rem;
+  max-width: calc(100vw - 2rem);
+  max-height: calc(100vh - var(--header) - 1rem);
+  margin: 0;
+  padding: 1rem;
+  overflow-y: auto;
+  border: 1px solid var(--muted);
+  border-radius: 0.4rem;
+  color: var(--text);
+  background: var(--background);
+}
+
+.settings fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1.25rem;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  border: 0;
+}
+
+.settings legend,
+.settings label[for] {
+  padding: 0;
+  font-weight: 600;
+}
+
+.settings fieldset label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+}
+
+.settings input {
+  min-height: 0;
+  padding: 0;
+  accent-color: var(--accent);
+}
+
+.settings [type='radio'] {
+  width: 1.2rem;
+  height: 1.2rem;
+  margin: 0;
+}
+
+.size {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.size input {
+  flex: 1;
+  min-width: 0;
+}
+
+.settings p {
+  margin: 0 0 0.75rem;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
 /* Surah list */
+
+.continue {
+  display: block;
+  margin-bottom: 1.25rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.4rem;
+  background: var(--surface);
+}
+
+.continue span {
+  display: block;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
 
 .filter span {
   display: block;
@@ -271,10 +391,9 @@ main {
 .quran {
   margin: 0;
   font-family: 'Amiri Quran';
-  font-size: clamp(1.6rem, 1.3rem + 1.4vw, 2.1rem);
-  /* Tall enough for marks above and below the letters. */
-  line-height: 2.5;
-  overflow-wrap: break-word;
+  /* The widest word is 5.31 em, so the limit keeps every word whole on narrow screens. */
+  font-size: min(clamp(1.6rem, 1.3rem + 1.4vw, 2.1rem) * var(--text-size), (100vw - 4.5rem) / 5.35);
+  line-height: var(--line-spacing);
 }
 
 .basmalah {

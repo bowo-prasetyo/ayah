@@ -4,12 +4,19 @@ import { RouterLink } from 'vue-router'
 import LoadError from '../components/LoadError.vue'
 import { loadMetadata } from '../services/quran-data.ts'
 import { filterSurahs } from '../services/surah-text.ts'
+import { position } from '../stores/preferences.ts'
 import type { SurahInfo } from '../types/quran.ts'
 
 const surahs = shallowRef<SurahInfo[]>([])
 const failed = ref(false)
 const query = ref('')
 const results = computed(() => filterSurahs(surahs.value, query.value))
+
+const lastRead = computed(() => {
+  const surah = surahs.value[(position.value?.surah ?? 0) - 1]
+  const ayah = position.value?.ayah ?? 0
+  return surah && ayah >= 1 && ayah <= surah.ayahCount ? { surah, ayah } : null
+})
 
 async function load() {
   failed.value = false
@@ -28,6 +35,13 @@ load()
   <h1>Surahs</h1>
   <LoadError v-if="failed" @retry="load" />
   <template v-else-if="surahs.length > 0">
+    <RouterLink
+      v-if="lastRead"
+      class="continue"
+      :to="{ name: 'reader', params: { surah: lastRead.surah.number, ayah: lastRead.ayah } }"
+    >
+      <span>Continue reading</span> {{ lastRead.surah.transliteration }}, ayah {{ lastRead.ayah }}
+    </RouterLink>
     <label class="filter">
       <span>Find a surah by name or number</span>
       <input v-model="query" type="search" autocomplete="off" />
