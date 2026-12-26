@@ -5,25 +5,34 @@ import { DATA_DIR } from '../generate-data/build.ts'
 import type { QuranMetadata } from '../generate-data/parse.ts'
 import type { KING_FAHD_HAFS } from './king-fahd.ts'
 
-/** A difference in the text itself, reviewed by a person. Words are canonical code points. */
+/** A difference in the text itself, in canonical code points. */
 export interface TextDifference {
   ayah: string
   tanzil: string
   reference: string
-  /** "encoding": the same written text. "needs-review": a qualified reader should confirm it. */
+  /**
+   * "encoding": the same written text in different code points, so it counts as a match.
+   * "needs-review": may be a real difference, so it is left out of the match and reported.
+   */
   status: 'encoding' | 'needs-review'
+  /** A person qualified in Qur'anic orthography who confirmed the status, or null. */
+  reviewedBy: string | null
   note: string
 }
 
 export interface ReferenceRecord {
   source: typeof KING_FAHD_HAFS
   ayahCounts: number[]
-  /** SHA-256 of each surah's canonical text in the reference, starting with its basmalah line. */
+  /**
+   * SHA-256 of each surah's canonical text in the reference, starting with its basmalah line.
+   * Unresolved words are replaced by a placeholder, so the digests make no claim about them.
+   */
   surahDigests: string[]
   pageStartsDigest: string
   textDifferences: TextDifference[]
   pageDifferences: { page: number; tanzil: string; reference: string }[]
-  pauseMarkDifferences: string[]
+  pauseMarksDigest: string
+  pauseMarkDifferences: { ayah: string; tanzil: string; reference: string }[]
 }
 
 export const RECORD_PATH = join(import.meta.dirname, 'king-fahd-hafs-3.0.json')
@@ -56,13 +65,31 @@ const fromCodePoints = (codes: string) =>
     .map((code) => String.fromCodePoint(parseInt(code, 16)))
     .join('')
 
-/** Replaces reviewed differences in a canonical Tanzil ayah with the reference's form. */
-export function applyKnownDifferences(ayah: string, canonical: string, differences: TextDifference[]): string {
+/** Stands for words whose difference is unresolved. It cannot occur in the text itself. */
+export const UNRESOLVED = '\uFFFD'
+
+/**
+ * Prepares a canonical ayah from either source for comparison. Encoding differences take the
+ * reference's form, and unresolved words become a placeholder. Every recorded form must be
+ * present exactly once, so a change to it is always an error.
+ */
+export function resolveDifferences(
+  source: 'tanzil' | 'reference',
+  ayah: string,
+  canonical: string,
+  differences: TextDifference[],
+): string {
   return differences
     .filter((difference) => difference.ayah === ayah)
     .reduce((text, difference) => {
-      const tanzil = fromCodePoints(difference.tanzil)
-      if (text.split(tanzil).length !== 2) throw new Error(`${ayah}: the recorded difference must occur exactly once`)
-      return text.replace(tanzil, fromCodePoints(difference.reference))
+      const own = fromCodePoints(difference[source])
+      if (text.split(own).length !== 2) {
+        throw new Error(`${ayah}: the recorded ${source} form must occur exactly once`)
+      }
+      const resolved = difference.status === 'encoding' ? fromCodePoints(difference.reference) : UNRESOLVED
+      return text.replace(own, resolved)
     }, canonical)
 }
+
+export const unresolvedAyahs = (differences: TextDifference[]) =>
+  differences.filter((difference) => difference.status !== 'encoding').map((difference) => difference.ayah)

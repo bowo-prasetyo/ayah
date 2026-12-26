@@ -14,8 +14,10 @@ const PAUSE_MARK = /[\u06D6-\u06DB]/g
 /** Tanzil writes a space before the small seen of a saktah, the Complex does not. */
 const SPACE_BEFORE_SAKTAH = / (?=\u06DC)/g
 
-/** Pause marks, rub-el-hizb and sajdah signs, and tatweel, which is only a seat for marks. */
-const SIGNS = /[\u06D6-\u06DB\u06DE\u06E9\u0640]/g
+/** Pause marks, and the rub-el-hizb and sajdah signs. They stand between words. */
+const SIGNS = /[\u06D6-\u06DB\u06DE\u06E9]/g
+/** Only a seat for marks. */
+const TATWEEL = /\u0640/g
 
 /** The Complex's code points for sukun, silent letters and open tanwin, as written by Tanzil. */
 const KING_FAHD_MARKS: Record<string, string> = {
@@ -30,8 +32,10 @@ const SINGLE_VOWEL: Record<string, string> = { '\u064B': '\u064E', '\u064C': '\u
 
 const splitWords = (text: string) =>
   text
-    .replace(SIGNS, '')
+    .replace(SIGNS, ' ')
+    .replace(TATWEEL, '')
     .replaceAll('\u00A0', ' ')
+    .replace(/ +/g, ' ')
     .replace(SPACE_BEFORE_SAKTAH, '')
     .split(' ')
     .filter((word) => word !== '')
@@ -49,7 +53,7 @@ function canonicalize(text: string, marksOf: (marks: string[], letter: string) =
       for (const character of word) {
         if (LETTER.test(character)) {
           flush()
-          letter = character === '\u064A' ? '\u0649' : character // final yeh, dotted or not
+          letter = character
           marks = []
         } else {
           marks.push(character)
@@ -70,24 +74,36 @@ export function canonicalTanzil(text: string): string {
   )
 }
 
-export function canonicalKingFahd(text: string): string {
+/**
+ * Tanzil writes yeh without dots at the end of a word and before a final hamza. A yeh that
+ * carries a hamza is the same in both sources.
+ */
+const DOTLESS_YEH = /\u064A(?![^\u0621-\u064A\u0671 ]*\u0654)(?=[^\u0621-\u064A\u0671 ]*(?:\u0621[^\u0621-\u064A\u0671 ]*)?(?: |$))/g
+
+const KASRA = /[\u0650\u064D\u08F2]/
+
+/** `sajdahLine` allows the line above the words of a sajdah, which Tanzil does not encode. */
+export function canonicalKingFahd(text: string, { sajdahLine = false } = {}): string {
   return (
     canonicalize(text, (marks, letter) =>
       marks
-        .filter((mark) => mark !== '\u06E4') // the line above the words of a sajdah
-        .map((mark) => KING_FAHD_MARKS[mark] ?? mark)
-        // Hamza below a yeh or waw: Tanzil uses the code point for hamza above, with a kasra.
-        .map((mark) => (mark === '\u0655' && (letter === '\u0649' || letter === '\u0648') ? '\u0654' : mark)),
+        // Hamza below a yeh or waw with kasra: Tanzil uses the code point for hamza above.
+        .map((mark) =>
+          mark === '\u0655' && /[\u0648-\u064A]/.test(letter) && marks.some((other) => KASRA.test(other)) ? '\u0654' : mark,
+        )
+        .filter((mark) => !(sajdahLine && mark === '\u06E4'))
+        .map((mark) => KING_FAHD_MARKS[mark] ?? mark),
     )
       // Hamza, fatha and alif after lam: the Complex writes them as alif + madda + hamza.
       .replace(/(\u0644)([^\u0621-\u064A\u0671 ]*)\u0627\u0653\u0654/g, (_, lam: string, marks: string) =>
         [lam, ...[...marks, '\u064E', '\u0654'].sort(), '\u0627'].join(''),
       )
+      .replace(DOTLESS_YEH, '\u0649')
   )
 }
 
-/** The pause marks of an ayah, each with the number of words before it. */
+/** The pause marks of an ayah, each as the number of words before it and its code point. */
 export const pauseMarks = (text: string): string =>
-  [...text.matchAll(PAUSE_MARK)].map((mark) => `${splitWords(text.slice(0, mark.index)).length}${mark[0]}`).join(' ')
+  [...text.matchAll(PAUSE_MARK)].map((mark) => `${splitWords(text.slice(0, mark.index)).length}:0${mark[0].charCodeAt(0).toString(16).toUpperCase()}`).join(' ')
 
 export const digest = (lines: string[]) => createHash('sha256').update(lines.join('\n')).digest('hex')

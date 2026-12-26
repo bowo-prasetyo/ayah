@@ -1017,7 +1017,7 @@ Tests must verify:
 - Matching ayah counts per surah in the Uthmani and Simple Clean texts.
 - Coverage of all 604 pages.
 - A declared reading tradition, and a declared source for every classification.
-- Agreement with an independently published text, except for reviewed differences.
+- Agreement with an independently published text, except for recorded differences. Unresolved differences must be reported as unresolved, never counted as matches.
 
 Reproducing the source exactly shows only that the project has not changed it. The Uthmani text is therefore also compared with the King Fahd Complex's official Hafs text. The method, results, and limits are described in [Verification of the Arabic text](../data-sources/textual-verification.md).
 
@@ -1460,6 +1460,6 @@ The following decisions should be established before implementation:
 The following questions are still open:
 
 1. Which printing of the Medina Mushaf page numbers should follow.
-2. Review of ayah 17:7, and of the comparison rules, by someone qualified in Qur'anic orthography.
+2. Review of ayah 17:7, the four recorded encoding differences, and the comparison rules by someone qualified in Qur'anic orthography.
 
 **End of Design Document**
