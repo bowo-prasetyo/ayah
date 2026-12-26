@@ -1,1 +1,27 @@
-# ayah
+# Ayah (آية)
+
+An open-source, offline-first Qur'an study environment that runs entirely in the browser.
+
+Ayah is in early development. The Qur'an data pipeline is in place; the reader is next. See the [design document](docs/design/SOFTWARE_DESIGN.md).
+
+## Development
+
+Requires Node.js 22.18 or later.
+
+| Command | Purpose |
+|---|---|
+| `npm install` | Install dependencies |
+| `npm run data:build` | Generate the data files from the original datasets |
+| `npm run data:check` | Verify that the generated files are up to date |
+| `npm test` | Run the tests, including validation of the Qur'an text |
+| `npm run typecheck` | Check types |
+
+## Qur'an data
+
+- `public/data/quran/source/` holds the original Tanzil files. **Never edit them.** Their checksums are recorded in `public/data/quran/manifest.json`, and generation stops if they do not match.
+- Everything in `surahs/` and `search/`, and `metadata.json`, is generated. Do not edit these files by hand.
+- Do not apply Unicode normalization to any of this data. It would change the order of the Arabic marks.
+
+## License
+
+The source code is available under the [MIT License](LICENSE). The Qur'an text and other datasets have their own terms, listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
