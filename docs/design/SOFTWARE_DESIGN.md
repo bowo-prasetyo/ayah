@@ -8,7 +8,7 @@
 **Deployment:** Static website / Progressive Web Application (PWA)  
 **Proposed frontend:** Vue 3 + TypeScript  
 **Application license:** MIT  
-**Version:** 0.1.0  
+**Version:** 0.2.0  
 **Date:** December 2026
 
 ---
@@ -32,6 +32,8 @@ The application will provide:
 9. Personal reading plans.
 
 The project will prioritize textual integrity, source attribution, privacy, accessibility, and long-term sustainability.
+
+These capabilities will not arrive together. The first release is limited to an offline reader, one translation, search, and a private notebook (see Section 19). Ayah should distinguish itself from existing Qur'an readers as a private, offline study notebook with transparent sources and strong Indonesian and Japanese support.
 
 ## 1.1 Vision
 
@@ -119,6 +121,7 @@ The Qur'an Reader is the primary application interface.
 - Display the original Arabic Uthmani text.
 - Support surah and ayah navigation.
 - Navigate by Juz, Hizb, and other established divisions.
+- Navigate by page of the 604-page Medina Mushaf, and display the current page number.
 - Display surah information.
 - Display ayah numbering.
 - Support adjustable Arabic font sizes.
@@ -144,6 +147,16 @@ The application must not:
 Any search normalization must operate on a separate derived representation.
 
 The original source data must remain independently accessible.
+
+### Basmalah Handling
+
+Tanzil's text formats place the basmalah at the start of ayah 1 in 112 surahs. The exceptions are Al-Fatihah, where it is ayah 1 itself, and At-Tawbah, which has none.
+
+The reader may display this basmalah as a separate line above ayah 1, but only as a presentation decision. The boundary must be recorded in derived data, and the stored text must not be altered.
+
+### Page Navigation
+
+Page navigation identifies which ayahs belong to each Mushaf page. It does not reproduce the printed line layout, which would require additional fonts and layout data and is outside the initial scope.
 
 ## 4.2 Word Explorer
 
@@ -179,6 +192,17 @@ The application must distinguish lexical relationships from contextual meanings.
 
 All linguistic information must identify its source and annotation version.
 
+### Unresolved Data Dependencies
+
+This is the highest-risk feature in the project. Implementation must not begin until:
+
+- The licensing of the morphological data is resolved (see Section 7.3).
+- A licensed source is identified for word meanings. None has been identified yet.
+- A licensed source is identified for transliteration. None has been identified yet.
+- The annotations are aligned and validated against the words of the displayed Tanzil text.
+
+If no source is found for a field, that field must be omitted.
+
 ## 4.3 Qur'an Search Engine
 
 **Priority: P0 — Essential**
@@ -194,16 +218,32 @@ The search engine must operate entirely within the browser.
 - English translation search.
 - Indonesian translation search.
 - Japanese translation search.
-- Root-based search.
 - Surah filtering.
 - Juz filtering.
 - Ayah filtering.
 
 ### Search architecture
 
-The application will maintain a derived local search index.
+**Display text and search text are separate datasets.** The reader displays Tanzil Uthmani. Arabic search uses Tanzil Simple Clean, which follows the modern spelling that people type. Both contain 6,236 ayahs, so results map directly by surah and ayah number.
 
-Arabic normalization must be applied only to indexed search representations, never to the original Qur'an text.
+Stripping diacritics from the Uthmani text is not sufficient, because its spelling also differs. Number of ayahs matched in Tanzil version 1.1:
+
+| Query | Uthmani, diacritics stripped | Simple Clean |
+|---|---|---|
+| العالمين | 0 | 61 |
+| الصلاة | 0 | 61 |
+| الكتاب | 0 | 162 |
+| الرحمن | 159 | 159 |
+
+**Search uses a normalized substring scan, without a search library.** The corpus is small enough to scan in memory: scanning five times the Arabic corpus took about 3 ms in Node.js on a development machine. This must be confirmed on representative low-end phones. The same method supports phrases, partial words, and Japanese, which does not separate words with spaces. An index should be introduced only if measurements show that it is needed.
+
+Normalization, such as unifying alef forms, must be applied to the query and to an in-memory copy of the search text, never to the original Qur'an text.
+
+Because matches are found in Simple Clean, highlighting them in the Uthmani text requires a word alignment between the two. Until that alignment is validated, results should highlight the whole ayah.
+
+Because the basmalah is included in ayah 1 of 112 surahs, the search must define whether those occurrences count as matches and apply the rule consistently.
+
+**Root-based search is P1.** It depends on the morphological data described in Section 7.3 and will be delivered with Word Explorer.
 
 Search results must identify the surah, ayah, and translation edition where applicable.
 
@@ -233,7 +273,7 @@ Translations must be clearly identified as interpretations of meaning, not repla
 
 ## 4.5 Thematic Explorer
 
-**Priority: P2 — Medium**
+**Priority: P2 — Deferred until after the first release**
 
 Provide curated thematic collections connecting related ayahs.
 
@@ -264,7 +304,7 @@ The application must distinguish editorial classification from automatically gen
 
 ## 4.6 Personal Study Notebook
 
-**Priority: P1 — High**
+**Priority: P0 for bookmarks, notes, reading progress, and export; P1 for the remainder**
 
 Provide a private study environment.
 
@@ -279,13 +319,15 @@ Provide a private study environment.
 - Export personal data.
 - Import previously exported data.
 
+Browser storage can be deleted without warning, so export and import must ship in the same release as notes and bookmarks.
+
 All personal data must remain locally stored.
 
 No personal notes may be transmitted to external services.
 
 ## 4.7 Qur'an Statistics
 
-**Priority: P2 — Medium**
+**Priority: P2 — Deferred until after the first release**
 
 Provide statistical exploration of the Qur'an.
 
@@ -307,7 +349,7 @@ The application must distinguish between counts of orthographic forms, normalize
 
 ## 4.8 Memorization Mode (Hifz)
 
-**Priority: P2 — Medium**
+**Priority: P2 — Deferred until after the first release**
 
 Provide tools to assist Qur'an memorization.
 
@@ -325,7 +367,7 @@ The memorization system should be configurable rather than enforcing a particula
 
 ## 4.9 Reading Plans
 
-**Priority: P2 — Medium**
+**Priority: P2 — Deferred until after the first release**
 
 Provide personal reading schedules.
 
@@ -426,7 +468,7 @@ flowchart TD
 
     I --> J["Static Qur'an Datasets"]
     I --> K["IndexedDB"]
-    I --> L["Local Search Index"]
+    I --> L["In-Memory Search Text"]
 
     A --> M["Service Worker"]
     M --> N["Cache Storage"]
@@ -442,14 +484,14 @@ flowchart TD
 | Frontend framework | Vue 3 | User interface |
 | Build system | Vite | Development and production builds |
 | Styling | CSS | Responsive interface |
-| Local database | IndexedDB | Personal data and indexes |
+| Local database | IndexedDB | Personal data |
 | Database wrapper | Dexie.js | IndexedDB abstraction |
-| Search | MiniSearch or FlexSearch | Local full-text search |
+| Search | Built-in substring scan | Local full-text search |
 | PWA | Service Worker | Offline support |
 | PWA tooling | Vite PWA plugin / Workbox | Caching and installation |
 | Testing | Vitest | Unit and integration tests |
 | Browser testing | Playwright | End-to-end tests |
-| Hosting | GitHub Pages | Static application hosting |
+| Hosting | GitHub Pages with a custom domain | Static application hosting |
 
 The project should vendor or bundle all runtime dependencies required for offline operation.
 
@@ -465,7 +507,6 @@ Use IndexedDB for:
 - Reading plans.
 - Memorization progress.
 - User preferences.
-- Search indexes.
 
 Use Cache Storage for:
 
@@ -478,6 +519,22 @@ Use Cache Storage for:
 
 Use localStorage only for small, non-critical preferences if necessary.
 
+### Storage Durability
+
+Browser storage is not permanent. Safari, for example, can delete a site's script-writable storage after seven days of browser use without interaction with that site. WebKit counts use of installed Home Screen applications separately.
+
+The application must therefore:
+
+- Request persistent storage with `navigator.storage.persist()`, and handle refusal, since the browser may not grant it.
+- Encourage installation, particularly on iOS and iPadOS.
+- Remind users to export when they have notes that have not been backed up.
+
+### Origin Stability
+
+Browser storage belongs to the site's origin. Changing the address later would leave existing notes and bookmarks behind at the old one. In addition, all project sites under the same `github.io` account share one origin and can therefore access one another's storage.
+
+A dedicated custom domain must be chosen before the first public release.
+
 ## 6.4 Data Loading
 
 Large datasets should be divided into manageable files.
@@ -487,6 +544,8 @@ For example:
 ```text
 public/data/
 ├── quran/
+│   ├── source/          # Original Tanzil files, unmodified
+│   ├── search/          # Tanzil Simple Clean text
 │   ├── metadata.json
 │   ├── surahs/
 │   │   ├── 001.json
@@ -505,6 +564,14 @@ public/data/
 The application should load only the datasets needed by the selected feature.
 
 Data should be validated before being included in a production release.
+
+### Data Pipeline
+
+1. Commit the original Tanzil files unmodified, including their copyright notices.
+2. Record the SHA-256 checksum of each original file.
+3. Generate the per-surah files from the originals with a build script. Generated files must never be edited by hand.
+4. Include the Tanzil copyright notice with the generated files.
+5. Verify that joining the generated files reproduces every ayah of the original exactly.
 
 ---
 
@@ -537,6 +604,10 @@ License information:
 
 Important: Although the license is labelled CC BY 3.0, Tanzil's additional no-modification condition must be respected. Do not assume that the text can be modified simply because the CC BY label normally permits adaptations.
 
+**Datasets used:** Uthmani for display and Simple Clean for search, both version 1.1. The two are obtained and recorded separately.
+
+The download page offers options such as pause marks, sajdah signs, rub-el-hizb signs, and tatweel. These change the resulting file, so the selected options must be recorded in the manifest.
+
 **Integration requirements:**
 
 1. Obtain the official dataset.
@@ -562,9 +633,10 @@ Potential data:
 - Ayah counts.
 - Juz boundaries.
 - Hizb divisions.
-- Other navigation metadata.
+- Medina Mushaf page boundaries (604 pages).
+- Ruku, manzil, and sajdah locations.
 
-Metadata licensing must be checked separately from the Arabic text license.
+The metadata file (version 1.0) declares its license as `cc-by`, without stating a license version. It must be attributed separately from the Arabic text.
 
 ## 7.3 Arabic Linguistic Analysis
 
@@ -597,6 +669,7 @@ Before bundling this resource:
 3. Clarify redistribution and commercial-use permissions.
 4. Preserve the original annotations.
 5. Keep this resource optional until permissions are established.
+6. Determine how the GPL terms would affect distribution alongside the MIT-licensed application.
 
 ### Q-RAN Quran Dataset
 
@@ -632,6 +705,10 @@ The original 1930 edition is identified as public domain in the United States an
 
 The project should use a verified transcription of the original edition rather than assuming that every modern digital revision is public domain.
 
+The verse numbering of the original edition must be checked against Tanzil's numbering before alignment.
+
+Tanzil also distributes a Pickthall text, but it provides all translations on its site for non-commercial purposes only. That condition is unsuitable for a project intended for unrestricted reuse, so Tanzil should not be used as a source of translations.
+
 Other translations can be added after verifying their individual licenses.
 
 ## 7.5 Indonesian Translation
@@ -659,6 +736,8 @@ The project should obtain clarification from LPMQ concerning the redistribution 
 
 **Recommendation:** Seek permission to include the Indonesian translation as a separately licensed dataset.
 
+QuranEnc should also be evaluated for an Indonesian translation, under the terms described in Section 7.6.
+
 ## 7.6 Japanese Translation
 
 ### Japanese Translation Resources
@@ -674,7 +753,19 @@ QuranEnc also provides Japanese translations, including the translation by Saeed
 
 These are useful resources for the Japanese-language edition.
 
-However, public accessibility does not establish open redistribution rights.
+QuranEnc states that its translations can be downloaded and republished under conditions. The conditions listed on its translation pages include:
+
+- No modification, addition, or deletion.
+- Clear reference to the publisher and to QuranEnc.com.
+- Stating the version number.
+- Keeping the transcript information in the document.
+- Notifying QuranEnc of any notes on the translation.
+- Updating to the latest version issued by QuranEnc.
+- No inappropriate advertisements alongside the translation.
+
+Some pages list only part of these conditions, so the terms must be confirmed for each translation. The update condition also requires a defined process for publishing new versions, consistent with Section 9.3.
+
+QuranEnc is the recommended first candidate for Japanese. For other sources, public accessibility does not establish open redistribution rights.
 
 Before bundling any Japanese translation:
 
@@ -748,6 +839,7 @@ Each dataset must include:
 - Modification conditions.
 - Date obtained.
 - Checksum.
+- Download options, where the provider offers them.
 
 The project must not include datasets with unresolved licensing conditions in its default distribution.
 
@@ -771,6 +863,7 @@ When users first open the application online:
 - Cache required fonts.
 - Initialize local storage.
 - Register the service worker.
+- Request persistent storage.
 
 ## 9.2 Subsequent Operation
 
@@ -811,7 +904,7 @@ Ayah should collect no personal information.
 - No automatic telemetry.
 - No hidden synchronization.
 
-The application should implement an appropriate Content Security Policy.
+The application should implement an appropriate Content Security Policy. GitHub Pages does not support custom response headers, so the policy must be delivered in a `<meta>` element, where some directives, such as `frame-ancestors`, have no effect.
 
 External links should be limited to explicitly identified source and project websites.
 
@@ -866,6 +959,10 @@ Tests must verify:
 - Dataset checksums.
 - Translation alignment.
 - Absence of accidental source modifications.
+- Exact reproduction of the original text from the generated files.
+- Correct basmalah boundaries: 112 surahs with a basmalah before ayah 1, excluding surahs 1 and 9.
+- Matching ayah counts per surah in the Uthmani and Simple Clean texts.
+- Coverage of all 604 pages.
 
 The application must not rely exclusively on visual inspection.
 
@@ -875,7 +972,8 @@ Tests must cover:
 
 - Surah navigation.
 - Ayah navigation.
-- Search.
+- Search, including queries whose modern spelling differs from Uthmani, such as العالمين.
+- Page navigation.
 - Translation switching.
 - Bookmark creation.
 - Note creation.
@@ -947,7 +1045,7 @@ ayah/
 │
 ├── scripts/
 │   ├── validate-data/
-│   ├── generate-index/
+│   ├── generate-data/
 │   └── verify-checksums/
 │
 ├── docs/
@@ -971,9 +1069,9 @@ The repository must keep application code and third-party datasets logically sep
 
 # 14. Development Roadmap
 
-Development will proceed incrementally.
+Development will proceed incrementally. Phases 1 to 4 make up the first public release. Later phases are reconsidered after that release, based on how people use it.
 
-## Phase 1 — Foundation and Qur'an Reader
+## Phase 1 — Data Pipeline and Offline Reader
 
 **Priority: P0**
 
@@ -987,7 +1085,10 @@ Deliverables:
 - Basic surah metadata.
 - Arabic typography.
 - Light and dark themes.
-- Initial dataset validation.
+- Page navigation.
+- Data pipeline and dataset validation.
+- Service worker, installation support, and offline caching.
+- Custom domain.
 
 Acceptance criteria:
 
@@ -996,6 +1097,8 @@ Acceptance criteria:
 - Arabic text matches the verified source.
 - Desktop and mobile layouts work.
 - No application backend is required.
+- Generated files reproduce the original text exactly.
+- The reader works with network access disabled.
 
 ## Phase 2 — Multilingual Reader
 
@@ -1003,7 +1106,7 @@ Acceptance criteria:
 
 Deliverables:
 
-- English translation.
+- English translation (Pickthall 1930), required for the first release.
 - Indonesian translation, subject to permission.
 - Japanese translation, subject to permission.
 - Translation selection.
@@ -1027,17 +1130,19 @@ Deliverables:
 - Translation search.
 - Phrase search.
 - Search result navigation.
-- Local search indexing.
+- Surah, Juz, and ayah filtering.
 
 Acceptance criteria:
 
 - Search works offline.
+- Queries in modern spelling find the corresponding Uthmani ayahs.
+- Response time is measured on a low-end phone.
 - Original Arabic text remains unchanged.
 - Search results identify their source.
 
 ## Phase 4 — Personal Study Environment
 
-**Priority: P1**
+**Priority: P0 for bookmarks, notes, reading progress, and export; P1 for the remainder**
 
 Deliverables:
 
@@ -1045,18 +1150,20 @@ Deliverables:
 - Bookmarks.
 - Personal notes.
 - Collections.
-- Reading history.
+- Reading progress and history.
 - Import and export.
+- Persistent storage request and backup reminders.
 
 Acceptance criteria:
 
 - Data persists across browser restarts.
+- Exported data can be restored in a new browser profile.
 - No account is required.
 - User data remains local.
 
 ## Phase 5 — Word Explorer
 
-**Priority: P1**
+**Priority: P1, blocked until the data dependencies in Section 4.2 are resolved**
 
 Deliverables:
 
@@ -1065,6 +1172,7 @@ Deliverables:
 - Root information.
 - Morphological information.
 - Related-word navigation.
+- Root-based search.
 
 Acceptance criteria:
 
@@ -1085,19 +1193,19 @@ Deliverables:
 
 ## Phase 7 — Thematic Explorer and Statistics
 
-**Priority: P2**
+**Priority: P2 — Deferred**
 
 Deliverables:
 
 - Curated thematic collections.
 - Word frequency.
-- Root frequency.
+- Root frequency, subject to the same data dependencies as Word Explorer.
 - Surah statistics.
 - Data visualizations.
 
 ## Phase 8 — Memorization and Reading Plans
 
-**Priority: P2**
+**Priority: P2 — Deferred**
 
 Deliverables:
 
@@ -1107,21 +1215,18 @@ Deliverables:
 - Reading plans.
 - Revision schedules.
 
-## Phase 9 — PWA and Offline Optimization
+## Phase 9 — Dataset Management and Optimization
 
-**Priority: P0 for final release**
+**Priority: P1**
 
 Deliverables:
 
-- Service worker.
-- Installation support.
-- Offline caching.
-- Dataset management.
-- Storage management.
+- Installing and removing optional datasets.
+- Dataset version updates.
+- Storage usage display and management.
 - Performance optimization.
-- Offline acceptance testing.
 
-Although offline support is included in the final milestone, the architecture must accommodate it from Phase 1.
+Basic offline support is not part of this phase. It is delivered in Phase 1, and every later phase must keep working offline.
 
 ---
 
@@ -1133,10 +1238,10 @@ Initial targets:
 
 - Application shell loads without a server-side rendering service.
 - Initial reader loads without loading every optional dataset.
-- Search indexes are built incrementally.
+- Search responds without noticeable delay on low-end phones.
 - Large datasets are loaded on demand.
 - UI interactions remain responsive.
-- Heavy indexing tasks may use Web Workers.
+- Search may move to a Web Worker if measurements show that it blocks the interface.
 - Memory usage is monitored on mobile browsers.
 
 The application should avoid unnecessary dependencies.
@@ -1198,7 +1303,11 @@ Future success will be measured by the quality of the study environment, accessi
 | Translation licensing problems | Require explicit licensing verification |
 | Inaccurate linguistic annotations | Identify annotation provenance and confidence |
 | Offline storage limitations | Allow dataset selection and export |
-| Browser storage loss | Provide regular export functionality |
+| Browser storage loss | Request persistent storage, encourage installation, and provide export with reminders from the first release |
+| Change of address strands user data | Choose a custom domain before the first release |
+| Arabic search misses modern spellings | Search Simple Clean and test known spelling differences |
+| No licensed data for Word Explorer | Keep it outside the first release and omit unavailable fields |
+| Scope exceeds project capacity | Limit the first release to Phases 1 to 4 |
 | Arabic rendering differences | Cross-browser typography testing |
 | Dataset updates introduce errors | Versioned datasets and regression tests |
 | Misleading thematic interpretation | Clearly identify editorial classifications |
@@ -1213,15 +1322,18 @@ The first public release should not attempt to implement every feature.
 The recommended MVP includes:
 
 - Complete Arabic Qur'an reader.
-- Surah and ayah navigation.
+- Surah, ayah, and page navigation.
 - At least one properly licensed translation.
 - Arabic typography.
-- Basic search.
-- Bookmarks.
+- Arabic and translation search.
+- Bookmarks and personal notes.
+- Import and export of personal data.
 - Local reading progress.
 - Light and dark themes.
 - Offline PWA support.
 - Dataset attribution and validation.
+
+This corresponds to Phases 1 to 4 of the roadmap. Word Explorer, comparative translation, themes, statistics, Hifz, and reading plans are not part of it.
 
 The objective is to establish a reliable foundation before introducing advanced linguistic and educational capabilities.
 
@@ -1248,18 +1360,18 @@ The original Qur'an text will remain protected from accidental modification, whi
 | Resource | Purpose | License / status |
 |---|---|---|
 | Tanzil | Arabic Qur'an text | CC BY 3.0 label; additional no-modification terms |
-| Tanzil metadata | Surah and division metadata | Verify individual terms |
+| Tanzil metadata | Surah, division, and page metadata | Declared as `cc-by` in the file |
+| Tanzil translations | Not used | Non-commercial use only |
 | Quranic Arabic Corpus | Morphology and syntax | GPL-labelled; additional restrictions require clarification |
 | Q-RAN | Linguistic data and research | CC BY 4.0 for its identified data; upstream restrictions apply |
 | Pickthall 1930 | English translation | Public domain candidate; verify exact edition |
 | Qur'an Kemenag | Indonesian translation | Obtain redistribution clarification |
-| QuranEnc | Japanese translation | Verify current terms |
+| QuranEnc | Japanese and possibly Indonesian translation | Republishing allowed under conditions; confirm for each translation |
 | Tokyo Camii Publishing | Japanese translation | Permission required unless otherwise licensed |
 | Amiri | Arabic typography | SIL Open Font License |
 | Vue 3 | Frontend framework | MIT |
 | Vite | Build tooling | MIT |
 | Dexie.js | IndexedDB abstraction | MIT |
-| MiniSearch / FlexSearch | Local search | Verify selected package version and license |
 | Workbox | Offline caching | Verify selected package version and license |
 | Vitest | Testing | MIT |
 | Playwright | Browser testing | Apache 2.0 |
@@ -1268,7 +1380,7 @@ The original Qur'an text will remain protected from accidental modification, whi
 
 The following decisions should be established before implementation:
 
-1. Tanzil will be the initial source of Arabic Uthmani text.
+1. Tanzil will be the initial source of Arabic text: Uthmani for display and Simple Clean for search.
 2. The original Arabic dataset will remain immutable.
 3. Translations will be independently licensed datasets.
 4. The Quranic Arabic Corpus will remain optional until licensing and redistribution conditions are clarified.
@@ -1277,6 +1389,10 @@ The following decisions should be established before implementation:
 7. The application will be published as a static website and PWA.
 8. MIT will be the application source-code license.
 9. Third-party content will retain its respective licenses.
-10. Offline functionality will be treated as a fundamental architectural requirement.
+10. Offline functionality will be treated as a fundamental architectural requirement and delivered from Phase 1.
+11. Search will use a substring scan rather than a search library, unless measurements show otherwise.
+12. A custom domain will be chosen before the first public release.
+13. Export and import will ship together with notes and bookmarks.
+14. The first public release will be limited to Phases 1 to 4.
 
 **End of Design Document**
