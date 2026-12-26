@@ -1475,5 +1475,6 @@ The following questions are still open:
 
 1. Which printing of the Medina Mushaf page numbers should follow.
 2. Review of ayah 17:7, the four recorded encoding differences, the comparison rules, and the drawing of the text in Amiri Quran by someone qualified in Qur'anic orthography.
+3. Review of a sample of the transcribed translation, against the 1930 book, by someone who knows Pickthall's translation.
 
 **End of Design Document**
