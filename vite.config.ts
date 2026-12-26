@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { readdirSync, readFileSync } from 'node:fs'
 import vue from '@vitejs/plugin-vue'
 import { defineConfig, type Plugin } from 'vite'
@@ -73,6 +74,15 @@ const offline = VitePWA({
     // The file with all surahs is larger than the usual limit. It is not saved itself, see src/sw.ts.
     maximumFileSizeToCacheInBytes: 4_000_000,
     dontCacheBustURLsMatching: /^assets\//,
+    // With these, a service worker never saves a file of another version, see src/sw.ts.
+    manifestTransforms: [
+      (entries) => ({
+        manifest: entries.map((entry) => {
+          const hash = createHash('sha256').update(readFileSync(`dist/${entry.url}`)).digest('base64')
+          return { ...entry, integrity: `sha256-${hash}` }
+        }),
+      }),
+    ],
   },
   manifest: {
     name: "Ayah: read the Qur'an",

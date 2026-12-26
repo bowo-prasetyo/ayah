@@ -3,8 +3,9 @@ import { shallowRef } from 'vue'
 const HOUR = 3_600_000
 
 /**
- * Whether the application, its font and the whole Qur'an text are saved on the device. The service
- * worker saves all files or none, so "ready" is never shown for a part of them.
+ * Whether the application, its font and the whole Qur'an text are saved on the device. It is "ready"
+ * only after the service worker has compared its list of files with what is saved. That it exists is
+ * not enough: browsers can delete the files and keep the service worker.
  */
 export const offlineStatus = shallowRef<'saving' | 'ready' | 'failed' | 'unsupported'>('saving')
 
@@ -14,6 +15,41 @@ export const updateReady = shallowRef(false)
 let registration: ServiceWorkerRegistration | undefined
 let lastCheck = 0
 let loadingUpdate = false
+let verifying = false
+let verifyAgain = false
+
+/** Asks the service worker how many files are missing. Null if it does not answer. */
+function ask(worker: ServiceWorker, type: 'COUNT_MISSING' | 'SAVE_MISSING', timeout: number) {
+  return new Promise<number | null>((resolve) => {
+    const { port1, port2 } = new MessageChannel()
+    const done = (missing: number | null) => {
+      clearTimeout(timer)
+      port1.close()
+      resolve(missing)
+    }
+    const timer = setTimeout(done, timeout, null)
+    port1.onmessage = ({ data }) => done(data)
+    worker.postMessage({ type }, [port2])
+  })
+}
+
+/** Finds out whether everything is still saved, and saves what is missing. */
+async function verify() {
+  // For example when the connection comes back during an attempt that is about to fail.
+  verifyAgain = verifying
+  if (verifying) return
+  const worker = registration?.active
+  if (!worker) return
+  verifying = true
+  let missing = await ask(worker, 'COUNT_MISSING', 10_000)
+  if (missing && navigator.onLine) {
+    offlineStatus.value = 'saving'
+    missing = await ask(worker, 'SAVE_MISSING', 5 * 60_000)
+  }
+  offlineStatus.value = missing === 0 ? 'ready' : 'failed'
+  verifying = false
+  if (verifyAgain && missing !== 0) verify()
+}
 
 function follow(worker: ServiceWorker | null) {
   worker?.addEventListener('statechange', () => {
@@ -27,23 +63,27 @@ async function register() {
   try {
     registration = await navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`)
   } catch {
-    if (offlineStatus.value !== 'ready') offlineStatus.value = 'failed'
+    offlineStatus.value = 'failed'
     return
   }
-  if (registration.active) offlineStatus.value = 'ready'
+  verify()
   if (registration.waiting && navigator.serviceWorker.controller) updateReady.value = true
   follow(registration.installing)
   const current = registration
   current.addEventListener('updatefound', () => follow(current.installing))
 }
 
-/** Tries again after a failure. Otherwise looks for a new version, at most every hour. */
+/** Checks what is saved, or tries again after a failure. Looks for a new version at most every hour. */
 function check() {
   if (document.visibilityState === 'hidden') return
-  if (offlineStatus.value === 'failed') {
+  if (!registration?.active) {
+    if (offlineStatus.value !== 'failed') return // still saving for the first time
     offlineStatus.value = 'saving'
     register()
-  } else if (registration && Date.now() - lastCheck > HOUR) {
+    return
+  }
+  verify()
+  if (Date.now() - lastCheck > HOUR) {
     lastCheck = Date.now()
     registration.update().catch(() => {}) // offline
   }
@@ -59,10 +99,10 @@ export function startOffline() {
 
   let controlled = navigator.serviceWorker.controller !== null
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    offlineStatus.value = 'ready'
-    if (loadingUpdate) location.reload()
+    if (loadingUpdate) return location.reload()
+    verify()
     // The new version was loaded in another tab. This tab keeps its page until the reader decides.
-    else if (controlled) updateReady.value = true
+    if (controlled) updateReady.value = true
     controlled = true
   })
   document.addEventListener('visibilitychange', check)
