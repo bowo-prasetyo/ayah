@@ -11,6 +11,8 @@ Ayah is in early development. The basic reader works, with themes, text settings
 | Works offline | Not yet implemented: reading needs a connection |
 | Offline-first | Intended architecture, not yet demonstrated |
 
+Every change to `main` that passes the tests is published at <https://bowo-prasetyo.github.io/ayah/>.
+
 ## Development
 
 Requires Node.js 22.18 or later.
