@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, shallowRef, watch } from 'vue'
 import { RouterLink } from 'vue-router'
+import FontError from '../components/FontError.vue'
 import LoadError from '../components/LoadError.vue'
 import SurahNavigation from '../components/SurahNavigation.vue'
 import { loadMetadata, loadSurah } from '../services/quran-data.ts'
 import { useReadingPlace } from '../composables/useReadingPlace.ts'
+import { deviceFontChosen, loadQuranFont } from '../services/quran-font.ts'
 import { arabicNumber, splitBasmalah } from '../services/surah-text.ts'
 import type { SurahInfo } from '../types/quran.ts'
 
@@ -18,19 +20,20 @@ interface Loaded {
 }
 
 const loaded = shallowRef<Loaded | null>(null)
-const status = ref<'loading' | 'ready' | 'failed' | 'unknown'>('loading')
+const status = ref<'loading' | 'ready' | 'failed' | 'no-font' | 'unknown'>('loading')
 
 const ayahExists = computed(() => props.ayah === null || (props.ayah >= 1 && props.ayah <= (loaded.value?.ayahs.length ?? 0)))
 const neighbour = (offset: number) => loaded.value?.surahs[props.surah - 1 + offset]
 const previous = computed(() => neighbour(-1))
 const next = computed(() => neighbour(1))
 
-const { settle } = useReadingPlace(() => props.surah)
+const { settle, previousPlace } = useReadingPlace(() => props.surah)
 
 async function load() {
   const { surah } = props
   status.value = 'loading'
   loaded.value = null
+  const font = deviceFontChosen.value || loadQuranFont()
   try {
     const { surahs } = await loadMetadata()
     const info = surahs[surah - 1]
@@ -41,27 +44,39 @@ async function load() {
       document.title = 'Surah not found · Ayah'
       return
     }
+    const fontReady = await font
+    if (surah !== props.surah) return
+    document.title = `${info.number}. ${info.transliteration} · Ayah`
+    if (!fontReady) {
+      status.value = 'no-font'
+      return
+    }
     loaded.value = { surahs, info, ...splitBasmalah(file) }
     status.value = 'ready'
-    document.title = `${info.number}. ${info.transliteration} · Ayah`
   } catch {
     if (surah === props.surah) status.value = 'failed'
   }
 }
 
+function chooseDeviceFont(chosen: boolean) {
+  deviceFontChosen.value = chosen
+  load()
+}
+
 async function showAyah() {
   if (status.value !== 'ready') return
   await nextTick()
-  if (props.ayah === null || !ayahExists.value) {
+  const returningTo = previousPlace()
+  // The beginning of a surah is its title, not ayah 1, unless the address asks for ayah 1.
+  const ayah = returningTo === 1 ? null : (returningTo ?? props.ayah)
+  const target = document.getElementById(`ayah-${ayah}`)
+  if (ayah === null || !target) {
     settle(1)
     return
   }
-  await document.fonts.ready // the position changes when the font arrives
-  const target = document.getElementById(`ayah-${props.ayah}`)
-  if (!target) return
   target.scrollIntoView()
-  target.focus({ preventScroll: true })
-  settle(props.ayah)
+  if (returningTo === null) target.focus({ preventScroll: true })
+  settle(ayah)
 }
 
 watch(() => props.surah, load, { immediate: true })
@@ -69,7 +84,9 @@ watch([() => props.ayah, status], showAyah)
 </script>
 
 <template>
+  <h1 v-if="status === 'failed' || status === 'no-font'">Surah {{ surah }}</h1>
   <LoadError v-if="status === 'failed'" @retry="load" />
+  <FontError v-else-if="status === 'no-font'" @retry="load" @use-device-font="chooseDeviceFont(true)" />
   <div v-else-if="status === 'unknown'" class="message">
     <h1>Surah {{ surah }} does not exist</h1>
     <p>The Qur'an has 114 surahs. <RouterLink to="/">See all surahs</RouterLink></p>
@@ -87,6 +104,10 @@ watch([() => props.ayah, status], showAyah)
       {{ loaded.info.transliteration }} has {{ loaded.info.ayahCount }} ayahs, so there is no ayah {{ ayah }}. The surah is
       shown from the beginning.
     </p>
+    <div v-if="deviceFontChosen" class="message">
+      <p>The Qur'an font is not available. This device's font may draw some marks incorrectly.</p>
+      <button type="button" @click="chooseDeviceFont(false)">Try the Qur'an font again</button>
+    </div>
     <p v-if="loaded.basmalah" class="quran basmalah" lang="ar" dir="rtl" data-basmalah>{{ loaded.basmalah }}</p>
     <ol class="ayahs">
       <li

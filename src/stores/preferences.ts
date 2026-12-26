@@ -27,6 +27,16 @@ export const preferences = reactive(parsePreferences(read(PREFERENCES_KEY)))
 /** Where the reader last was. */
 export const position = shallowRef<AyahRef | null>(parsePosition(read(POSITION_KEY)))
 
+const [navigation] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[]
+let reloadedAddress = navigation?.type === 'reload' ? location.hash : null
+
+/** The saved position, once, if the current address was just reloaded. Otherwise null. */
+export function positionBeforeReload(): AyahRef | null {
+  if (reloadedAddress !== location.hash) return null
+  reloadedAddress = null
+  return position.value
+}
+
 export function savePosition(value: AyahRef) {
   position.value = value
   write(POSITION_KEY, value)

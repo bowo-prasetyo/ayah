@@ -77,6 +77,66 @@ test('continues at the ayah that was being read', async ({ page }) => {
   }
 })
 
+for (const leave of ['a link', 'a reload', 'closing the tab', 'switching to another app']) {
+  test(`remembers the place when the reader scrolls and leaves at once: ${leave}`, async ({ page, context }) => {
+    await page.goto('./#/2')
+    await expect(page.locator('[data-ayah-text]')).toHaveCount(286)
+    const reloaded = leave === 'a reload' ? page.waitForEvent('load') : null
+    // Leaves right after the scroll event, well before a position is normally saved.
+    await page.evaluate(
+      (how) =>
+        new Promise<void>((resolve) => {
+          window.addEventListener('scroll', () => {
+            if (how === 'a link') document.querySelector<HTMLAnchorElement>('.brand')!.click()
+            if (how === 'a reload') setTimeout(() => location.reload())
+            if (how === 'switching to another app') {
+              Object.defineProperty(document, 'visibilityState', { value: 'hidden' })
+              document.dispatchEvent(new Event('visibilitychange'))
+              localStorage.setItem('saved-at-once', localStorage.getItem('ayah:position')!)
+            }
+            resolve()
+          }, { once: true })
+          document.querySelector('#ayah-100')!.scrollIntoView()
+        }),
+      leave,
+    )
+    if (leave === 'closing the tab') await page.close({ runBeforeUnload: true })
+    if (leave === 'switching to another app') {
+      expect(await page.evaluate(() => localStorage.getItem('saved-at-once'))).toBe('{"surah":2,"ayah":100}')
+      return
+    }
+    if (leave === 'a reload') {
+      await reloaded
+      await expect.poll(() => topAyah(page)).toBe(100)
+    }
+    const later = await context.newPage()
+    await later.goto('./#/')
+    await expect(later.getByRole('link', { name: 'Continue reading Al-Baqara, ayah 100' })).toBeVisible()
+  })
+}
+
+test('returns to the place after a reload and after going back', async ({ page }) => {
+  await page.goto('./#/2/20')
+  await expect(page.locator('#ayah-20')).toBeFocused()
+  await page.locator('#ayah-100').evaluate((ayah) => ayah.scrollIntoView())
+  await page.waitForTimeout(300)
+  await page.reload()
+  await expect(page.locator('#ayah-286')).toBeAttached()
+  await expect.poll(() => topAyah(page)).toBe(100)
+
+  await page.getByRole('link', { name: 'About', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'About the text' })).toBeVisible()
+  await page.goBack()
+  await expect(page.locator('#ayah-286')).toBeAttached()
+  await expect.poll(() => topAyah(page)).toBe(100)
+
+  // Another link to an ayah still opens that ayah.
+  await page.getByLabel('Ayah', { exact: true }).fill('7')
+  await page.keyboard.press('Enter')
+  await expect(page.locator('#ayah-7')).toBeFocused()
+  expect(await topAyah(page)).toBe(7)
+})
+
 test('keeps the place in the last ayahs, which cannot reach the top', async ({ page }) => {
   await page.goto('./#/2/286')
   await expect(page.locator('#ayah-286')).toBeFocused()
