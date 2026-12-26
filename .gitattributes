@@ -1,4 +1,5 @@
 # Original datasets must stay byte-identical: never convert their line endings.
 public/data/quran/source/** -text
+public/data/translations/**/source/*.txt -text
 # Generated files are compared byte for byte by `npm run data:check`.
-public/data/quran/**/*.json text eol=lf
+public/data/**/*.json text eol=lf

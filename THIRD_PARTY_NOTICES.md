@@ -60,6 +60,12 @@ If you reuse this text, and especially if you plan to change it or use it commer
 - **Copyright:** (C) 2008-2009 Tanzil.info
 - **License:** Declared in the file as `cc-by`, without a version. The second question above also applies to this file.
 
+## Pickthall's English translation
+
+- **Work:** *The Meaning of the Glorious Koran*, translated by Marmaduke Pickthall, first edition, 1930
+- **Files:** `public/data/translations/en/pickthall-1930/`, transcribed for Ayah from [scans of the book](https://archive.org/details/dli.ministry.16944). The method and the changes are described in the README of that folder
+- **Rights:** Public domain in the United States, and where copyright ends 70 years or less after the author's death (1936). Other countries may differ. This is not legal advice
+
 ## Amiri Quran
 
 - **Source:** [The Amiri Project](https://github.com/aliftype/amiri), version 1.003, as packaged in `@fontsource/amiri-quran` 6.0.0 (Arabic subset)

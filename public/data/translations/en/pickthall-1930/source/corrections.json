@@ -1,0 +1,14 @@
+[
+ {"surah": 2, "verse": 129, "printed": "art the the Mighty", "corrected": "art the Mighty", "reason": "Word printed twice, at a line break"},
+ {"surah": 3, "verse": 147, "printed": "make out foothold", "corrected": "make our foothold", "reason": "Wrong letter"},
+ {"surah": 4, "verse": 24, "printed": "(are forbidden unto you save", "corrected": "(are forbidden unto you) save", "reason": "Closing parenthesis missing"},
+ {"surah": 5, "verse": 89, "printed": "oaths whch ye", "corrected": "oaths which ye", "reason": "Letter missing"},
+ {"surah": 7, "verse": 161, "printed": "for the the right-doers", "corrected": "for the right-doers", "reason": "Word printed twice"},
+ {"surah": 12, "verse": 109, "printed": "townships-Have", "corrected": "townships—Have", "reason": "Dash at the end of a line printed as a hyphen"},
+ {"surah": 17, "verse": 33, "printed": "he will he helped", "corrected": "he will be helped", "reason": "Wrong letter"},
+ {"surah": 29, "verse": 43, "printed": "similtudes", "corrected": "similitudes", "reason": "Letter missing"},
+ {"surah": 32, "verse": 29, "printed": "(unto them: On", "corrected": "(unto them): On", "reason": "Closing parenthesis missing"},
+ {"surah": 33, "verse": 30, "printed": "commiteth", "corrected": "committeth", "reason": "Letter missing"},
+ {"surah": 71, "verse": 17, "printed": "from the the earth", "corrected": "from the earth", "reason": "Word printed twice, at a line break"},
+ {"surah": 74, "verse": 55, "printed": "whosover", "corrected": "whosoever", "reason": "Letter missing"}
+]
