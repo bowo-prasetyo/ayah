@@ -15,13 +15,13 @@ The archive contains a Word document with the complete text. It is not included 
 
 ## Method
 
-`npm test` compares the committed text with the recorded digests. To repeat the full comparison, download the archive and run:
+`npm test` compares the committed text, page starts and pause marks with the recorded digests. To repeat the full comparison, download the archive and run:
 
 ```bash
 npm run data:verify-reference -- path/to/hafs-3.0.zip
 ```
 
-The two sources encode the same written text differently, so both are first converted to a canonical form that is used only for comparison. These are the only differences it ignores:
+The two sources encode the same written text differently, so both are first converted to a canonical form that is used only for comparison. These are the only differences it ignores. A new rule may be added only for a specific, documented reason.
 
 | Written sign | Tanzil | King Fahd Complex |
 |---|---|---|
@@ -29,10 +29,10 @@ The two sources encode the same written text differently, so both are first conv
 | Sign of a silent letter | U+06DF | U+0652 |
 | Open tanwin | U+064B–U+064D | U+08F0–U+08F2 |
 | Tanwin before a small meem | Tanwin and meem | Single vowel and meem |
-| Yeh without dots | U+0649 | U+064A or U+0649 |
+| Yeh at the end of a word, or before a final hamza | U+0649 | U+064A |
 | Hamza before alif, after lam | Hamza and fatha before the alif | Alif with madda and hamza |
-| Hamza below yeh or waw | U+0654 with kasra | U+0655 |
-| Line above the words of a sajdah | Not encoded | U+06E4 |
+| Hamza below yeh or waw, only with kasra | U+0654 | U+0655 |
+| Line above the words of a sajdah, only there | Not encoded | U+06E4 |
 | Tatweel, order of marks, space before the saktah sign | Varies | Varies |
 
 Pause marks, rub-el-hizb signs and sajdah signs are left out of the canonical text. Pause marks are compared separately.
@@ -42,11 +42,19 @@ Pause marks, rub-el-hizb signs and sajdah signs are left out of the canonical te
 | Compared | Result |
 |---|---|
 | Surahs, ayahs in each surah, basmalahs | Identical |
-| Letters, vowels and word boundaries | Identical in 6,231 of 6,236 ayahs |
+| Letters, vowels and word boundaries | 6,235 of 6,236 ayahs match, 4 of them after an individually recorded encoding difference |
+| Unresolved | **1 ayah: 17:7** |
 | Page starts | 25 of 604 differ |
 | Pause marks | 326 ayahs differ |
 
 ### Text differences
+
+The status has two values:
+
+- **Encoding:** the same written text in different code points. It counts as a match.
+- **Needs review:** possibly a real difference. The words concerned are left out of the match, and the ayah is reported as unresolved. The rest of the ayah is still compared.
+
+**No qualified reader has confirmed any of these yet.** The statuses were assigned while developing the comparison. When someone qualified confirms one, their name is recorded in `reviewedBy`.
 
 | Ayah | Difference | Status |
 |---|---|---|
@@ -56,11 +64,11 @@ Pause marks, rub-el-hizb signs and sajdah signs are left out of the canonical te
 | 15:7 | لو ما is two words in Tanzil and one in the reference | Encoding |
 | 17:7 | Tanzil writes a small waw with a madda before the hamza; the reference does not | **Needs review** |
 
-A qualified reader should review 17:7. Until then, Ayah displays Tanzil's text unchanged.
+Until 17:7 is settled, Ayah displays Tanzil's text unchanged. Tests fail if the form in either source changes, or if the list of unresolved ayahs changes.
 
 ### Page starts and pause marks
 
-These differences do not affect the wording. They are consistent with the two sources following different printings of the Medina Mushaf, but neither source states its printing, so this has not been confirmed. One pattern is that Tanzil marks 68 places with the sign لا (U+06D9), which the reference does not use at all.
+These differences do not affect the wording. They are consistent with the two sources following different printings of the Medina Mushaf, but neither source states its printing, so this has not been confirmed. One pattern is that Tanzil marks 68 places with the sign لا (U+06D9), which the reference does not use at all. The marks of both sources are recorded for each of the 326 ayahs.
 
 Until the project chooses an edition, page numbers must be presented as Tanzil's.
 

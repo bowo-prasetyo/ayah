@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { canonicalKingFahd, canonicalTanzil, digest, pauseMarks } from '../../scripts/verify-reference/canonical.ts'
-import { applyKnownDifferences, readRecord, readTanzil } from '../../scripts/verify-reference/record.ts'
+import {
+  readRecord,
+  readTanzil,
+  resolveDifferences,
+  UNRESOLVED,
+  unresolvedAyahs,
+} from '../../scripts/verify-reference/record.ts'
 
 /**
  * Checks the committed text against digests of the King Fahd Complex's official Hafs text,
@@ -14,15 +20,22 @@ describe('comparison with the King Fahd Complex text', () => {
     expect(tanzil.surahs.map((surah) => surah.ayahs.length)).toEqual(record.ayahCounts)
   })
 
-  it('has the same letters, vowels and word boundaries, except for reviewed differences', () => {
+  it('matches the reference, apart from the words listed as unresolved', () => {
     const different = tanzil.surahs.flatMap(({ basmalah, ayahs }, s) => {
-      const canonical = [
+      const lines = [
         canonicalTanzil(basmalah ?? ''),
-        ...ayahs.map((text, a) => applyKnownDifferences(`${s + 1}:${a + 1}`, canonicalTanzil(text), record.textDifferences)),
+        ...ayahs.map((text, a) =>
+          resolveDifferences('tanzil', `${s + 1}:${a + 1}`, canonicalTanzil(text), record.textDifferences),
+        ),
       ]
-      return digest(canonical) === record.surahDigests[s] ? [] : [s + 1]
+      return digest(lines) === record.surahDigests[s] ? [] : [s + 1]
     })
     expect(different).toEqual([])
+  })
+
+  // Update this list only when a qualified reader has settled a difference, or found a new one.
+  it('has exactly one unresolved ayah: 17:7', () => {
+    expect(unresolvedAyahs(record.textDifferences)).toEqual(['17:7'])
   })
 
   it('has the same page starts, except for recorded differences', () => {
@@ -34,15 +47,50 @@ describe('comparison with the King Fahd Complex text', () => {
     expect(digest(starts)).toBe(record.pageStartsDigest)
   })
 
-  it('explains every text difference', () => {
-    expect(record.textDifferences.map((d) => [d.ayah, d.status])).toEqual([
-      ['2:72', 'encoding'],
-      ['11:41', 'encoding'],
-      ['12:11', 'encoding'],
-      ['15:7', 'encoding'],
-      ['17:7', 'needs-review'],
-    ])
-    for (const { note } of record.textDifferences) expect(note).toMatch(/\S/)
+  it('has the same pause marks, except for recorded differences', () => {
+    const recorded = new Map(record.pauseMarkDifferences.map((difference) => [difference.ayah, difference]))
+    expect(recorded.size).toBe(record.pauseMarkDifferences.length)
+    const marks = tanzil.surahs.flatMap(({ ayahs }, s) =>
+      ayahs.map((text, a) => {
+        const ayah = `${s + 1}:${a + 1}`
+        const difference = recorded.get(ayah)
+        if (!difference) return pauseMarks(text)
+        recorded.delete(ayah)
+        expect(pauseMarks(text), ayah).toBe(difference.tanzil)
+        expect(difference.reference, ayah).not.toBe(difference.tanzil)
+        return difference.reference
+      }),
+    )
+    expect([...recorded.keys()]).toEqual([])
+    expect(digest(marks)).toBe(record.pauseMarksDigest)
+  })
+
+  it('explains every recorded text difference', () => {
+    expect(record.textDifferences.map((d) => d.ayah)).toEqual(['2:72', '11:41', '12:11', '15:7', '17:7'])
+    for (const { note, reviewedBy } of record.textDifferences) {
+      expect(note).toMatch(/\S/)
+      if (reviewedBy !== null) expect(reviewedBy).toMatch(/\S/)
+    }
+  })
+})
+
+describe('recorded differences', () => {
+  const difference = { ayah: '1:1', tanzil: '0628', reference: '062A', reviewedBy: null, note: 'test' }
+
+  it('gives both sources the same form when only the encoding differs', () => {
+    const encoding = [{ ...difference, status: 'encoding' as const }]
+    expect(resolveDifferences('tanzil', '1:1', '\u0627\u0628', encoding)).toBe('\u0627\u062A')
+    expect(resolveDifferences('reference', '1:1', '\u0627\u062A', encoding)).toBe('\u0627\u062A')
+  })
+
+  it('never turns an unresolved form into the form of the reference', () => {
+    const unresolved = [{ ...difference, status: 'needs-review' as const }]
+    expect(resolveDifferences('tanzil', '1:1', '\u0627\u0628', unresolved)).toBe(`\u0627${UNRESOLVED}`)
+    expect(resolveDifferences('reference', '1:1', '\u0627\u062A', unresolved)).toBe(`\u0627${UNRESOLVED}`)
+  })
+
+  it.each(['encoding', 'needs-review'] as const)('fails if the recorded form has changed (%s)', (status) => {
+    expect(() => resolveDifferences('tanzil', '1:1', '\u0627\u062B', [{ ...difference, status }])).toThrow()
   })
 })
 
@@ -54,10 +102,11 @@ describe('canonical form', () => {
     ['open tanwin', '\u0631\u064C', '\u0631\u08F1'],
     ['tanwin before a small meem', '\u0631\u064C\u06E2', '\u0631\u064F\u06E2'],
     ['final yeh', '\u0641\u0650\u0649', '\u0641\u0650\u064A'],
+    ['yeh before a final hamza', '\u0634\u064E\u0649\u0652\u0621\u064D', '\u0634\u064E\u064A\u06E1\u0621\u08F2'],
     ['hamza before alif', '\u0644\u0652\u0640\u064E\u0654\u0627\u062E', '\u0644\u06E1\u0623\u0653\u062E'],
     ['hamza below yeh', '\u0649\u0650\u0654', '\u0649\u0655\u0650'],
     ['a pause mark', '\u0628\u064E \u06DA \u062A', '\u0628\u064E\u06D6 \u062A'],
-    ['a sajdah line', '\u0628\u064F', '\u0628\u064F\u06E4'],
+    ['a space before the saktah sign', '\u0645\u064E\u0646\u0652 \u06DC', '\u0645\u064E\u0646\u06E1\u06DC'],
   ])('treats both encodings of %s as equal', (_, ours, theirs) => {
     expect(canonicalTanzil(ours)).toBe(canonicalKingFahd(theirs))
   })
@@ -70,9 +119,82 @@ describe('canonical form', () => {
     ['a missing shadda', '\u0628\u0651\u064E', '\u0628\u064E'],
     ['a missing hamza', '\u0623\u064E', '\u0627\u064E'],
     ['a silent letter', '\u0627\u06DF', '\u0627'],
+    ['a yeh in the middle of a word', '\u0628\u0649\u062A', '\u0628\u064A\u062A'],
+    ['a hamza below yeh without kasra', '\u0649\u064E\u0654', '\u0649\u064E\u0655'],
+    ['a hamza below another letter', '\u0628\u0650\u0654', '\u0628\u0650\u0655'],
+    ['a sajdah line outside a sajdah', '\u0628\u064F', '\u0628\u064F\u06E4'],
+    ['a saktah sign', '\u0645\u064E\u0646\u0652', '\u0645\u064E\u0646\u06E1\u06DC'],
+    ['the number of repeated marks', '\u0628\u064E\u064E', '\u0628\u064E'],
     ['a word boundary', '\u0645\u0627 \u0644\u0627', '\u0645\u0627\u0644\u0627'],
   ])('keeps a difference in %s', (_, ours, theirs) => {
     expect(canonicalTanzil(ours)).not.toBe(canonicalKingFahd(theirs))
+  })
+
+  it('ignores the line above a sajdah only when told to', () => {
+    expect(canonicalKingFahd('\u0628\u064F\u06E4', { sajdahLine: true })).toBe('\u0628\u064F')
+    expect(canonicalKingFahd('\u0628\u064F\u06E4')).toBe('\u0628\u064F\u06E4')
+  })
+
+  describe.each([
+    ['Tanzil', canonicalTanzil],
+    ['King Fahd Complex', canonicalKingFahd],
+  ])('%s', (_, canonical) => {
+    it('keeps a mark that has no letter before it', () => {
+      expect(canonical('\u064E\u0628')).toBe('\u064E\u0628')
+      expect(canonical('\u0628 \u064E\u062A')).toBe('\u0628 \u064E\u062A')
+    })
+
+    it('gives every order of the marks on a letter the same form', () => {
+      const orders = ['\u0651\u064E\u0670', '\u064E\u0651\u0670', '\u0670\u064E\u0651', '\u0670\u0651\u064E']
+      expect(new Set(orders.map((marks) => canonical(`\u0628${marks}`))).size).toBe(1)
+    })
+
+    it('does not move a mark to another letter', () => {
+      expect(canonical('\u0628\u064E\u062A')).not.toBe(canonical('\u0628\u062A\u064E'))
+    })
+
+    it.each(['\u0610', '\u0656', '\u0659', '\u06EA', '\u08F3', '\u0301'])('keeps the unexpected mark %j', (mark) => {
+      expect(canonical(`\u0628${mark}`)).toBe(`\u0628${mark}`)
+    })
+
+    it('ignores leading, trailing and repeated spaces, but no other whitespace', () => {
+      expect(canonical('  \u0628  \u062A\u00A0 ')).toBe('\u0628 \u062A')
+      for (const other of ['\t', '\n', '\u200B', '\u200C', '\u200F', '\u2009']) {
+        expect(canonical(`\u0628${other}\u062A`)).toContain(other)
+      }
+    })
+
+    it('ignores tatweel anywhere, but keeps the marks it carries', () => {
+      for (const text of ['\u0640\u0628\u062A', '\u0628\u0640\u062A', '\u0628\u062A\u0640', '\u0628\u0640\u0640\u062A']) {
+        expect(canonical(text)).toBe('\u0628\u062A')
+      }
+      expect(canonical('\u0628\u0640\u0670\u062A')).toBe('\u0628\u0670\u062A')
+    })
+
+    it('treats a sign between two words as a word boundary', () => {
+      for (const sign of ['\u06DA', '\u06DE', '\u06E9']) {
+        expect(canonical(`\u0628${sign}\u062A`)).toBe('\u0628 \u062A')
+        expect(canonical(`\u0628 ${sign} \u062A`)).toBe('\u0628 \u062A')
+      }
+    })
+
+    it('equates composed and decomposed characters, but not compatibility forms', () => {
+      expect(canonical('\u0623')).toBe(canonical('\u0627\u0654'))
+      expect(canonical('\u0622')).toBe(canonical('\u0627\u0653'))
+      expect(canonical('\uFEFB')).not.toBe(canonical('\u0644\u0627')) // lam-alif ligature
+      expect(canonical('\uFE91')).not.toBe(canonical('\u0628')) // presentation form of beh
+    })
+
+    it('does not equate similar letters', () => {
+      for (const [a, b] of [
+        ['\u0643', '\u06A9'], // kaf, Persian kaf
+        ['\u064A', '\u06CC'], // yeh, Persian yeh
+        ['\u0647', '\u0629'], // heh, teh marbuta
+        ['\u0627', '\u0671'], // alif, alif wasla
+      ]) {
+        expect(canonical(`${a}\u0628`)).not.toBe(canonical(`${b}\u0628`))
+      }
+    })
   })
 
   it('locates pause marks by word', () => {
