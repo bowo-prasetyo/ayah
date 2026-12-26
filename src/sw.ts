@@ -95,9 +95,10 @@ self.addEventListener('message', (event) => {
   const type = event.data?.type
   // Sent when the reader chooses to load a new version. Until then, it waits.
   if (type === 'SKIP_WAITING') self.skipWaiting()
-  // Browsers can delete saved files and keep the service worker. The answer is the number of missing files.
+  // Browsers can delete saved files and keep the service worker. The answer is the number of missing files,
+  // or null at once if that cannot be found out, for example when the storage cannot be read.
   const count = type === 'COUNT_MISSING' ? findMissing().then(({ size }) => size) : type === 'SAVE_MISSING' ? saveOnce() : null
-  if (count) event.waitUntil(count.then((missing) => event.ports[0]?.postMessage(missing)))
+  if (count) event.waitUntil(count.catch(() => null).then((missing) => event.ports[0]?.postMessage(missing)))
 })
 
 registerRoute(new PrecacheRoute(precache, { ignoreURLParametersMatching: [/.*/] }))
