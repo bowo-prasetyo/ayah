@@ -8,7 +8,7 @@
 **Deployment:** Static website / Progressive Web Application (PWA)  
 **Proposed frontend:** Vue 3 + TypeScript  
 **Application license:** MIT  
-**Version:** 0.7.1  
+**Version:** 0.7.2  
 **Date:** December 2026
 
 ---
@@ -907,7 +907,7 @@ The application's MIT license must not be presented as overriding third-party da
 
 Offline operation is a core requirement rather than an optional enhancement.
 
-**Status:** Implemented for reading. During the first visit, a service worker saves the application, its font, and all 114 surahs, or nothing at all. The page says that it is ready only after that. Browser tests shut the server down and then read surahs that were never opened, at the root of a domain and below a path. They run in Chromium only. Translations, search, and personal data are not implemented yet.
+**Status:** Implemented for reading. During the first visit, a service worker saves the application, its font, and all 114 surahs, or nothing at all. The page says that it is ready only after that. Browsers can delete saved files and keep the service worker, so Ayah compares its list of files with what is saved whenever it opens, the reader returns to it, or the connection comes back. Missing files are saved again. This checks that files exist, not that their content is undamaged. Browser tests shut the server down and then read surahs that were never opened, at the root of a domain and below a path. They run in Chromium only. Translations, search, and personal data are not implemented yet.
 
 ## 9.1 Initial Installation
 
@@ -1468,7 +1468,7 @@ The following decisions should be established before implementation:
 20. Display settings and the last reading position are kept in localStorage, because they are small, must be available before the first drawing, and can be lost without harm. Notes, bookmarks, and reading history will use IndexedDB.
 21. The Arabic line spacing is never below 2.8 times the text size. Marks in Amiri Quran reach 1.82 em above and 0.95 em below the baseline, so tighter lines could touch.
 22. The Qur'an text is not shown until Amiri Quran has loaded, because other fonts can draw its marks incorrectly. If the font fails or takes longer than 10 seconds, the reader sees an explanation and can try again. Showing the text in a font of the device is possible only as an explicit choice, with a warning, because some browsers block web fonts (for example in Lockdown Mode on iPhone).
-23. The service worker uses Workbox through the Vite PWA plugin, and downloads all surahs in one file before saving each on its own. Workbox alone downloads files one by one, and Chromium allows a service worker only three requests at a time. On a simulated 3G connection, this reduced the time to save everything from 45 to 6 seconds. If the combined file fails, the surahs are downloaded separately. It saves only what the application uses, so not the original datasets or data for features that do not exist yet.
+23. The service worker uses Workbox through the Vite PWA plugin, and downloads all surahs in one file before saving each on its own. Workbox alone downloads files one by one, and Chromium allows a service worker only three requests at a time. On a simulated 3G connection, this reduced the time to save everything from 45 to 6 seconds. If the combined file fails, the surahs are downloaded separately. Every file has a SHA-256 hash in the list, so that a service worker never saves a file of another version. It saves only what the application uses, so not the original datasets or data for features that do not exist yet.
 24. The logo and colours follow the [brand guide](BRAND.md): ink, paper, and gold, with gold reserved for a place in the text.
 
 The following questions are still open:

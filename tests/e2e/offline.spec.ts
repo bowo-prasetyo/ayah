@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { expect, test, type Page } from '@playwright/test'
 import { original } from './original.ts'
 import { listBuild, readBuild, serveSite } from './site.ts'
@@ -11,6 +12,31 @@ let COMBINED: string
 test.beforeAll(() => {
   COMBINED = `assets/${listBuild('assets').find((name) => name.startsWith('surahs-'))}`
 })
+const NOT_READY = 'Not saved for offline reading yet'
+const SURAH_50 = 'data/quran/surahs/050.json'
+
+/** Deletes saved files but keeps the service worker, as a browser can. Returns how many were deleted. */
+const deleteSaved = (page: Page, name = '') =>
+  page.evaluate(async (part) => {
+    let deleted = 0
+    for (const cacheName of await caches.keys()) {
+      const cache = await caches.open(cacheName)
+      for (const file of await cache.keys()) if (file.url.includes(part)) deleted += Number(await cache.delete(file))
+    }
+    return deleted
+  }, name)
+const returnToTab = (page: Page) => page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+
+/** A version of the site with another index.html, and the service worker that belongs to it. */
+function newVersion(version: string) {
+  const index = readBuild('index.html').replace('<html', `<html data-version="${version}"`)
+  const integrity = `sha256-${createHash('sha256').update(index).digest('base64')}`
+  const entry = /\{[^{}]*"url":"index\.html"[^{}]*\}/
+  const worker = readBuild('sw.js')
+  expect(worker).toMatch(entry)
+  return { index, worker: worker.replace(entry, JSON.stringify({ url: 'index.html', revision: `version-${version}`, integrity })) }
+}
+
 const notice = (page: Page) => page.getByText('A new version of Ayah is ready.')
 
 for (const base of ['/', '/ayah/']) {
@@ -99,6 +125,81 @@ for (const base of ['/', '/ayah/']) {
       await site.stop()
     })
 
+    test('notices a deleted surah when Ayah opens, and saves only that one again', async ({ page }) => {
+      const site = await serveSite(base)
+      await page.goto(site.url)
+      await expect(status(page)).toHaveText(READY)
+      expect(await deleteSaved(page, SURAH_50)).toBe(1)
+      site.requested.length = 0
+      await page.reload()
+      await expect(status(page)).toHaveText(READY)
+      expect(site.requested.filter((name) => name !== 'sw.js')).toEqual([SURAH_50])
+      await site.stop()
+      await page.goto(`${site.url}#/50`)
+      await expect(page.locator('#ayah-45')).toBeAttached()
+    })
+
+    test('saves everything again when everything was deleted while Ayah is open', async ({ page }) => {
+      const site = await serveSite(base)
+      await page.goto(site.url)
+      await expect(status(page)).toHaveText(READY)
+      expect(await deleteSaved(page)).toBeGreaterThan(114)
+      site.requested.length = 0
+      await returnToTab(page)
+      await expect.poll(() => site.requested).toContain(COMBINED)
+      await expect(status(page)).toHaveText(READY)
+      await site.stop()
+      await page.reload()
+      await page.getByRole('link', { name: 'The letter Qaaf' }).click()
+      await expect(page.locator('#ayah-45')).toBeAttached()
+    })
+
+    test('does not say that it is ready without a network when a surah was deleted', async ({ page, context }) => {
+      const changed = new Map<string, string | null>()
+      const site = await serveSite(base, 0, changed)
+      await page.goto(site.url)
+      await expect(status(page)).toHaveText(READY)
+      await deleteSaved(page, SURAH_50)
+      await context.setOffline(true)
+      await page.reload()
+      await expect(status(page)).toContainText(NOT_READY)
+
+      // The browser says that it is online again, but the file cannot be loaded yet.
+      changed.set(SURAH_50, null)
+      await context.setOffline(false)
+      await expect.poll(() => site.requested.filter((name) => name === SURAH_50).length).toBeGreaterThan(0)
+      await expect(status(page)).toContainText(NOT_READY)
+      changed.clear()
+      await returnToTab(page)
+      await expect(status(page)).toHaveText(READY)
+      await site.stop()
+    })
+
+    test('never saves files of another version', async ({ page }) => {
+      const changed = new Map<string, string | null>()
+      const site = await serveSite(base, 0, changed)
+      await page.goto(site.url)
+      await expect(status(page)).toHaveText(READY)
+
+      // The website has moved on, but this device has not seen the new service worker.
+      changed.set('index.html', newVersion('2').index)
+      expect(await deleteSaved(page, 'index.html')).toBe(1)
+      await returnToTab(page)
+      await expect(status(page)).toContainText(NOT_READY)
+      expect(await deleteSaved(page, 'index.html')).toBe(0)
+
+      // The new one repairs it, once the reader loads it.
+      changed.set('sw.js', newVersion('2').worker)
+      await page.reload()
+      await page.getByRole('button', { name: 'Load it now' }).click()
+      await expect(notice(page)).toHaveCount(0)
+      await expect(status(page)).toHaveText(READY)
+      await site.stop()
+      await page.reload()
+      await expect(page.locator('html')).toHaveAttribute('data-version', '2')
+      await expect(status(page)).toHaveText(READY)
+    })
+
     test('loads a new version only when the reader asks for it, and keeps the place', async ({ page, context }) => {
       const changed = new Map<string, string | null>()
       const site = await serveSite(base, 0, changed)
@@ -110,11 +211,8 @@ for (const base of ['/', '/ayah/']) {
       await other.goto(`${site.url}#/36`)
       await expect(other.locator('#ayah-83')).toBeAttached()
 
-      changed.set('index.html', readBuild('index.html').replace('<html', '<html data-version="2"'))
-      const worker = readBuild('sw.js')
-      const newWorker = worker.replace(/"revision":"[^"]+"(?=,"url":"index\.html")/, '"revision":"new-version"')
-      expect(newWorker).not.toBe(worker)
-      changed.set('sw.js', newWorker)
+      const { index, worker } = newVersion('2')
+      changed.set('index.html', index).set('sw.js', worker)
 
       // The next visit finds it, but still shows the old version.
       await page.reload()
