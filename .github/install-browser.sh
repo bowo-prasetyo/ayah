@@ -19,10 +19,16 @@ for attempt in 1 2 3; do
   fi
   echo "::warning::Installing $browser failed or took longer than $limit seconds (attempt $attempt of 3)."
   limit=240
-  # Finishes an installation that was stopped halfway. Packages that were already downloaded are kept.
-  sudo dpkg --configure -a
+  # Repairs an installation that was stopped halfway. dpkg first finishes what it is doing, up to a minute here.
+  # Packages that were already downloaded are kept.
+  for _ in $(seq 60); do
+    pgrep -x 'apt-get|dpkg' >/dev/null || break
+    sleep 1
+  done
+  sudo dpkg --configure -a || true
   if [ -f "$mirrors" ] && grep -q 'priority:2' "$mirrors"; then
     sudo sed -i '/priority:1/d' "$mirrors"
   fi
+  sudo timeout --kill-after=10 "$limit" apt-get --fix-broken --yes install || true
 done
 exit 1
