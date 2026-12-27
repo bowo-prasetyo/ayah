@@ -32,7 +32,18 @@ jobs:
 
   browser:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
+    strategy:
+      # A failure in one browser must not hide the results of the others.
+      fail-fast: false
+      matrix:
+        include:
+          - browser: chromium
+            script: test:e2e
+          - browser: firefox
+            script: test:e2e:firefox
+          - browser: webkit
+            script: test:e2e:webkit
     steps:
       - uses: actions/checkout@v5
         with:
@@ -42,10 +53,10 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npm run ${{ matrix.script }}
 
-  # Publishes main to GitHub Pages, only after both jobs above have passed.
+  # Publishes main to GitHub Pages, only after all jobs above have passed.
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: [test, browser]

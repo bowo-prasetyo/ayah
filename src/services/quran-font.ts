@@ -7,6 +7,7 @@ const TIMEOUT = 10_000
 export const deviceFontChosen = shallowRef(false)
 
 let loaded = false
+let attempts = 0
 
 /**
  * Loads the font of the Qur'an text, and tells whether that succeeded within the time limit.
@@ -16,8 +17,10 @@ let loaded = false
  */
 export async function loadQuranFont(): Promise<boolean> {
   if (loaded) return true
-  // A new object for every attempt, because a failed one cannot be loaded again.
-  const font = new FontFace(FAMILY, `url("${import.meta.env.BASE_URL}fonts/amiri-quran/amiri-quran-arabic.woff2")`)
+  // A new object for every attempt, because a failed one cannot be loaded again. A new address too, because
+  // Safari does not ask again for one that failed. The first address is the one that index.html preloads.
+  const again = attempts++ > 0 ? `?attempt=${attempts}` : ''
+  const font = new FontFace(FAMILY, `url("${import.meta.env.BASE_URL}fonts/amiri-quran/amiri-quran-arabic.woff2${again}")`)
   let timer: ReturnType<typeof setTimeout> | undefined
   const timeout = new Promise<never>((_, reject) => {
     timer = setTimeout(() => reject(new Error('The font took too long to load')), TIMEOUT)

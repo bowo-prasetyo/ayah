@@ -1,5 +1,6 @@
 import { AxeBuilder } from '@axe-core/playwright'
 import { expect, test, type CDPSession, type Page } from '@playwright/test'
+import { goToAyah } from './go-to-ayah.ts'
 import { original } from './original.ts'
 
 /** The Qur'an text on screen, with the basmalah line put back in front of ayah 1. */
@@ -20,22 +21,26 @@ async function fontsOnScreen(page: Page, devtools: CDPSession) {
 }
 
 test('shows every ayah exactly as in the original file, in the bundled font', async ({ page }, { project }) => {
-  test.skip(project.name !== 'desktop', 'The text does not depend on the screen size or the address')
+  test.skip(!['desktop', 'firefox', 'webkit'].includes(project.name), 'The text does not depend on the screen size or the address')
   test.setTimeout(120_000)
-  const devtools = await page.context().newCDPSession(page)
-  await devtools.send('DOM.enable')
-  await devtools.send('CSS.enable')
+  // Only Chromium tells which fonts it used. In other browsers, this checks the text and that the font has loaded.
+  const devtools = project.name === 'desktop' ? await page.context().newCDPSession(page) : null
+  await devtools?.send('DOM.enable')
+  await devtools?.send('CSS.enable')
   await page.goto('./#/1')
   let ayahs = 0
   for (let surah = 1; surah <= 114; surah++) {
     await expect(page).toHaveTitle(new RegExp(`^${surah}\\. `))
     const shown = await textOnScreen(page)
     expect(shown, `surah ${surah}`).toEqual(original.get(surah))
-    expect(await fontsOnScreen(page, devtools), `fonts of surah ${surah}`).toEqual(new Set(['Amiri Quran']))
+    if (devtools) expect(await fontsOnScreen(page, devtools), `fonts of surah ${surah}`).toEqual(new Set(['Amiri Quran']))
     ayahs += shown.length
+    // Safari refuses more than 100 changes of the history in 10 seconds. No reader opens surahs that fast.
+    if (project.name === 'webkit') await page.waitForTimeout(350)
     if (surah < 114) await page.locator('a[rel=next]').click()
   }
   expect(ayahs).toBe(6236)
+  expect(await page.evaluate(() => [...document.fonts].map((font) => font.status))).toEqual(['loaded'])
   await expect(page.locator('a[rel=next]')).toHaveCount(0)
 })
 
@@ -60,8 +65,7 @@ test('opens an address with an ayah, and shows and selects that ayah', async ({ 
 
 test('navigates by surah and ayah with the keyboard', async ({ page }) => {
   await page.goto('./#/2')
-  await page.getByLabel('Ayah', { exact: true }).fill('282')
-  await page.keyboard.press('Enter')
+  await goToAyah(page, 282)
   await expect(page).toHaveURL(/#\/2\/282$/)
   await expect(page.locator('#ayah-282')).toBeInViewport()
 

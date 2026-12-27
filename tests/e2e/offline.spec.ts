@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, webkit, type Page } from '@playwright/test'
 import { original } from './original.ts'
 import { listBuild, readBuild, serveSite } from './site.ts'
 
@@ -43,7 +43,7 @@ const notice = (page: Page) => page.getByText('A new version of Ayah is ready.')
 for (const base of ['/', '/ayah/']) {
   test.describe(`at ${base}`, () => {
     test.beforeEach(({}, { project }) => {
-      test.skip(project.name !== 'desktop', 'These tests use their own server, at both addresses')
+      test.skip(!['desktop', 'firefox', 'webkit'].includes(project.name), 'These tests use their own server, at both addresses')
     })
 
     test('reads the whole Qur\'an without a network, after only opening the first page', async ({ page }) => {
@@ -97,7 +97,11 @@ for (const base of ['/', '/ayah/']) {
       for (const link of own) expect(await later.evaluate(async (url) => (await fetch(url)).status, link), link).toBe(200)
     })
 
-    test('does not say that it is ready when one file could not be saved', async ({ page }) => {
+    test('does not say that it is ready when one file could not be saved', async ({ browserName, context }) => {
+      // Playwright's normal pages are like a private window. There, WebKit forgets files that were saved without a
+      // working service worker, so everything is fetched again. This is about a normal window.
+      const normal = browserName === 'webkit' ? await webkit.launchPersistentContext('') : context
+      const page = await normal.newPage()
       const changed = new Map<string, string | null>([[COMBINED, null], ['data/quran/surahs/050.json', null]])
       const site = await serveSite(base, 0, changed)
       await page.goto(site.url)
@@ -109,6 +113,7 @@ for (const base of ['/', '/ayah/']) {
       await expect(status(page)).toHaveText(READY)
       // Only the missing file, not everything again.
       expect(site.requested.filter((name) => name !== 'sw.js')).toEqual(['data/quran/surahs/050.json'])
+      await normal.close()
       await site.stop()
     })
 
@@ -170,19 +175,26 @@ for (const base of ['/', '/ayah/']) {
       await expect(page.locator('#ayah-45')).toBeAttached()
     })
 
-    test('does not say that it is ready without a network when a surah was deleted', async ({ page, context }) => {
+    test('does not say that it is ready without a network when a surah was deleted', async ({ page }) => {
       const changed = new Map<string, string | null>()
-      const site = await serveSite(base, 0, changed)
+      let site = await serveSite(base, 0, changed)
       await page.goto(site.url)
       await expect(status(page)).toHaveText(READY)
       await deleteSaved(page, SURAH_50)
-      await context.setOffline(true)
+      // Not with setOffline: in Playwright's WebKit, pages from a service worker then cannot be opened, and in its
+      // Firefox, a service worker does not go online again.
+      await site.stop()
+      await page.addInitScript(() => Object.defineProperty(navigator, 'onLine', { value: false, configurable: true }))
       await page.reload()
       await expect(status(page)).toContainText(NOT_READY)
 
       // The browser says that it is online again, but the file cannot be loaded yet.
       changed.set(SURAH_50, null)
-      await context.setOffline(false)
+      site = await serveSite(base, Number(new URL(site.url).port), changed)
+      await page.evaluate(() => {
+        Object.defineProperty(navigator, 'onLine', { value: true })
+        window.dispatchEvent(new Event('online'))
+      })
       await expect.poll(() => site.requested.filter((name) => name === SURAH_50).length).toBeGreaterThan(0)
       await expect(status(page)).toContainText(NOT_READY)
       changed.clear()
@@ -298,7 +310,9 @@ for (const base of ['/', '/ayah/']) {
       await page.getByRole('button', { name: 'Load it now' }).click()
       await expect.poll(() => version(page).catch(() => null)).toBe('2')
       await expect(page.locator('#ayah-286')).toBeAttached()
-      await expect.poll(() => page.locator('#ayah-100').evaluate((ayah) => Math.round(ayah.getBoundingClientRect().top))).toBe(60)
+      // At the bottom of the header, which is 60 pixels high. Browsers round this differently.
+      const away = () => page.locator('#ayah-100').evaluate((ayah) => Math.abs(ayah.getBoundingClientRect().top - 60))
+      await expect.poll(away).toBeLessThanOrEqual(1)
       await expect(notice(page)).toHaveCount(0)
 
       // The other tab is not reloaded, still works, and offers the new version.
@@ -311,7 +325,8 @@ for (const base of ['/', '/ayah/']) {
       await site.stop()
     })
 
-    test('can be installed', async ({ page }) => {
+    test('can be installed', async ({ page, browserName }) => {
+      test.skip(browserName !== 'chromium', 'Only Chromium tells whether it can install a website')
       const site = await serveSite(base)
       await page.goto(site.url)
       await expect(status(page)).toHaveText(READY)

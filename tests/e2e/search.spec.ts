@@ -159,7 +159,7 @@ test('shows only the last search when an earlier one takes longer', async ({ pag
 
 test('can be tried again when the text or the font cannot be loaded', async ({ page }) => {
   await page.route('**/simple-clean.json', (route) => route.abort())
-  await page.route('**/*.woff2', (route) => route.abort())
+  await page.route('**/*.woff2*', (route) => route.abort())
   await page.goto(`./#/search?q=${encodeURIComponent('الصمد')}`)
   await expect(page.getByRole('alert')).toContainText('could not be loaded')
   await page.unroute('**/simple-clean.json')
@@ -167,7 +167,7 @@ test('can be tried again when the text or the font cannot be loaded', async ({ p
   // Without its font, the Qur'an text is not shown.
   await expect(page.getByRole('alert')).toContainText("The Qur'an font could not be loaded")
   await expect(page.locator('[data-result-arabic]')).toHaveCount(0)
-  await page.unroute('**/*.woff2')
+  await page.unroute('**/*.woff2*')
   await page.getByRole('button', { name: 'Try again' }).click()
   await expect(results(page)).toHaveCount(1)
 })

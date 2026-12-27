@@ -18,7 +18,9 @@
     "brand:build": "node scripts/generate-brand/index.ts",
     "typecheck": "tsc --noEmit && vue-tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.sw.json",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test --project=desktop --project=phone --project=nested",
+    "test:e2e:firefox": "playwright test --project=firefox",
+    "test:e2e:webkit": "playwright test --project=webkit --project=webkit-phone"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

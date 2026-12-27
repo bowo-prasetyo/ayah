@@ -1,6 +1,7 @@
 import { AxeBuilder } from '@axe-core/playwright'
 import { readFile } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
+import { serveSite } from './site.ts'
 
 const ayah = (page: Page, reference: string) =>
   page.locator('.ayahs > li').filter({ has: page.getByRole('link', { name: `Ayah ${reference}`, exact: true }) })
@@ -58,10 +59,11 @@ test('keeps bookmarks and notes, and lists them', async ({ page }) => {
 test.describe('without a connection', () => {
   test.use({ serviceWorkers: 'allow' })
 
-  test('works offline', async ({ page, context }) => {
-    await page.goto('./#/112')
+  test('works offline', async ({ page }) => {
+    const site = await serveSite('/')
+    await page.goto(`${site.url}#/112`)
     await expect(page.locator('[data-offline-status]')).toHaveText('Ready to read offline.', { timeout: 30_000 })
-    await context.setOffline(true)
+    await site.stop()
     await page.reload()
     await writeNote(page, '112:1', 'offline')
     await page.reload()

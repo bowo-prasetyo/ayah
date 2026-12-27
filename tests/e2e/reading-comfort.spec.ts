@@ -1,5 +1,6 @@
 import { AxeBuilder } from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
+import { goToAyah } from './go-to-ayah.ts'
 
 const openSettings = (page: Page) => page.getByRole('button', { name: 'Display' }).click()
 const background = (page: Page) => page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor)
@@ -58,7 +59,8 @@ test('keeps text size and line spacing after a reload, and can reset everything'
   await page.reload()
   await expect(page.locator('[data-ayah-text]')).toHaveCount(7)
   const changed = await style()
-  expect(changed.size).toBeCloseTo(standard.size * 1.1, 1)
+  // Firefox rounds sizes to whole parts of a pixel.
+  expect(Math.abs(changed.size - standard.size * 1.1)).toBeLessThan(0.1)
   expect(changed.spacing).toBe(3.9)
 
   await openSettings(page)
@@ -124,7 +126,11 @@ for (const leave of ['a link', 'a reload', 'closing the tab', 'switching to anot
     }
     const later = await context.newPage()
     await later.goto('./#/')
-    await expect(later.getByRole('link', { name: 'Continue reading Al-Baqara, ayah 100' })).toBeVisible()
+    // WebKit takes a moment to show what was saved to another tab.
+    await expect(async () => {
+      await later.reload()
+      await expect(later.getByRole('link', { name: 'Continue reading Al-Baqara, ayah 100' })).toBeVisible({ timeout: 1_000 })
+    }).toPass({ timeout: 10_000 })
   })
 }
 
@@ -144,8 +150,7 @@ test('returns to the place after a reload and after going back', async ({ page }
   await expect.poll(() => topAyah(page)).toBe(100)
 
   // Another link to an ayah still opens that ayah.
-  await page.getByLabel('Ayah', { exact: true }).fill('7')
-  await page.keyboard.press('Enter')
+  await goToAyah(page, 7)
   await expect(page.locator('#ayah-7')).toBeFocused()
   expect(await topAyah(page)).toBe(7)
 })
@@ -218,16 +223,54 @@ test('stays at the same ayah when the text changes size', async ({ page }) => {
   const before = await page.evaluate(() => window.scrollY)
   await openSettings(page)
   await page.getByLabel('Arabic text size').focus()
-  expect(await page.evaluate(() => window.scrollY), 'opening the settings must not move the text').toBe(before)
-  for (const key of ['End', 'Home']) {
+  // Firefox corrects its own scrolling by one pixel a moment later.
+  const moved = Math.abs((await page.evaluate(() => window.scrollY)) - before)
+  expect(moved, 'opening the settings must not move the text').toBeLessThanOrEqual(1)
+  // Repeated, because small differences must not add up.
+  const positions: Record<string, Set<number>> = { End: new Set(), Home: new Set() }
+  for (const key of ['End', 'Home', 'End', 'Home', 'End', 'Home']) {
     await page.getByLabel('Arabic text size').press(key)
     await page.waitForTimeout(300)
     expect(await topAyah(page), key).toBe(150)
+    positions[key]!.add(await page.evaluate(() => window.scrollY))
   }
+  expect([positions.End!.size, positions.Home!.size]).toEqual([1, 1])
   await page.getByLabel('Wider').check()
   await page.waitForTimeout(300)
   expect(await topAyah(page)).toBe(150)
   expect(await page.evaluate(() => localStorage.getItem('ayah:position'))).toBe('{"surah":2,"ayah":150}')
+})
+
+test('saves the place when the text changes size before the browser reports the scrolling', async ({ page }) => {
+  await page.goto('./#/2')
+  await expect(page.locator('[data-ayah-text]')).toHaveCount(286)
+  await openSettings(page)
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('ayah:position'))).toBe('{"surah":2,"ayah":1}')
+  await page.getByLabel('Wider').evaluate((option: HTMLInputElement) => {
+    document.querySelector('#ayah-100')!.scrollIntoView()
+    option.click()
+  })
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('ayah:position'))).toBe('{"surah":2,"ayah":100}')
+  expect(await topAyah(page)).toBe(100)
+})
+
+test('saves the place when the browser refuses to change the history', async ({ page }) => {
+  // Safari does this after 100 changes in 10 seconds.
+  await page.addInitScript(() => {
+    const replaceState = history.replaceState.bind(history)
+    history.replaceState = (state, ...rest) => {
+      if (state?.place) throw new DOMException('Too many changes', 'SecurityError')
+      replaceState(state, ...rest)
+    }
+  })
+  const errors: Error[] = []
+  page.on('pageerror', (error) => errors.push(error))
+  await page.goto('./#/2')
+  await expect(page.locator('[data-ayah-text]')).toHaveCount(286)
+  await page.locator('#ayah-100').evaluate((ayah) => ayah.scrollIntoView())
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('ayah:position'))).toBe('{"surah":2,"ayah":100}')
+  // Playwright's pages have no service worker here, which is an error of its own.
+  expect(errors.filter(({ name }) => name === 'SecurityError')).toEqual([])
 })
 
 test('works when the browser blocks storage', async ({ page }) => {
@@ -242,7 +285,7 @@ test('works when the browser blocks storage', async ({ page }) => {
 })
 
 test('has room for every mark between lines, and for every word on a narrow screen', async ({ page, request, baseURL }, { project }) => {
-  test.skip(project.name !== 'phone', 'The measurements do not depend on the project')
+  test.skip(!['phone', 'firefox', 'webkit-phone'].includes(project.name), 'The measurements depend only on the browser')
   const words = new Set<string>()
   const files = Array.from({ length: 114 }, (_, index) => `${String(index + 1).padStart(3, '0')}.json`)
   const surahs = await Promise.all(

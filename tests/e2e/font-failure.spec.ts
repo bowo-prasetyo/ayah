@@ -1,7 +1,7 @@
 import { AxeBuilder } from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 
-const FONT = '**/*.woff2'
+const FONT = '**/*.woff2*'
 const text = (page: Page) => page.locator('[data-ayah-text], [data-basmalah]')
 const message = (page: Page) => page.getByRole('alert').filter({ hasText: "The Qur'an font could not be loaded" })
 const fontLoaded = (page: Page) =>

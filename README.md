@@ -13,7 +13,7 @@ Ayah is in early development. The basic reader works, with an optional English t
 |---|---|
 | Client-only, with no application server | Implemented |
 | No external application API | Implemented |
-| Works offline | Implemented for everything the reader does, after the first complete visit. Tested in Chromium only |
+| Works offline | Implemented for everything the reader does, after the first complete visit. Tested in Chromium, Firefox and WebKit (the engine of Safari), not yet on real devices |
 | Offline-first | Demonstrated for reading. Later features must meet the same requirement |
 
 Every change to `main` that passes the tests is published at <https://bowo-prasetyo.github.io/ayah/>.
@@ -31,6 +31,7 @@ Requires Node.js 22.18 or later.
 | `npm run data:check` | Verify that the generated files are up to date |
 | `npm test` | Run the tests, including validation of the Qur'an text |
 | `npm run test:e2e` | Build the website and test it in a browser (first run `npx playwright install chromium`) |
+| `npm run test:e2e:firefox`, `npm run test:e2e:webkit` | The same tests in Firefox and in WebKit, the engine of Safari (install `firefox` or `webkit` first) |
 | `npm run data:verify-reference -- <file>` | Repeat the comparison with the King Fahd Complex text |
 | `npm run brand:build` | Generate the logo and icon files from `src/brand.ts` (needs the browser above) |
 | `npm run typecheck` | Check types |

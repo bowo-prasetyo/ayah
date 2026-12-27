@@ -13,9 +13,26 @@ const DELAY = 200
 const places = new Map<string, number>()
 let entries = 0
 
+/**
+ * Changes the state of the history entry on screen. Safari allows only 100 changes in 10 seconds. Then the
+ * entry keeps its old state, but the reader's place must still be saved.
+ */
+function changeState(change: { place?: string; ayah?: number }) {
+  try {
+    history.replaceState({ ...history.state, ...change }, '')
+  } catch {
+    // The place is also in memory and in the storage.
+  }
+}
+
 /** Remembers which ayah is being read, and keeps it in place when the text changes size. */
 export function useReadingPlace(surah: () => number, ayah: () => number | null) {
   let timer: ReturnType<typeof setTimeout> | undefined
+  /**
+   * The ayah that the reader scrolled to, until it is saved. It is noted while scrolling, because Firefox can no
+   * longer tell which ayah is visible while it closes the page.
+   */
+  let unsaved: number | null = null
   /** Where the application itself scrolled to. Only scrolling by the reader changes the position. */
   let settledAt: number | null = null
   /** The history entry on screen. None while another one is being opened. */
@@ -38,7 +55,7 @@ export function useReadingPlace(surah: () => number, ayah: () => number | null) 
     savePosition({ surah: entry.surah, ayah: number })
     visitPlace({ surah: entry.surah, ayah: number })
     // While the reader leaves, the browser can already be at another entry. That one stays as it is.
-    if (history.state?.place === entry.id) history.replaceState({ ...history.state, ayah: number }, '')
+    if (history.state?.place === entry.id && history.state.ayah !== number) changeState({ ayah: number })
   }
 
   /** The ayah that was being read when this history entry was last open, or null. */
@@ -54,11 +71,11 @@ export function useReadingPlace(surah: () => number, ayah: () => number | null) 
   /** Records an ayah that was opened, rather than reached by scrolling. */
   function settle(number: number) {
     clearTimeout(timer)
-    timer = undefined
+    unsaved = null
     settledAt = window.scrollY
     const known: unknown = history.state?.place
     const id = typeof known === 'string' ? known : `${performance.timeOrigin}-${++entries}`
-    history.replaceState({ ...history.state, place: id }, '')
+    if (known !== id) changeState({ place: id, ayah: number })
     entry = { id, surah: surah() }
     save(number)
   }
@@ -67,20 +84,19 @@ export function useReadingPlace(surah: () => number, ayah: () => number | null) 
     if (!entry) return
     if (settledAt !== null && Math.abs(window.scrollY - settledAt) < 2) return
     settledAt = null
+    unsaved = currentAyah()?.number ?? null
     clearTimeout(timer)
     timer = setTimeout(savePending, DELAY)
   }
 
   /** Saves a position that is still waiting for the delay, if there is one. */
   function savePending() {
-    if (timer === undefined) return
+    if (unsaved === null) return
     clearTimeout(timer)
-    timer = undefined
-    const current = currentAyah()
-    if (current) save(current.number)
+    save(unsaved)
+    unsaved = null
   }
 
-  /** Must run while the text is still on the page. */
   function leave() {
     savePending()
     entry = null
@@ -95,16 +111,30 @@ export function useReadingPlace(surah: () => number, ayah: () => number | null) 
     if (document.visibilityState === 'hidden') savePending()
   }
 
+  /** The part of an ayah that was last scrolled back to, and the scroll position that this gave. */
+  let held: { element: HTMLElement; partRead: number; scrollY: number } | null = null
+
   /** Notes which part of which ayah is at the top. The returned function scrolls back to it. */
   function holdPlace(): () => void {
-    const current = window.scrollY > 0 && currentAyah()
-    if (!current) return () => {}
-    const before = current.element.getBoundingClientRect()
-    const partRead = (textTop() - before.top) / before.height
+    // The browser may not have reported the reader's last scrolling yet. Later, it would look like our own.
+    onScroll()
+    let place = held
+    // Scroll positions are rounded. Measured again after every change, the text would slowly move away.
+    if (!place?.element.isConnected || Math.abs(window.scrollY - place.scrollY) >= 2) {
+      const current = window.scrollY > 0 && currentAyah()
+      if (!current) return () => {}
+      const { top, height } = current.element.getBoundingClientRect()
+      // Not negative: a part of a pixel above the ayah would grow with the text.
+      place = { element: current.element, partRead: Math.max(0, (textTop() - top) / height), scrollY: 0 }
+    }
+    const { element, partRead } = place
     return () => {
-      const after = current.element.getBoundingClientRect()
-      window.scrollBy(0, after.top + partRead * after.height - textTop())
+      const { top, height } = element.getBoundingClientRect()
+      // Safari cuts off fractions. Rounded up, the end of the ayah above never comes into view. The small
+      // number is for errors of the calculation, which must not move a text that has not changed.
+      window.scrollBy(0, Math.ceil(top + partRead * height - textTop() - 0.01))
       settledAt = window.scrollY
+      held = { element, partRead, scrollY: window.scrollY }
     }
   }
 
