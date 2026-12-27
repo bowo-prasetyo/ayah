@@ -121,7 +121,8 @@ export function useReadingPlace(surah: () => number, ayah: () => number | null) 
       const current = window.scrollY > 0 && currentAyah()
       if (!current) return () => {}
       const { top, height } = current.element.getBoundingClientRect()
-      place = { element: current.element, partRead: (textTop() - top) / height, scrollY: 0 }
+      // Not negative: a part of a pixel above the ayah would grow with the text.
+      place = { element: current.element, partRead: Math.max(0, (textTop() - top) / height), scrollY: 0 }
     }
     const { element, partRead } = place
     return () => {

@@ -106,7 +106,7 @@ for (const event of ['with', 'without']) {
       expect(await entries(page)).toEqual([])
       // The reader is still there, so the visit counts after 10 seconds in the new history.
       await other.clock.runFor(12_000)
-      expect(await entries(page)).toEqual([{ day: '2026-03-10', surah: 2, ayah: 100 }])
+      await expect.poll(() => entries(page)).toEqual([{ day: '2026-03-10', surah: 2, ayah: 100 }])
     })
 
     test('does not contain a visit that was already recorded in the old one', async ({ page }) => {
@@ -122,17 +122,19 @@ for (const event of ['with', 'without']) {
       }).toBe(120)
       expect(await entries(page)).toEqual([])
       await other.clock.runFor(12_000)
-      expect(await entries(page)).toEqual([{ day: '2026-03-10', surah: 2, ayah: 120 }])
+      await expect.poll(() => entries(page)).toEqual([{ day: '2026-03-10', surah: 2, ayah: 120 }])
     })
 
     test('does not count the time before the first one was started', async ({ page }) => {
       const other = await open(page)
       await read(other, '2/100', 100, 8_000)
       await start(page)
+      // WebKit takes a moment to show the change to another tab, and the clock of that tab runs faster here.
+      await expect.poll(() => other.evaluate(() => localStorage.getItem('ayah:history'))).not.toBeNull()
       await other.clock.runFor(9_000)
       expect(await entries(page)).toEqual([])
       await other.clock.runFor(12_000)
-      expect(await entries(page)).toHaveLength(1)
+      await expect.poll(() => entries(page)).toHaveLength(1)
     })
   })
 }
