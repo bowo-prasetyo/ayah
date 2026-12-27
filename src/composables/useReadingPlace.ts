@@ -116,6 +116,8 @@ export function useReadingPlace(surah: () => number, ayah: () => number | null) 
 
   /** Notes which part of which ayah is at the top. The returned function scrolls back to it. */
   function holdPlace(): () => void {
+    // The browser may not have reported the reader's last scrolling yet. Later, it would look like our own.
+    onScroll()
     let place = held
     // Scroll positions are rounded. Measured again after every change, the text would slowly move away.
     if (!place?.element.isConnected || Math.abs(window.scrollY - place.scrollY) >= 2) {
@@ -128,8 +130,9 @@ export function useReadingPlace(surah: () => number, ayah: () => number | null) 
     const { element, partRead } = place
     return () => {
       const { top, height } = element.getBoundingClientRect()
-      // Safari cuts off fractions. Rounded up, the end of the ayah above never comes into view.
-      window.scrollBy(0, Math.ceil(top + partRead * height - textTop()))
+      // Safari cuts off fractions. Rounded up, the end of the ayah above never comes into view. The small
+      // number is for errors of the calculation, which must not move a text that has not changed.
+      window.scrollBy(0, Math.ceil(top + partRead * height - textTop() - 0.01))
       settledAt = window.scrollY
       held = { element, partRead, scrollY: window.scrollY }
     }

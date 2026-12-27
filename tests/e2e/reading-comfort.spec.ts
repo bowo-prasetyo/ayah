@@ -239,6 +239,19 @@ test('stays at the same ayah when the text changes size', async ({ page }) => {
   expect(await page.evaluate(() => localStorage.getItem('ayah:position'))).toBe('{"surah":2,"ayah":150}')
 })
 
+test('saves the place when the text changes size before the browser reports the scrolling', async ({ page }) => {
+  await page.goto('./#/2')
+  await expect(page.locator('[data-ayah-text]')).toHaveCount(286)
+  await openSettings(page)
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('ayah:position'))).toBe('{"surah":2,"ayah":1}')
+  await page.getByLabel('Wider').evaluate((option: HTMLInputElement) => {
+    document.querySelector('#ayah-100')!.scrollIntoView()
+    option.click()
+  })
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('ayah:position'))).toBe('{"surah":2,"ayah":100}')
+  expect(await topAyah(page)).toBe(100)
+})
+
 test('saves the place when the browser refuses to change the history', async ({ page }) => {
   // Safari does this after 100 changes in 10 seconds.
   await page.addInitScript(() => {
