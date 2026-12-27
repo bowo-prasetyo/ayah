@@ -180,9 +180,16 @@ main {
 }
 
 /* The medallion alone, where the name would not fit beside the navigation. */
-@media (width < 24rem) {
+@media (width < 28rem) {
   .logo {
     width: 2.25rem;
+  }
+}
+
+/* The footer has the same link. */
+@media (width < 22rem) {
+  .site-header .nav-about {
+    display: none;
   }
 }
 
@@ -373,6 +380,60 @@ main :is(li, a, button, input, select) {
 
 .arabic-name {
   font-size: 1.25rem;
+}
+
+/* Search */
+
+.search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.75rem;
+}
+
+.search label {
+  display: block;
+  margin-bottom: 0.25rem;
+}
+
+.search-words {
+  flex: 1 1 16rem;
+}
+
+.search-words input,
+.search select {
+  width: 100%;
+}
+
+.search p,
+.search-source {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.search-summary {
+  min-height: 1.5rem;
+  margin: 1.25rem 0 0.25rem;
+  font-weight: 600;
+}
+
+.results {
+  margin: 0.5rem 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.results li {
+  padding-block: 0.75rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.results mark {
+  color: inherit;
+  background: var(--highlight);
+  font-weight: 600;
 }
 
 /* New version */

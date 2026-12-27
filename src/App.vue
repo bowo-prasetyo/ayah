@@ -25,13 +25,16 @@ useRouter().afterEach(async (to, from) => {
       <RouterLink class="brand" to="/"><BrandLogo /></RouterLink>
       <nav aria-label="Main">
         <RouterLink to="/">Surahs</RouterLink>
-        <RouterLink to="/about">About</RouterLink>
+        <RouterLink to="/search">Search</RouterLink>
+        <RouterLink class="nav-about" to="/about">About</RouterLink>
       </nav>
       <DisplaySettings />
     </div>
   </header>
   <main ref="main" tabindex="-1">
-    <RouterView />
+    <RouterView v-slot="{ Component }">
+      <KeepAlive include="SearchView"><component :is="Component" /></KeepAlive>
+    </RouterView>
   </main>
   <footer class="site-footer">
     Qur'an text from the <a href="https://tanzil.net/">Tanzil Project</a>, in the transmission of Hafs 'an Asim.
