@@ -1,4 +1,5 @@
 import { nextTick, onBeforeUnmount, onMounted, watch } from 'vue'
+import { endVisit, visitPlace } from '../stores/history.ts'
 import { outsideChanges } from '../stores/notebook.ts'
 import { positionBeforeReload, preferences, savePosition } from '../stores/preferences.ts'
 
@@ -35,6 +36,7 @@ export function useReadingPlace(surah: () => number, ayah: () => number | null) 
     if (!entry) return
     places.set(entry.id, number)
     savePosition({ surah: entry.surah, ayah: number })
+    visitPlace({ surah: entry.surah, ayah: number })
     // While the reader leaves, the browser can already be at another entry. That one stays as it is.
     if (history.state?.place === entry.id) history.replaceState({ ...history.state, ayah: number }, '')
   }
@@ -132,6 +134,7 @@ export function useReadingPlace(surah: () => number, ayah: () => number | null) 
   })
   onBeforeUnmount(() => {
     leave()
+    endVisit()
     window.removeEventListener('scroll', onScroll)
     window.removeEventListener('pagehide', savePending)
     document.removeEventListener('visibilitychange', onHidden)

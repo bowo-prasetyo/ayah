@@ -46,7 +46,7 @@ const translationNames = { none: 'None', 'pickthall-1930': 'English: Pickthall, 
         {{ translationNames[translation] }}
       </label>
     </fieldset>
-    <p>These settings and your last place are saved only on this device.</p>
-    <button type="button" @click="clearSavedData">Reset and forget my place</button>
+    <p>These settings, your last place and your reading history are saved only on this device.</p>
+    <button type="button" @click="clearSavedData">Reset and forget my places</button>
   </section>
 </template>

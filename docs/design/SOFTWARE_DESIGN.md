@@ -8,7 +8,7 @@
 **Deployment:** Static website / Progressive Web Application (PWA)  
 **Proposed frontend:** Vue 3 + TypeScript  
 **Application license:** MIT  
-**Version:** 0.10.1  
+**Version:** 0.11.0  
 **Date:** December 2026
 
 ---
@@ -374,7 +374,15 @@ No personal notes may be transmitted to external services.
 - An import only adds. Before anything changes, the reader sees what is new. If notes differ, the reader chooses between both texts (the default), the notes on the device, and the notes in the file. Importing the same file twice changes nothing.
 - The start page reminds the reader to export when a bookmark or note has had no copy for a week.
 - Ayah counts something as copied only if the reader confirms to have the file, because browsers do not tell whether a download was kept. It records which version of each entry the file contains, not only the time: an entry can be saved during an export, and clocks can be set back. When in doubt, Ayah reminds once more.
-- The notebook is not encrypted. The application tells the reader that anyone who can use the browser can read it, and so can other websites of the same origin (Section 6.3). Another database name or encryption would not change that, because those websites could also read the key. Only a separate domain does.
+- The notebook is not encrypted. The application tells the reader that anyone who can use the browser can read it, and so can other websites of the same origin (Section 6.3). Another database name or encryption would not change that, because those websites could also read the key. Only a separate origin does.
+
+### How the reading history works
+
+- The history is off until the reader starts it, because a dated list of what someone reads is sensitive.
+- It lists, for each day, the surahs that were open for at least 10 seconds and the last place in each. It does not say what was read, because Ayah cannot know that.
+- It keeps the last 90 days with reading. Stopping deletes it, in all tabs. "Reset and forget my places" deletes it too.
+- It is not part of an export. A copy of a notebook that the reader shares should not reveal when they read.
+- Progress towards goals, such as reading the whole Qur'an, belongs to reading plans (Section 4.9), where the reader marks what is done.
 
 ## 4.7 Qur'an Statistics
 
@@ -541,7 +549,7 @@ flowchart TD
 | PWA tooling | Vite PWA plugin / Workbox | Caching and installation |
 | Testing | Vitest | Unit and integration tests |
 | Browser testing | Playwright | End-to-end tests |
-| Hosting | GitHub Pages with a custom domain | Static application hosting |
+| Hosting | GitHub Pages | Static application hosting |
 
 The project should vendor or bundle all runtime dependencies required for offline operation.
 
@@ -553,7 +561,6 @@ Use IndexedDB for:
 
 - Bookmarks.
 - Personal notes.
-- Reading history.
 - Reading plans.
 - Memorization progress.
 
@@ -566,7 +573,7 @@ Use Cache Storage for:
 - Fonts.
 - Other offline resources.
 
-Use localStorage only for small, non-critical data: the display settings, the last reading position and the record of what was exported.
+Use localStorage only for small, non-critical data: the display settings, the last reading position, the reading history and the record of what was exported.
 
 ### Storage Durability
 
@@ -582,7 +589,11 @@ The application must therefore:
 
 Browser storage belongs to the site's origin. Changing the address later would leave existing notes and bookmarks behind at the old one. In addition, all project sites under the same `github.io` account share one origin and can therefore access one another's storage.
 
-A dedicated custom domain must be chosen before the first public release.
+Ayah is published only at its GitHub Pages address, without a custom domain. Therefore:
+
+- The address must not change. If it ever does, a page at the old address must ask readers to export their notebook first.
+- Only trusted websites may be published under the same `github.io` account.
+- The application tells the reader that these websites can read what it saves.
 
 ## 6.4 Data Loading
 
@@ -1192,7 +1203,6 @@ Deliverables:
 - Page navigation.
 - Data pipeline and dataset validation.
 - Service worker, installation support, and offline caching.
-- Custom domain.
 
 Acceptance criteria:
 
@@ -1411,7 +1421,7 @@ Future success will be measured by the quality of the study environment, accessi
 | Inaccurate linguistic annotations | Identify annotation provenance and confidence |
 | Offline storage limitations | Allow dataset selection and export |
 | Browser storage loss | Request persistent storage, encourage installation, and provide export with reminders from the first release |
-| Change of address strands user data | Choose a custom domain before the first release |
+| Change of address strands user data | Keep the GitHub Pages address (Section 6.3) |
 | Arabic search misses modern spellings | Search Simple Clean and test known spelling differences |
 | No licensed data for Word Explorer | Keep it outside the first release and omit unavailable fields |
 | Scope exceeds project capacity | Limit the first release to Phases 1 to 4 |
@@ -1497,7 +1507,7 @@ The following decisions should be established before implementation:
 9. Third-party content will retain its respective licenses.
 10. Offline functionality will be treated as a fundamental architectural requirement and delivered from Phase 1.
 11. Search will use a substring scan rather than a search library, unless measurements show otherwise.
-12. A custom domain will be chosen before the first public release.
+12. Ayah is published only on GitHub Pages, without a custom domain (Section 6.3).
 13. Export and import will ship together with notes and bookmarks.
 14. The first public release will be limited to Phases 1 to 4.
 15. The text follows Hafs 'an Asim with Kufan ayah numbering, and the application will say so.
@@ -1505,7 +1515,7 @@ The following decisions should be established before implementation:
 17. Ayah will have no advertising, paid features, or sponsorship.
 18. The Qur'an text will be set in Amiri Quran, bundled with the application. It covers every character in the Uthmani text.
 19. Addresses use the part after `#` (for example `#/2/255`), so links to an ayah work offline and on static hosting.
-20. Display settings, the last reading position and the record of what was exported are kept in localStorage, because they are small, must be available before the first drawing, and can be lost without harm. Notes, bookmarks, and reading history will use IndexedDB.
+20. Display settings, the last reading position and the record of what was exported are kept in localStorage, because they are small, must be available before the first drawing, and can be lost without harm. Notes and bookmarks use IndexedDB. The reading history is in localStorage too: it is short, and the last place must be saved at the moment the page closes, which IndexedDB does not guarantee.
 21. The Arabic line spacing is never below 2.8 times the text size. Marks in Amiri Quran reach 1.82 em above and 0.95 em below the baseline, so tighter lines could touch.
 22. The Qur'an text is not shown until Amiri Quran has loaded, because other fonts can draw its marks incorrectly. If the font fails or takes longer than 10 seconds, the reader sees an explanation and can try again. Showing the text in a font of the device is possible only as an explicit choice, with a warning, because some browsers block web fonts (for example in Lockdown Mode on iPhone).
 23. The service worker uses Workbox through the Vite PWA plugin, and downloads all surahs in one file before saving each on its own. Workbox alone downloads files one by one, and Chromium allows a service worker only three requests at a time. On a simulated 3G connection, this reduced the time to save everything from 45 to 6 seconds. If the combined file fails, the surahs are downloaded separately. Every file has a SHA-256 hash in the list, so that a service worker never saves a file of another version. It saves only what the application uses, so not the original datasets or data for features that do not exist yet.

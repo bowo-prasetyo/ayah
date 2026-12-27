@@ -62,7 +62,7 @@ test('keeps text size and line spacing after a reload, and can reset everything'
   expect(changed.spacing).toBe(3.9)
 
   await openSettings(page)
-  await page.getByRole('button', { name: 'Reset and forget my place' }).click()
+  await page.getByRole('button', { name: 'Reset and forget my places' }).click()
   await expect.poll(style).toEqual(standard)
   await page.goto('./#/')
   await expect(page.locator('.surahs li')).toHaveCount(114)

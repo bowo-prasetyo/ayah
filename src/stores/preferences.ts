@@ -1,6 +1,7 @@
 import { reactive, shallowRef, watch } from 'vue'
 import { DEFAULTS, parsePosition, parsePreferences } from '../services/preferences.ts'
 import type { AyahRef } from '../types/quran.ts'
+import { deleteHistory } from './history.ts'
 
 const PREFERENCES_KEY = 'ayah:preferences'
 const POSITION_KEY = 'ayah:position'
@@ -68,9 +69,10 @@ watch(
   { flush: 'post' },
 )
 
-/** Restores the defaults and removes everything that was saved on this device. */
+/** Restores the defaults, and forgets where the reader was. Bookmarks and notes stay. */
 export function clearSavedData() {
   Object.assign(preferences, DEFAULTS)
   position.value = null
   write(POSITION_KEY, null)
+  deleteHistory()
 }
