@@ -64,7 +64,7 @@ const offline = VitePWA({
   srcDir: 'src',
   filename: 'sw.ts',
   injectManifest: {
-    // Everything the reader needs. Not the original datasets, nor the search data that is not used yet.
+    // Everything the reader needs. Not the original datasets.
     globPatterns: [
       'index.html',
       'favicon.ico',
@@ -73,6 +73,7 @@ const offline = VitePWA({
       'icons/*',
       '*license*',
       'data/quran/metadata.json',
+      'data/quran/search/simple-clean.json',
       ...SURAH_FOLDERS.map((folder) => `${folder}*.json`),
     ],
     // The file with all surahs is larger than the usual limit. It is not saved itself, see src/sw.ts.

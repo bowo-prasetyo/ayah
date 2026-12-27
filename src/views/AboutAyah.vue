@@ -32,8 +32,8 @@ load()
       means both a verse of the Qur'an and a sign.
     </p>
     <p>
-      It is in early development. Today you can read the complete Arabic text, and an English translation if you choose one
-      under “Display”, online or offline. More translations, search, bookmarks and private notes are planned.
+      It is in early development. Today you can read the complete Arabic text, an English translation if you choose one under
+      “Display”, and search both, online or offline. More translations, bookmarks and private notes are planned.
     </p>
 
     <h2>Your privacy</h2>
@@ -44,8 +44,8 @@ load()
 
     <h2>Offline reading and installation</h2>
     <p>
-      Ayah saves the whole Qur'an, its translation and font, and the application on your device during the first visit. The bottom of
-      every page says when it is ready to read offline. Browsers can delete this data, for example after a long time
+      Ayah saves the whole Qur'an, its translation and font, the text for searching, and the application on your device
+      during the first visit. The bottom of every page says when it is ready to read offline. Browsers can delete this data, for example after a long time
       without a visit. Ayah then saves it again when you are online.
     </p>
     <p>

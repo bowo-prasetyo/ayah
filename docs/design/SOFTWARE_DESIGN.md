@@ -8,7 +8,7 @@
 **Deployment:** Static website / Progressive Web Application (PWA)  
 **Proposed frontend:** Vue 3 + TypeScript  
 **Application license:** MIT  
-**Version:** 0.8.2  
+**Version:** 0.9.0  
 **Date:** December 2026
 
 ---
@@ -229,6 +229,8 @@ If no source is found for a field, that field must be omitted.
 
 The search engine must operate entirely within the browser.
 
+**Status:** Implemented for Arabic and for the English translation, with filters by surah and juz. An ayah number such as 2:255 leads to that ayah. Response times on a real low-end phone have not been measured yet.
+
 ### Search capabilities
 
 - Arabic text search.
@@ -257,11 +259,26 @@ Stripping diacritics from the Uthmani text is not sufficient, because its spelli
 
 **Search uses a normalized substring scan, without a search library.** The corpus is small enough to scan in memory: scanning five times the Arabic corpus took about 3 ms in Node.js on a development machine. This must be confirmed on representative low-end phones. The same method supports phrases, partial words, and Japanese, which does not separate words with spaces. An index should be introduced only if measurements show that it is needed.
 
-Normalization, such as unifying alef forms, must be applied to the query and to an in-memory copy of the search text, never to the original Qur'an text.
+Normalization must be applied to the query and to an in-memory copy of the search text, never to the original Qur'an text. It is separate from the canonical form that is used to verify the text, and may be more tolerant:
+
+| Text | Treated as equal |
+|---|---|
+| Arabic | Alef with or without hamza, madda or wasla; ى and ي; ة and ه; Persian and Urdu forms of yeh, kaf and heh |
+| Arabic, ignored | Vowel signs, tatweel, small letters, pause marks, punctuation, ayah numbers |
+| English, ignored | Case, accents, apostrophes, punctuation |
+
+Hamza on waw and yeh (ؤ, ئ) is not unified with other letters.
+
+**How a query is read:**
+
+- Arabic letters search the Arabic text, and anything else the English translation.
+- An ayah must contain every word, in any order. Words in quotation marks form a phrase.
+- An Arabic word can be any part of a word, because Arabic joins "and", "the" and others to it. An English word is the beginning of a word, so "art" does not find "heart".
+- Words copied from the reader have the Uthmani spelling. If a query contains a sign that only this spelling has, such as the small alef, the Uthmani text is searched instead of Simple Clean.
 
 Because matches are found in Simple Clean, highlighting them in the Uthmani text requires a word alignment between the two. Until that alignment is validated, results should highlight the whole ayah.
 
-Because the basmalah is included in ayah 1 of 112 surahs, the search must define whether those occurrences count as matches and apply the rule consistently.
+Because the basmalah is included in ayah 1 of 112 surahs, the search must define whether those occurrences count as matches. The rule: they do not count. The basmalah is found only in 1:1, where it is an ayah, and in 27:30, where it is part of one.
 
 **Root-based search is P1.** It depends on the morphological data described in Section 7.3 and will be delivered with Word Explorer.
 
@@ -918,7 +935,7 @@ The application's MIT license must not be presented as overriding third-party da
 
 Offline operation is a core requirement rather than an optional enhancement.
 
-**Status:** Implemented for reading. During the first visit, a service worker saves the application, its font, and all 114 surahs with their English translation, or nothing at all. The page says that it is ready only after that. Browsers can delete saved files and keep the service worker, so Ayah compares its list of files with what is saved whenever it opens, the reader returns to it, or the connection comes back. Missing files are saved again. This checks that files exist, not that their content is undamaged. Browser tests shut the server down and then read surahs that were never opened, at the root of a domain and below a path. They run in Chromium only. Search and personal data are not implemented yet.
+**Status:** Implemented for reading. During the first visit, a service worker saves the application, its font, and all 114 surahs with their English translation, and the search text, or nothing at all. The page says that it is ready only after that. Browsers can delete saved files and keep the service worker, so Ayah compares its list of files with what is saved whenever it opens, the reader returns to it, or the connection comes back. Missing files are saved again. This checks that files exist, not that their content is undamaged. Browser tests shut the server down and then read surahs that were never opened, at the root of a domain and below a path. They run in Chromium only. Search was tested without a network in the same way. Personal data is not implemented yet.
 
 ## 9.1 Initial Installation
 
@@ -1485,6 +1502,7 @@ The following decisions should be established before implementation:
 26. No translation is shown until the reader chooses one. It is always named as an interpretation of the meaning. The Arabic text never waits for it, and stays readable if it cannot be loaded.
 27. The translation is saved for offline reading for everyone, also when it is not shown, so that "Ready to read offline" stays true whatever the reader chooses. This adds about 270 kB to the first visit. With more translations, the reader should choose which are saved (Section 9.3).
 28. Permissions that depend on expired copyright are stated only together with where they apply (Section 8).
+29. Search shows the ayah in Uthmani script, highlights matches only in the translation, and names the text in which it searched. An English query shows the translation in the results, also when the reader has not turned it on, because the reader asked for it. The search text adds about 190 kB to the first visit.
 
 The following questions are still open:
 

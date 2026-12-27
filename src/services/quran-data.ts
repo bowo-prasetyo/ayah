@@ -1,4 +1,4 @@
-import type { GeneratedMetadata, SurahFile } from '../types/quran.ts'
+import type { GeneratedMetadata, GeneratedSurah, SurahFile } from '../types/quran.ts'
 import type { GeneratedTranslationSurah } from '../types/translation.ts'
 import type { Preferences } from './preferences.ts'
 
@@ -26,6 +26,9 @@ const surahFile = (number: number) => `surahs/${String(number).padStart(3, '0')}
 export const loadMetadata = () => load<GeneratedMetadata>('quran/metadata.json')
 
 export const loadSurah = (number: number) => load<SurahFile>(`quran/${surahFile(number)}`)
+
+/** The text in modern spelling. Only for searching, never shown. */
+export const loadSearchText = () => load<{ notice: string; surahs: GeneratedSurah[] }>('quran/search/simple-clean.json')
 
 export const loadTranslation = (translation: Exclude<Preferences['translation'], 'none'>, number: number) =>
   load<GeneratedTranslationSurah>(`translations/en/${translation}/${surahFile(number)}`)

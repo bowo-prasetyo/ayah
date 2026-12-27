@@ -1,6 +1,7 @@
 import { createRouter, createWebHashHistory } from 'vue-router'
 import AboutAyah from './views/AboutAyah.vue'
 import NotFound from './views/NotFound.vue'
+import SearchView from './views/SearchView.vue'
 import SurahList from './views/SurahList.vue'
 import SurahReader from './views/SurahReader.vue'
 
@@ -15,6 +16,13 @@ export const router = createRouter({
       name: 'reader',
       component: SurahReader,
       props: ({ params }) => ({ surah: Number(params.surah), ayah: params.ayah ? Number(params.ayah) : null }),
+    },
+    {
+      path: '/search',
+      name: 'search',
+      component: SearchView,
+      // An address can repeat a parameter. Only its first value counts.
+      props: ({ query }) => ({ query: [query.q].flat()[0] ?? '', within: [query.in].flat()[0] ?? '' }),
     },
     { path: '/about', name: 'about', component: AboutAyah },
     { path: '/:path(.*)*', name: 'not-found', component: NotFound },

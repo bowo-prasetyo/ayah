@@ -59,7 +59,10 @@ load()
         </RouterLink>
       </li>
     </ol>
-    <p v-else class="message">No surah matches “{{ query }}”. Try another spelling, or a number from 1 to 114.</p>
+    <p v-else class="message">
+      No surah matches “{{ query }}”. Try another spelling, or a number from 1 to 114. You can also
+      <RouterLink :to="{ name: 'search', query: { q: query } }">search the ayahs for “{{ query }}”</RouterLink>.
+    </p>
   </template>
   <p v-else class="message">Loading…</p>
 </template>

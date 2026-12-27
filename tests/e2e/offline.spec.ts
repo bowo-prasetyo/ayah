@@ -74,6 +74,13 @@ for (const base of ['/', '/ayah/']) {
       await later.keyboard.press('Escape')
       await expect(later.locator('#ayah-255 [data-translation-text]')).toContainText('Allah! There is no God save Him')
 
+      // Search, in Arabic and in English.
+      for (const [words, count] of [['العالمين', 61], ['"lord of the worlds"', null]] as const) {
+        await later.goto(`${site.url}#/search?q=${encodeURIComponent(words)}`)
+        await expect(later.getByRole('status').first()).toHaveText(new RegExp(`^${count ?? '\\d+'} ayahs found`))
+        await expect(later.locator('.results li')).toHaveCount(20)
+      }
+
       // Every surah.
       const saved = await later.evaluate(async () => {
         const files = Array.from({ length: 114 }, (_, index) => `data/quran/surahs/${String(index + 1).padStart(3, '0')}.json`)
