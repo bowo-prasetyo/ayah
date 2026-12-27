@@ -10,6 +10,7 @@ const notice = ref('')
 const pageLayout = ref('')
 const failed = ref(false)
 const base = import.meta.env.BASE_URL
+const version = import.meta.env.APP_VERSION
 const host = location.host
 
 async function load() {
@@ -36,9 +37,12 @@ load()
       means both a verse of the Qur'an and a sign.
     </p>
     <p>
-      It is in early development. Today you can read the complete Arabic text, an English translation if you choose one under
-      “Display”, and search both, online or offline. You can also bookmark ayahs and write private notes. More
-      translations are planned.
+      You can read the complete Arabic text by surah, ayah or page, with an English translation if you choose one under
+      “Display”, and search both, online or offline. You can also bookmark ayahs and write private notes.
+    </p>
+    <p>
+      Version {{ version }}.
+      <a href="https://github.com/bowo-prasetyo/ayah/blob/main/CHANGELOG.md">What is new, and known limits</a>
     </p>
 
     <h2>Your privacy</h2>

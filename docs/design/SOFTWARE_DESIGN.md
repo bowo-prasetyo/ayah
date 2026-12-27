@@ -1,14 +1,14 @@
 # Ayah — Software Design Document
 ## An Open-Source, Offline-First Qur'an Study Environment
 
-**Document status:** Initial Design Proposal  
+**Document status:** Implemented for the first release (Section 19); a proposal for everything after it  
 **Project name:** Ayah (آية)  
 **Project type:** Open-source web application  
 **Architecture:** Client-only, serverless, offline-first  
 **Deployment:** Static website / Progressive Web Application (PWA)  
 **Proposed frontend:** Vue 3 + TypeScript  
 **Application license:** MIT  
-**Version:** 0.12.0  
+**Version:** 1.0.0  
 **Date:** December 2026
 
 ---
@@ -121,7 +121,7 @@ The Qur'an Reader is the primary application interface.
 - Display all 114 surahs and 6,236 ayahs.
 - Display the original Arabic Uthmani text.
 - Support surah and ayah navigation.
-- Navigate by Juz, Hizb, and other established divisions.
+- Navigate by Juz, Hizb, and other established divisions. (Not implemented yet. Search can be limited to a juz.)
 - Navigate by page of the 604-page Medina Mushaf, and display the current page number.
 - Display surah information.
 - Display ayah numbering.
@@ -1462,6 +1462,15 @@ The recommended MVP includes:
 - Dataset attribution and validation.
 
 This corresponds to Phases 1 to 4 of the roadmap. Word Explorer, comparative translation, themes, statistics, Hifz, and reading plans are not part of it.
+
+**Status:** Implemented as version 1.0.0. The items above were checked on the published website in Chromium. These parts of Phases 1 to 4 are not in it:
+
+- Navigation by juz, hizb, and other divisions (Section 4.1).
+- Indonesian and Japanese translations, which need permission.
+- Collections, tags, and the journal, which are P1 (Section 4.6).
+- A measurement of search on a low-end phone, and a test on a real iPhone.
+
+The [changelog](../../CHANGELOG.md) states the known limits for readers. The number of a version is in `package.json`, and the page "About Ayah" shows it.
 
 The objective is to establish a reliable foundation before introducing advanced linguistic and educational capabilities.
 

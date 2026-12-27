@@ -3,6 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import vue from '@vitejs/plugin-vue'
 import { defineConfig, type Plugin } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
+import packageInfo from './package.json' with { type: 'json' }
 import { COLORS } from './src/brand.ts'
 
 /**
@@ -112,5 +113,6 @@ export default defineConfig({
   // Relative, so that the same build works on a custom domain and below a path.
   base: './',
   plugins: [vue(), contentSecurityPolicy, waitForTheme, combinedSurahs, offline],
+  define: { 'import.meta.env.APP_VERSION': JSON.stringify(packageInfo.version) },
   build: { license: { fileName: 'licenses.md' } },
 })
