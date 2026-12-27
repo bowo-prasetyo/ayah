@@ -16,11 +16,30 @@
   },
   "open_questions": [
     "Copyright law differs between countries. This entry is not legal advice.",
+    "Some countries protect an author's right to be named, and to object to changes, after copyright has ended. Which countries this concerns has not been verified.",
     "The transcription has not yet been reviewed by a person who knows the translation."
   ],
-  "text_modification_allowed": true,
-  "verbatim_redistribution_allowed": true,
-  "attribution_required": false,
+  "rights": {
+    "basis": "copyright_expired",
+    "scopes": [
+      {
+        "applies_to": "United States",
+        "reason": "Published in 1930",
+        "text_modification_allowed": true,
+        "verbatim_redistribution_allowed": true,
+        "attribution_required": false
+      },
+      {
+        "applies_to": "Countries where copyright ends 70 years or less after the death of the author",
+        "reason": "The translator died in 1936",
+        "text_modification_allowed": "not_verified",
+        "verbatim_redistribution_allowed": true,
+        "attribution_required": "not_verified"
+      }
+    ],
+    "elsewhere": "not_verified",
+    "request": "Please name the translator and the edition everywhere, also where the law does not require it."
+  },
   "attribution": "Marmaduke Pickthall, The Meaning of the Glorious Koran, 1930",
   "obtained": "2026-12-26",
   "file": "source/pickthall-1930.txt",

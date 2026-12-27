@@ -14,6 +14,8 @@ An English translation of the meaning of the Qur'an, transcribed from the first 
 
 The book was published in 1930 and its translator died in 1936. It is in the public domain in the United States, and in countries where copyright ends 70 years or less after the author's death. Other countries may differ. This is not legal advice.
 
+Some countries protect an author's right to be named, and to object to changes, after copyright has ended. For this reason `manifest.json` states what is allowed only together with where it applies, and says `not_verified` for everything else. Please name the translator and the edition everywhere, also where the law does not require it.
+
 The Ayah project claims no rights in the transcription.
 
 ## Why a new transcription

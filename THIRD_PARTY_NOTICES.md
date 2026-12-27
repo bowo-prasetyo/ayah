@@ -64,7 +64,7 @@ If you reuse this text, and especially if you plan to change it or use it commer
 
 - **Work:** *The Meaning of the Glorious Koran*, translated by Marmaduke Pickthall, first edition, 1930
 - **Files:** `public/data/translations/en/pickthall-1930/`, transcribed for Ayah from [scans of the book](https://archive.org/details/dli.ministry.16944). The method and the changes are described in the README of that folder
-- **Rights:** Public domain in the United States, and where copyright ends 70 years or less after the author's death (1936). Other countries may differ. This is not legal advice
+- **Rights:** Public domain in the United States, and where copyright ends 70 years or less after the author's death (1936). Other countries may differ, and some protect an author's right to be named after copyright has ended. Please name the translator and the edition everywhere. This is not legal advice
 
 ## Amiri Quran
 

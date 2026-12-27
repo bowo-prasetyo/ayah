@@ -117,7 +117,8 @@ load()
       <p>{{ metadata.notice }}</p>
       <p>
         Pickthall's translation is in the public domain in the United States, and where copyright ends 70 years or less
-        after the death of the author (1936). Other countries may differ.
+        after the death of the author (1936). Other countries may differ. Some also protect
+        an author's right to be named, and to object to changes, after copyright has ended.
       </p>
       <p>
         The Arabic text is set in Amiri Quran, under the
