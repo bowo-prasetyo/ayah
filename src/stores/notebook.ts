@@ -1,9 +1,9 @@
-import { computed, reactive, ref, shallowReactive, watch } from 'vue'
+import { computed, reactive, ref, shallowReactive, shallowRef, watch } from 'vue'
 import { changeEntries, deleteAll, readAll } from '../services/notebook-db.ts'
-import { keyOf, mergeEntry, writeNotebook, type Entry, type NoteChoice } from '../services/notebook.ts'
+import { copyOf, isCopied, keyOf, mergeEntry, writeNotebook, type Copy, type Entry, type NoteChoice } from '../services/notebook.ts'
 import type { AyahRef } from '../types/quran.ts'
 
-const LAST_EXPORT_KEY = 'ayah:last-export'
+const COPY_KEY = 'ayah:notebook-copy'
 const DRAFTS_KEY = 'ayah:drafts'
 const WEEK = 7 * 24 * 3_600_000
 
@@ -46,30 +46,37 @@ window.addEventListener('beforeunload', (event) => {
   if (unsavedDrafts.value.length > 0) event.preventDefault()
 })
 
-function readLastExport() {
+const NO_COPY: Copy = { exportedAt: null, entries: {} }
+
+function readCopy(): Copy {
   try {
-    return localStorage.getItem(LAST_EXPORT_KEY)
+    const saved: unknown = JSON.parse(localStorage.getItem(COPY_KEY) ?? 'null')
+    const { exportedAt, entries } = saved as Copy
+    if ((exportedAt === null || typeof exportedAt === 'string') && typeof entries === 'object' && entries) return { exportedAt, entries }
   } catch {
-    return null
+    // Nothing was saved, or it cannot be read. Then the reader is reminded once more, which is safe.
   }
+  return NO_COPY
 }
-export const lastExport = ref(readLastExport())
-function setLastExport(time: string | null) {
-  lastExport.value = time
+/** What the reader has told Ayah to have in a file. Only the reminder depends on it. */
+export const copy = shallowRef(readCopy())
+function setCopy(value: Copy) {
+  copy.value = value
   try {
-    if (time === null) localStorage.removeItem(LAST_EXPORT_KEY)
-    else localStorage.setItem(LAST_EXPORT_KEY, time)
+    localStorage.setItem(COPY_KEY, JSON.stringify(value))
   } catch {
-    // Only the reminder depends on it.
+    // Until the page closes, it is still in memory.
   }
 }
 
-const changedAt = ({ bookmarkedAt, noteUpdatedAt }: Entry) => [bookmarkedAt ?? '', noteUpdatedAt ?? ''].sort()[1]!
-/** Entries that are newer than the last export. */
-const notExported = computed(() => [...entries.values()].filter((entry) => changedAt(entry) > (lastExport.value ?? '')))
-export const notExportedCount = computed(() => notExported.value.length)
+const notCopied = computed(() => [...entries.values()].filter((entry) => !isCopied(entry, copy.value)))
+export const notCopiedCount = computed(() => notCopied.value.length)
 /** Whether something has been without a copy for a week. Checked when a page opens. */
-export const isExportDue = () => notExported.value.some((entry) => Date.now() - Date.parse(changedAt(entry)) > WEEK)
+export const isExportDue = () =>
+  notCopied.value.some(({ bookmarkedAt, noteUpdatedAt }) =>
+    // Also if the date is in the future, because the clock was wrong then or is wrong now.
+    [bookmarkedAt, noteUpdatedAt].some((time) => time && Math.abs(Date.now() - Date.parse(time)) > WEEK),
+  )
 
 const channel = 'BroadcastChannel' in window ? new BroadcastChannel('ayah-notebook') : null
 
@@ -94,7 +101,12 @@ export async function loadNotebook() {
 
 /** Reads the notebook, and follows changes in other tabs. */
 export function startNotebook() {
-  if (channel) channel.onmessage = loadNotebook
+  if (channel) {
+    channel.onmessage = () => {
+      copy.value = readCopy()
+      loadNotebook()
+    }
+  }
   loadNotebook()
 }
 
@@ -154,29 +166,41 @@ export const setNote = (at: AyahRef, text: string, base: string) =>
 export async function importEntries({ exportedAt, entries: imported }: { exportedAt: string; entries: Entry[] }, choice: NoteChoice) {
   const now = new Date()
   const wasEmpty = entries.size === 0
+  const file = copyOf(imported, wasEmpty ? exportedAt : copy.value.exportedAt)
   await save(imported.map((theirs) => ({ ref: theirs, change: (mine) => mergeEntry(mine, theirs, choice, now) })))
-  // The file is a copy of everything, so there is nothing to remind the reader of.
-  if (wasEmpty) setLastExport(exportedAt < now.toISOString() ? exportedAt : now.toISOString())
+  // The reader has this file, so it is a copy of the entries that are now the same as in it.
+  const same = imported.map((theirs) => entries.get(keyOf(theirs))).filter((entry) => entry && isCopied(entry, file)) as Entry[]
+  setCopy({ ...file, entries: { ...copy.value.entries, ...copyOf(same, null).entries } })
 }
 
-/** Offers the notebook as a file. The browser does not tell whether the reader kept it. */
-export async function exportNotebook() {
+/**
+ * Offers the notebook as a file, and returns its name and what is in it. The browser does not tell
+ * whether the reader kept the file, so only confirmCopy() records it.
+ */
+export async function exportNotebook(): Promise<{ name: string; copy: Copy }> {
   // From the storage, not from memory: the file must contain what is really saved.
   const saved = await readAll()
   const now = new Date()
   const url = URL.createObjectURL(new Blob([writeNotebook(saved, now)], { type: 'application/json' }))
   const link = document.createElement('a')
   link.href = url
-  link.download = `ayah-notebook-${now.toISOString().slice(0, 10)}.json`
+  const name = `ayah-notebook-${now.toISOString().slice(0, 10)}.json`
+  link.download = name
   link.click()
   setTimeout(() => URL.revokeObjectURL(url), 60_000)
-  setLastExport(now.toISOString())
+  return { name, copy: copyOf(saved, now.toISOString()) }
+}
+
+/** Records that the reader has the file. */
+export function confirmCopy(exported: Copy) {
+  setCopy(exported)
+  channel?.postMessage(null)
 }
 
 export async function deleteNotebook() {
   await deleteAll()
   entries.clear()
   drafts.clear()
-  setLastExport(null)
+  setCopy(NO_COPY)
   channel?.postMessage(null)
 }

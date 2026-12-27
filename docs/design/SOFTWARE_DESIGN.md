@@ -8,7 +8,7 @@
 **Deployment:** Static website / Progressive Web Application (PWA)  
 **Proposed frontend:** Vue 3 + TypeScript  
 **Application license:** MIT  
-**Version:** 0.10.0  
+**Version:** 0.10.1  
 **Date:** December 2026
 
 ---
@@ -373,6 +373,8 @@ No personal notes may be transmitted to external services.
 - An import is refused as a whole, with the reason, if any part of the file is not understood: an unknown version, field, ayah or date. It is saved completely or not at all.
 - An import only adds. Before anything changes, the reader sees what is new. If notes differ, the reader chooses between both texts (the default), the notes on the device, and the notes in the file. Importing the same file twice changes nothing.
 - The start page reminds the reader to export when a bookmark or note has had no copy for a week.
+- Ayah counts something as copied only if the reader confirms to have the file, because browsers do not tell whether a download was kept. It records which version of each entry the file contains, not only the time: an entry can be saved during an export, and clocks can be set back. When in doubt, Ayah reminds once more.
+- The notebook is not encrypted. The application tells the reader that anyone who can use the browser can read it, and so can other websites of the same origin (Section 6.3). Another database name or encryption would not change that, because those websites could also read the key. Only a separate domain does.
 
 ## 4.7 Qur'an Statistics
 
@@ -564,7 +566,7 @@ Use Cache Storage for:
 - Fonts.
 - Other offline resources.
 
-Use localStorage only for small, non-critical data: the display settings, the last reading position and the time of the last export.
+Use localStorage only for small, non-critical data: the display settings, the last reading position and the record of what was exported.
 
 ### Storage Durability
 
@@ -1503,7 +1505,7 @@ The following decisions should be established before implementation:
 17. Ayah will have no advertising, paid features, or sponsorship.
 18. The Qur'an text will be set in Amiri Quran, bundled with the application. It covers every character in the Uthmani text.
 19. Addresses use the part after `#` (for example `#/2/255`), so links to an ayah work offline and on static hosting.
-20. Display settings, the last reading position and the time of the last export are kept in localStorage, because they are small, must be available before the first drawing, and can be lost without harm. Notes, bookmarks, and reading history will use IndexedDB.
+20. Display settings, the last reading position and the record of what was exported are kept in localStorage, because they are small, must be available before the first drawing, and can be lost without harm. Notes, bookmarks, and reading history will use IndexedDB.
 21. The Arabic line spacing is never below 2.8 times the text size. Marks in Amiri Quran reach 1.82 em above and 0.95 em below the baseline, so tighter lines could touch.
 22. The Qur'an text is not shown until Amiri Quran has loaded, because other fonts can draw its marks incorrectly. If the font fails or takes longer than 10 seconds, the reader sees an explanation and can try again. Showing the text in a font of the device is possible only as an explicit choice, with a warning, because some browsers block web fonts (for example in Lockdown Mode on iPhone).
 23. The service worker uses Workbox through the Vite PWA plugin, and downloads all surahs in one file before saving each on its own. Workbox alone downloads files one by one, and Chromium allows a service worker only three requests at a time. On a simulated 3G connection, this reduced the time to save everything from 45 to 6 seconds. If the combined file fails, the surahs are downloaded separately. Every file has a SHA-256 hash in the list, so that a service worker never saves a file of another version. It saves only what the application uses, so not the original datasets or data for features that do not exist yet.
