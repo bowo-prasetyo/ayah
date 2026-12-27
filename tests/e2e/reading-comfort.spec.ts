@@ -58,7 +58,8 @@ test('keeps text size and line spacing after a reload, and can reset everything'
   await page.reload()
   await expect(page.locator('[data-ayah-text]')).toHaveCount(7)
   const changed = await style()
-  expect(changed.size).toBeCloseTo(standard.size * 1.1, 1)
+  // Firefox rounds sizes to whole parts of a pixel.
+  expect(Math.abs(changed.size - standard.size * 1.1)).toBeLessThan(0.1)
   expect(changed.spacing).toBe(3.9)
 
   await openSettings(page)
@@ -219,15 +220,38 @@ test('stays at the same ayah when the text changes size', async ({ page }) => {
   await openSettings(page)
   await page.getByLabel('Arabic text size').focus()
   expect(await page.evaluate(() => window.scrollY), 'opening the settings must not move the text').toBe(before)
-  for (const key of ['End', 'Home']) {
+  // Repeated, because small differences must not add up.
+  const positions: Record<string, Set<number>> = { End: new Set(), Home: new Set() }
+  for (const key of ['End', 'Home', 'End', 'Home', 'End', 'Home']) {
     await page.getByLabel('Arabic text size').press(key)
     await page.waitForTimeout(300)
     expect(await topAyah(page), key).toBe(150)
+    positions[key]!.add(await page.evaluate(() => window.scrollY))
   }
+  expect([positions.End!.size, positions.Home!.size]).toEqual([1, 1])
   await page.getByLabel('Wider').check()
   await page.waitForTimeout(300)
   expect(await topAyah(page)).toBe(150)
   expect(await page.evaluate(() => localStorage.getItem('ayah:position'))).toBe('{"surah":2,"ayah":150}')
+})
+
+test('saves the place when the browser refuses to change the history', async ({ page }) => {
+  // Safari does this after 100 changes in 10 seconds.
+  await page.addInitScript(() => {
+    const replaceState = history.replaceState.bind(history)
+    history.replaceState = (state, ...rest) => {
+      if (state?.place) throw new DOMException('Too many changes', 'SecurityError')
+      replaceState(state, ...rest)
+    }
+  })
+  const errors: Error[] = []
+  page.on('pageerror', (error) => errors.push(error))
+  await page.goto('./#/2')
+  await expect(page.locator('[data-ayah-text]')).toHaveCount(286)
+  await page.locator('#ayah-100').evaluate((ayah) => ayah.scrollIntoView())
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('ayah:position'))).toBe('{"surah":2,"ayah":100}')
+  // Playwright's pages have no service worker here, which is an error of its own.
+  expect(errors.filter(({ name }) => name === 'SecurityError')).toEqual([])
 })
 
 test('works when the browser blocks storage', async ({ page }) => {
