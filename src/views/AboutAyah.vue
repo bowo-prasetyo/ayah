@@ -86,8 +86,8 @@ load()
       <h3>How the text was checked</h3>
       <p>
         The text was compared with the official Hafs text of the King Fahd Complex. Letters, vowels and word boundaries
-        match in 6,235 of 6,236 ayahs once differences in computer encoding are set aside. One word in ayah 17:7 is encoded
-        differently in the two sources and awaits review by a qualified reader. Pause marks differ in 326 ayahs.
+        match in all 6,236 ayahs once differences in computer encoding are set aside. Five of these differences were judged
+        one by one, and a qualified reader has not confirmed them yet. Pause marks differ in 326 ayahs.
         <a href="https://github.com/bowo-prasetyo/ayah/blob/main/docs/data-sources/textual-verification.md"
           >Read the full comparison</a
         >

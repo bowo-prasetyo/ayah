@@ -42,8 +42,8 @@ Pause marks, rub-el-hizb signs and sajdah signs are left out of the canonical te
 | Compared | Result |
 |---|---|
 | Surahs, ayahs in each surah, basmalahs | Identical |
-| Letters, vowels and word boundaries | 6,235 of 6,236 ayahs match, 4 of them after an individually recorded encoding difference |
-| Unresolved | **1 ayah: 17:7** |
+| Letters, vowels and word boundaries | All 6,236 ayahs match, 5 of them after an individually recorded encoding difference |
+| Unresolved | None |
 | Page starts | 25 of 604 differ |
 | Pause marks | 326 ayahs differ |
 
@@ -52,7 +52,7 @@ Pause marks, rub-el-hizb signs and sajdah signs are left out of the canonical te
 The status has two values:
 
 - **Encoding:** the same written text in different code points. It counts as a match.
-- **Needs review:** possibly a real difference. The words concerned are left out of the match, and the ayah is reported as unresolved. The rest of the ayah is still compared.
+- **Needs review:** possibly a real difference. The words concerned are left out of the match, and the ayah is reported as unresolved. The rest of the ayah is still compared. No ayah has this status now.
 
 **No qualified reader has confirmed any of these yet.** The statuses were assigned while developing the comparison. When someone qualified confirms one, their name is recorded in `reviewedBy`.
 
@@ -62,9 +62,9 @@ The status has two values:
 | 11:41 | Different code points for the dot that marks imalah | Encoding |
 | 12:11 | Different code points for the dot above the word that marks its special pronunciation | Encoding |
 | 15:7 | لو ما is two words in Tanzil and one in the reference | Encoding |
-| 17:7 | Tanzil encodes a small waw with a madda before the hamza. The reference text does not, but its font draws both ([comparison](#ayah-177)) | **Needs review** |
+| 17:7 | Tanzil encodes a small waw with a madda before the hamza. The reference text does not, but its font draws both ([comparison](#ayah-177)) | Encoding |
 
-Until 17:7 is settled, Ayah displays Tanzil's text unchanged. Tests fail if the form in either source changes, or if the list of unresolved ayahs changes.
+Ayah displays Tanzil's text unchanged in all of them. Tests fail if the form in either source changes, or if the list of unresolved ayahs changes.
 
 ### Ayah 17:7
 
@@ -90,7 +90,7 @@ So no difference between the printed forms was found. An earlier version of this
 
 To check this in a printed Mushaf from Medina, look at page 282, line 14: a small waw with a madda above it stands between the seen and the hamza. Mushafs printed elsewhere can show the long vowel with other signs.
 
-The status is still "needs review", because no qualified reader has confirmed it. The evidence supports changing it to "encoding".
+Because of this evidence, the status was changed from "needs review" to "encoding" in December 2026. As with the other four, no qualified reader has confirmed it yet, so `reviewedBy` is empty.
 
 Sources of the picture: rows 1 and 4 use Amiri Quran. Row 2 uses the font in the archive named above. Row 3 uses the Complex's page font QCF4, as packaged in [`quran-qcf4`](https://www.npmjs.com/package/quran-qcf4), which describes it as based on the Medina Mushaf of 1441 AH. The Complex's fonts are not part of this repository.
 
