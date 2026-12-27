@@ -4,13 +4,14 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { buildData, DATA_DIR, type GeneratedChecksums } from '../../scripts/generate-data/build.ts'
 import { parseTanzilText } from '../../scripts/generate-data/parse.ts'
-import { CLASSIFIED, type AyahRef, type GeneratedMetadata, type GeneratedSurah } from '../../src/types/quran.ts'
+import { CLASSIFIED, type AyahRef, type GeneratedMetadata, type GeneratedSurah, type MushafPages } from '../../src/types/quran.ts'
 
 const read = (path: string) => readFileSync(join(DATA_DIR, path), 'utf8')
 const json = <T>(path: string): T => JSON.parse(read(path)) as T
 
 // These tests read the committed files, not the output of the generator.
 const metadata = json<GeneratedMetadata>('metadata.json')
+const pages = json<MushafPages>('pages.json')
 const search = json<{ notice: string; surahs: GeneratedSurah[] }>('search/simple-clean.json')
 const surahs = Array.from({ length: 114 }, (_, i) =>
   json<GeneratedSurah & { notice: string; number: number }>(`surahs/${String(i + 1).padStart(3, '0')}.json`),
@@ -73,7 +74,7 @@ describe('generated checksums', () => {
   it('match every generated file', () => {
     const checksums = json<GeneratedChecksums>('checksums.json')
     const files = Object.values(checksums).flatMap((d) => Object.entries(d.files))
-    expect(files).toHaveLength(116)
+    expect(files).toHaveLength(117)
     for (const [path, checksum] of files) {
       expect(`sha256:${createHash('sha256').update(read(path)).digest('hex')}`, path).toBe(checksum)
     }
@@ -159,6 +160,7 @@ describe('metadata', () => {
     ['manzils', metadata.manzils, 7],
     ['rukus', metadata.rukus, 556],
     ['pages', metadata.pages, 604],
+    ['pages that are shown', pages.starts, 604],
   ]
   const position = ({ surah, ayah }: AyahRef) => surah * 1000 + ayah
   const exists = ({ surah, ayah }: AyahRef) => surahs[surah - 1]?.ayahs[ayah - 1] !== undefined

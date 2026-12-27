@@ -1,4 +1,4 @@
-import { nextTick, onBeforeUnmount, onMounted, watch } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, readonly, ref, watch } from 'vue'
 import { endVisit, visitPlace } from '../stores/history.ts'
 import { outsideChanges } from '../stores/notebook.ts'
 import { positionBeforeReload, preferences, savePosition } from '../stores/preferences.ts'
@@ -33,6 +33,8 @@ export function useReadingPlace(surah: () => number, ayah: () => number | null) 
    * longer tell which ayah is visible while it closes the page.
    */
   let unsaved: number | null = null
+  /** The ayah whose page is shown: the one at the top of the screen, or the last one when the end is visible. */
+  const current = ref(1)
   /** Where the application itself scrolled to. Only scrolling by the reader changes the position. */
   let settledAt: number | null = null
   /** The history entry on screen. None while another one is being opened. */
@@ -72,6 +74,7 @@ export function useReadingPlace(surah: () => number, ayah: () => number | null) 
   function settle(number: number) {
     clearTimeout(timer)
     unsaved = null
+    current.value = number
     settledAt = window.scrollY
     const known: unknown = history.state?.place
     const id = typeof known === 'string' ? known : `${performance.timeOrigin}-${++entries}`
@@ -85,6 +88,9 @@ export function useReadingPlace(surah: () => number, ayah: () => number | null) 
     if (settledAt !== null && Math.abs(window.scrollY - settledAt) < 2) return
     settledAt = null
     unsaved = currentAyah()?.number ?? null
+    const last = document.querySelector('.ayahs > li:last-child')
+    const atEnd = last && last.getBoundingClientRect().bottom <= window.innerHeight
+    current.value = (atEnd ? last.parentElement!.childElementCount : unsaved) ?? current.value
     clearTimeout(timer)
     timer = setTimeout(savePending, DELAY)
   }
@@ -121,11 +127,11 @@ export function useReadingPlace(surah: () => number, ayah: () => number | null) 
     let place = held
     // Scroll positions are rounded. Measured again after every change, the text would slowly move away.
     if (!place?.element.isConnected || Math.abs(window.scrollY - place.scrollY) >= 2) {
-      const current = window.scrollY > 0 && currentAyah()
-      if (!current) return () => {}
-      const { top, height } = current.element.getBoundingClientRect()
+      const visible = window.scrollY > 0 && currentAyah()
+      if (!visible) return () => {}
+      const { top, height } = visible.element.getBoundingClientRect()
       // Not negative: a part of a pixel above the ayah would grow with the text.
-      place = { element: current.element, partRead: Math.max(0, (textTop() - top) / height), scrollY: 0 }
+      place = { element: visible.element, partRead: Math.max(0, (textTop() - top) / height), scrollY: 0 }
     }
     const { element, partRead } = place
     return () => {
@@ -170,5 +176,5 @@ export function useReadingPlace(surah: () => number, ayah: () => number | null) 
     document.removeEventListener('visibilitychange', onHidden)
   })
 
-  return { settle, previousPlace, changeText }
+  return { current: readonly(current), settle, previousPlace, changeText }
 }

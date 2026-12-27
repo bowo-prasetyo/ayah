@@ -8,7 +8,7 @@
 **Deployment:** Static website / Progressive Web Application (PWA)  
 **Proposed frontend:** Vue 3 + TypeScript  
 **Application license:** MIT  
-**Version:** 0.11.2  
+**Version:** 0.12.0  
 **Date:** December 2026
 
 ---
@@ -144,7 +144,7 @@ The Qur'an is transmitted in several canonical readings, and there are several e
 | Orthography for display | Uthmani |
 | Orthography for search | Imla'i (modern spelling) |
 | Ayah numbering | Kufan, 6,236 ayahs |
-| Page numbering | Medina Mushaf, 604 pages, as given by Tanzil |
+| Page numbering | Medina Mushaf, 604 pages, as in the King Fahd Complex's Hafs text 3.0 |
 
 Tanzil states that its text is based on the Medina Mushaf in the narration of Hafs. The numbering system is identified from the transmission and the ayah count, since Tanzil does not name it.
 
@@ -174,9 +174,13 @@ The reader may display this basmalah as a separate line above ayah 1, but only a
 
 ### Page Navigation
 
-Page boundaries are not universal, even among 604-page editions of the Medina Mushaf. Tanzil's page metadata and the King Fahd Complex's Hafs text 3.0 start 25 pages at different ayahs. Page numbers must therefore be presented with their source. The edition to follow must be decided before page navigation is implemented, because readers who memorize by page depend on it.
+Page boundaries are not universal, even among 604-page editions of the Medina Mushaf. Tanzil's page metadata and the King Fahd Complex's Hafs text 3.0 start 25 pages at different ayahs. Page numbers must therefore be presented with their source, because readers who memorize by page depend on them.
+
+Ayah follows the King Fahd Complex's Hafs text 3.0. Two page starts were read in a printed Mushaf: Al-Hijr begins on page 262, and page 586 begins with the end of 'Abasa. The second distinguishes this layout from Tanzil's. The Complex's file does not state which printing it follows, so Ayah names the source and makes no claim about a year.
 
 Page navigation identifies which ayahs belong to each Mushaf page. It does not reproduce the printed line layout, which would require additional fonts and layout data and is outside the initial scope.
+
+**Status:** Implemented. A reader can open any page from the list of surahs and in the reader. The text shows where each page begins, and the page being read stays at the bottom of the screen. The page numbers are generated from Tanzil's metadata and the 25 recorded differences, and must have the digest that was taken from the Complex's file. If they cannot be loaded, the text is shown without them.
 
 ## 4.2 Word Explorer
 
@@ -607,6 +611,7 @@ public/data/
 │   ├── source/          # Original Tanzil files, unmodified
 │   ├── search/          # Tanzil Simple Clean text
 │   ├── metadata.json
+│   ├── pages.json       # First ayah of each page
 │   ├── surahs/
 │   │   ├── 001.json
 │   │   ├── 002.json
@@ -1532,11 +1537,11 @@ The following decisions should be established before implementation:
 28. Permissions that depend on expired copyright are stated only together with where they apply (Section 8).
 29. Search shows the ayah in Uthmani script, highlights matches only in the translation, and names the text in which it searched. An English query shows the translation in the results, also when the reader has not turned it on, because the reader asked for it. The search text adds about 190 kB to the first visit.
 30. The notebook uses IndexedDB directly, without Dexie.js. It has one table and four operations, about 100 lines, and one dependency less can break or lose personal data.
+31. Page numbers follow the King Fahd Complex's Hafs text 3.0, not Tanzil's metadata (Section 4.1). A page that begins with a new surah opens at the title of the surah.
 
 The following questions are still open:
 
-1. Which printing of the Medina Mushaf page numbers should follow.
-2. Review of the five recorded encoding differences (among them ayah 17:7), the comparison rules, and the drawing of the text in Amiri Quran by someone qualified in Qur'anic orthography.
-3. Review of a sample of the transcribed translation, against the 1930 book, by someone who knows Pickthall's translation.
+1. Review of the five recorded encoding differences (among them ayah 17:7), the comparison rules, and the drawing of the text in Amiri Quran by someone qualified in Qur'anic orthography.
+2. Review of a sample of the transcribed translation, against the 1930 book, by someone who knows Pickthall's translation.
 
 **End of Design Document**

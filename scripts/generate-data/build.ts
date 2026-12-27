@@ -6,8 +6,12 @@ import {
   type Classification,
   type GeneratedMetadata,
   type GeneratedSurah,
+  type MushafPages,
   type QuranMetadata,
 } from '../../src/types/quran.ts'
+import { digest } from '../verify-reference/canonical.ts'
+import { KING_FAHD_HAFS } from '../verify-reference/king-fahd.ts'
+import { readRecord } from '../verify-reference/record.ts'
 import { parseTanzilMetadata, parseTanzilText, type QuranText } from './parse.ts'
 
 export const DATA_DIR = join(import.meta.dirname, '../../public/data/quran')
@@ -101,6 +105,29 @@ function describe(metadata: QuranMetadata, dataset: Dataset, text: Dataset): Gen
   }
 }
 
+/**
+ * The page starts of the King Fahd Complex's text: Tanzil's, with the recorded differences applied.
+ * The result must have the digest that was taken from the Complex's own file.
+ */
+async function mushafPages(metadata: QuranMetadata): Promise<MushafPages> {
+  const { pageDifferences, pageStartsDigest } = await readRecord()
+  const starts = metadata.pages.map(({ surah, ayah }) => `${surah}:${ayah}`)
+  for (const { page, tanzil, reference } of pageDifferences) {
+    if (starts[page - 1] !== tanzil) throw new Error(`Page ${page} does not start at ${tanzil} in Tanzil's metadata`)
+    starts[page - 1] = reference
+  }
+  if (digest(starts) !== pageStartsDigest) throw new Error('The page starts differ from the King Fahd Complex text')
+  const source = `${KING_FAHD_HAFS.provider}, ${KING_FAHD_HAFS.title}, version ${KING_FAHD_HAFS.version}`
+  return {
+    notice: `${metadata.notice} Changed for Ayah: ${pageDifferences.length} of ${starts.length} page starts follow the ${source}.`,
+    layout: `Medina Mushaf, ${starts.length} pages, as in the ${source}`,
+    starts: starts.map((start) => {
+      const [surah, ayah] = start.split(':').map(Number)
+      return { surah: surah!, ayah: ayah! }
+    }),
+  }
+}
+
 /** Returns the content of every generated file, keyed by its path relative to DATA_DIR. */
 export async function buildData(): Promise<Map<string, string>> {
   const manifest: Manifest = JSON.parse(await readFile(join(DATA_DIR, 'manifest.json'), 'utf8'))
@@ -135,6 +162,7 @@ export async function buildData(): Promise<Map<string, string>> {
   }
 
   add(metadataDataset, 'metadata.json', describe(metadata, metadataDataset, uthmaniDataset))
+  add(metadataDataset, 'pages.json', await mushafPages(metadata))
   add(
     simpleDataset,
     'search/simple-clean.json',

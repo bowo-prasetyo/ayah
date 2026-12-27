@@ -2,13 +2,17 @@
 import { computed, ref, shallowRef } from 'vue'
 import { RouterLink } from 'vue-router'
 import LoadError from '../components/LoadError.vue'
-import { loadMetadata } from '../services/quran-data.ts'
+import PageForm from '../components/PageForm.vue'
+import { pageOf } from '../services/pages.ts'
+import { loadMetadata, loadPages } from '../services/quran-data.ts'
 import { filterSurahs } from '../services/surah-text.ts'
 import { isExportDue, notebookStatus } from '../stores/notebook.ts'
 import { position } from '../stores/preferences.ts'
-import type { SurahInfo } from '../types/quran.ts'
+import type { AyahRef, SurahInfo } from '../types/quran.ts'
 
 const surahs = shallowRef<SurahInfo[]>([])
+/** Null while they are loading, and if they could not be loaded. */
+const pageStarts = shallowRef<AyahRef[] | null>(null)
 const failed = ref(false)
 const query = ref('')
 const results = computed(() => filterSurahs(surahs.value, query.value))
@@ -21,6 +25,7 @@ const lastRead = computed(() => {
 
 async function load() {
   failed.value = false
+  loadPages().then(({ starts }) => (pageStarts.value = starts), () => {})
   try {
     surahs.value = (await loadMetadata()).surahs
   } catch {
@@ -41,17 +46,22 @@ load()
       class="continue"
       :to="{ name: 'reader', params: { surah: lastRead.surah.number, ayah: lastRead.ayah } }"
     >
-      <span>Continue reading</span> {{ lastRead.surah.transliteration }}, ayah {{ lastRead.ayah }}
+      <span>Continue reading</span> {{ lastRead.surah.transliteration }}, ayah {{ lastRead.ayah }}<template v-if="pageStarts"
+        >, page {{ pageOf(pageStarts, { surah: lastRead.surah.number, ayah: lastRead.ayah }) }}</template
+      >
     </RouterLink>
     <p><RouterLink to="/history">Reading history</RouterLink></p>
     <p v-if="notebookStatus === 'ready' && isExportDue()" class="message">
       Some of your bookmarks or notes have no copy yet. <RouterLink to="/notebook">Export them to a file</RouterLink>, because
       browsers can delete what they save.
     </p>
-    <label class="filter">
-      <span>Find a surah by name or number</span>
-      <input v-model="query" type="search" autocomplete="off" />
-    </label>
+    <div class="finders">
+      <label class="filter">
+        <span>Find a surah by name or number</span>
+        <input v-model="query" type="search" autocomplete="off" />
+      </label>
+      <PageForm v-if="pageStarts" :starts="pageStarts" />
+    </div>
     <p class="visually-hidden" role="status">{{ query ? `${results.length} surahs found` : '' }}</p>
     <ol v-if="results.length > 0" class="surahs">
       <li v-for="surah in results" :key="surah.number">

@@ -2,11 +2,12 @@
 import { ref, shallowRef } from 'vue'
 import { RouterLink } from 'vue-router'
 import LoadError from '../components/LoadError.vue'
-import { loadMetadata, loadSurah } from '../services/quran-data.ts'
+import { loadMetadata, loadPages, loadSurah } from '../services/quran-data.ts'
 import type { GeneratedMetadata } from '../types/quran.ts'
 
 const metadata = shallowRef<GeneratedMetadata | null>(null)
 const notice = ref('')
+const pageLayout = ref('')
 const failed = ref(false)
 const base = import.meta.env.BASE_URL
 const host = location.host
@@ -14,9 +15,10 @@ const host = location.host
 async function load() {
   failed.value = false
   try {
-    const [loaded, surah] = await Promise.all([loadMetadata(), loadSurah(1)])
+    const [loaded, surah, pages] = await Promise.all([loadMetadata(), loadSurah(1), loadPages()])
     metadata.value = loaded
     notice.value = surah.notice
+    pageLayout.value = pages.layout
   } catch {
     failed.value = true
   }
@@ -87,6 +89,14 @@ load()
       <p>
         The Qur'an is transmitted in several canonical readings, and there is more than one established way to number its
         ayahs. If your Mushaf differs from this text, that is not in itself an error in either of them.
+      </p>
+
+      <h3>Page numbers</h3>
+      <p>{{ pageLayout }}.</p>
+      <p>
+        Printed Mushafs differ, also among those with 604 pages: a page can begin one or more ayahs earlier or later. Tanzil's
+        page numbers, for example, differ for 25 pages, mostly near the end. If your Mushaf has other page numbers, that is not an
+        error in either of them. Ayah shows where each page begins, but not its lines as they are printed.
       </p>
 
       <h3>How the text was checked</h3>

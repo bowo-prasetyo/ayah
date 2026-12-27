@@ -34,12 +34,22 @@ export interface QuranMetadata {
   hizbQuarters: AyahRef[]
   manzils: AyahRef[]
   rukus: AyahRef[]
+  /** As given by Tanzil. Ayah shows those of pages.json. */
   pages: AyahRef[]
   /**
    * The provider's label is not a ruling: schools of law differ on the number of sajdahs and
    * on whether they are obligatory.
    */
   sajdahs: (AyahRef & { tanzilClassification: 'recommended' | 'obligatory' })[]
+}
+
+/** The content of pages.json. The page numbers that Ayah shows, not those of `QuranMetadata`. */
+export interface MushafPages {
+  notice: string
+  /** The Mushaf that the page numbers belong to. Printings differ. */
+  layout: string
+  /** The first ayah of each page. Every page starts with a new ayah. */
+  starts: AyahRef[]
 }
 
 /** The content of metadata.json. */
