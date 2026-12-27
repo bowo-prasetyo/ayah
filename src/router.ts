@@ -1,5 +1,6 @@
 import { createRouter, createWebHashHistory } from 'vue-router'
 import AboutAyah from './views/AboutAyah.vue'
+import HistoryView from './views/HistoryView.vue'
 import NotebookView from './views/NotebookView.vue'
 import NotFound from './views/NotFound.vue'
 import SearchView from './views/SearchView.vue'
@@ -25,6 +26,7 @@ export const router = createRouter({
       // An address can repeat a parameter. Only its first value counts.
       props: ({ query }) => ({ query: [query.q].flat()[0] ?? '', within: [query.in].flat()[0] ?? '' }),
     },
+    { path: '/history', name: 'history', component: HistoryView },
     { path: '/notebook', name: 'notebook', component: NotebookView },
     { path: '/about', name: 'about', component: AboutAyah },
     { path: '/:path(.*)*', name: 'not-found', component: NotFound },

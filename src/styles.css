@@ -501,6 +501,24 @@ main :is(li, a, button, input, select) {
   margin-top: 1rem;
 }
 
+/* Reading history */
+
+.history h2 {
+  margin: 0 0 0.25rem;
+  font-size: 1.125rem;
+}
+
+.history ul {
+  margin: 0 0 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.history li {
+  padding-block: 0.5rem;
+  border-bottom: 1px solid var(--line);
+}
+
 /* New version */
 
 .update {

@@ -1,0 +1,126 @@
+import { AxeBuilder } from '@axe-core/playwright'
+import { expect, test, type Page } from '@playwright/test'
+
+const stored = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('ayah:history') ?? 'null'))
+const places = (page: Page) => page.locator('.history li')
+
+test.beforeEach(async ({ page }) => {
+  await page.clock.install({ time: new Date(2026, 2, 10, 12) })
+})
+
+async function start(page: Page) {
+  await page.goto('./#/')
+  await page.getByRole('link', { name: 'Reading history' }).click()
+  await page.getByRole('button', { name: 'Start a reading history' }).click()
+  await expect(page.getByText('Nothing is recorded yet.')).toBeVisible()
+}
+
+async function read(page: Page, address: string, ayah: number, milliseconds: number) {
+  await page.goto(`./#/${address}`)
+  await expect(page.locator(`#ayah-${ayah}`)).toBeAttached()
+  // The visit begins when the place is saved.
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('ayah:position') ?? '{}').ayah)).toBe(ayah)
+  await page.clock.runFor(milliseconds)
+}
+
+test('records nothing until the reader starts a history', async ({ page }) => {
+  await read(page, '2/100', 100, 60_000)
+  expect(await stored(page)).toBe(null)
+  await page.goto('./#/history')
+  await expect(page.getByText('It is off until you start it.')).toBeVisible()
+  await expect(places(page)).toHaveCount(0)
+})
+
+test('lists the surahs of each day with the last place', async ({ page }) => {
+  await start(page)
+  await read(page, '2/100', 100, 11_000)
+  await page.locator('#ayah-120').evaluate((ayah) => ayah.scrollIntoView())
+  await expect.poll(async () => {
+    await page.clock.runFor(300)
+    return (await stored(page))[0].ayah
+  }).toBe(120)
+  // Too short to count.
+  await read(page, '36/5', 5, 9_000)
+  await page.clock.setSystemTime(new Date(2026, 2, 11, 12))
+  await read(page, '112/2', 2, 11_000)
+
+  await page.goto('./#/history')
+  await expect(page.locator('.history h2')).toHaveText(['Today', 'Yesterday'])
+  await expect(places(page)).toHaveText([/Al-Ikhlaas, ayah 2\s+of 4/, /Al-Baqara, ayah 120\s+of 286/])
+  await page.reload()
+  await places(page).last().getByRole('link').click()
+  await expect(page).toHaveURL(/#\/2\/120$/)
+  await expect(page.locator('#ayah-120')).toBeFocused()
+})
+
+test('stops in every tab when the history is deleted', async ({ page, context }) => {
+  await start(page)
+  const other = await context.newPage()
+  await other.clock.install({ time: new Date(2026, 2, 10, 12) })
+  await read(other, '2/100', 100, 11_000)
+  await expect(places(page)).toHaveCount(1)
+
+  await page.getByRole('button', { name: 'Stop and delete the history' }).click()
+  await page.getByRole('button', { name: 'Keep it' }).click()
+  await expect(places(page)).toHaveCount(1)
+  await page.getByRole('button', { name: 'Stop and delete the history' }).click()
+  await page.getByRole('button', { name: 'Delete the history' }).click()
+  await expect(page.getByText('It is off until you start it.')).toBeVisible()
+
+  await other.locator('#ayah-120').evaluate((ayah) => ayah.scrollIntoView())
+  await expect.poll(async () => {
+    await other.clock.runFor(300)
+    return other.evaluate(() => JSON.parse(localStorage.getItem('ayah:position')!).ayah)
+  }).toBe(120)
+  await other.clock.runFor(60_000)
+  expect(await stored(page)).toBe(null)
+})
+
+test('is deleted together with the last place, but the notes stay', async ({ page }) => {
+  await start(page)
+  await read(page, '112/2', 2, 11_000)
+  await page.getByRole('button', { name: 'Bookmark ayah 112:2', exact: true }).click()
+  await expect(page.locator('.ayah-tools .bookmarked')).toHaveCount(1)
+  await page.getByRole('button', { name: 'Display' }).click()
+  await page.getByRole('button', { name: 'Reset and forget my places' }).click()
+  await page.clock.runFor(60_000)
+  expect(await stored(page)).toBe(null)
+  await page.goto('./#/notebook')
+  await expect(page.locator('.notebook > li')).toHaveCount(1)
+})
+
+test('says so when the history cannot be saved', async ({ page }) => {
+  await page.addInitScript(() => {
+    Storage.prototype.setItem = () => {
+      throw new DOMException('blocked', 'QuotaExceededError')
+    }
+  })
+  await page.goto('./#/history')
+  await page.getByRole('button', { name: 'Start a reading history' }).click()
+  await expect(page.getByRole('alert')).toContainText('cannot be saved')
+  await expect(page.getByRole('button', { name: 'Start a reading history' })).toBeVisible()
+})
+
+for (const theme of ['light', 'dark']) {
+  test(`the history is accessible and fits narrow screens: ${theme}`, async ({ page }) => {
+    await page.addInitScript((value) => localStorage.setItem('ayah:preferences', JSON.stringify({ theme: value })), theme)
+    const check = async () => {
+      // The clock stands still, and the checker needs it.
+      await page.clock.resume()
+      expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+      for (const width of [320, 390, 600]) {
+        await page.setViewportSize({ width, height: 640 })
+        expect(await page.evaluate(() => document.documentElement.scrollWidth), `${width}`).toBeLessThanOrEqual(width)
+      }
+    }
+    await page.goto('./#/history')
+    await expect(page.getByRole('button', { name: 'Start a reading history' })).toBeVisible()
+    await check()
+    await start(page)
+    await read(page, '2/255', 255, 11_000)
+    await page.goto('./#/history')
+    await expect(places(page)).toHaveCount(1)
+    await page.getByRole('button', { name: 'Stop and delete the history' }).click()
+    await check()
+  })
+}
