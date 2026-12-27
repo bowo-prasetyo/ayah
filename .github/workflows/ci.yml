@@ -3,7 +3,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main, claude/elegant-gates-hfcyf6]
+    branches: [main]
 
 permissions:
   contents: read
@@ -54,9 +54,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps ${{ matrix.browser }}
-      - run: npm run ${{ matrix.script }} && npx playwright test comfort -g "leaves at once" --repeat-each=60 --project=${{ matrix.browser == 'chromium' && 'desktop' || matrix.browser }}
+      - run: npm run ${{ matrix.script }}
 
-  # Publishes main to GitHub Pages, only after both jobs above have passed.
+  # Publishes main to GitHub Pages, only after all jobs above have passed.
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: [test, browser]
