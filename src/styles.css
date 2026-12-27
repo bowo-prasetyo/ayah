@@ -180,15 +180,31 @@ main {
 }
 
 /* The medallion alone, where the name would not fit beside the navigation. */
-@media (width < 28rem) {
+@media (width < 36rem) {
   .logo {
     width: 2.25rem;
   }
 }
 
+/* System fonts differ in width, so the breakpoints leave room for the widest one in use, DejaVu Sans. */
+
 /* The footer has the same link. */
-@media (width < 22rem) {
+@media (width < 30rem) {
   .site-header .nav-about {
+    display: none;
+  }
+}
+
+@media (width < 26rem) {
+  .bar {
+    gap: 0.5rem;
+    padding-inline: 0.75rem;
+  }
+}
+
+/* "Surahs" is the same link. */
+@media (width < 22rem) {
+  .site-header .brand {
     display: none;
   }
 }
@@ -436,6 +452,51 @@ main :is(li, a, button, input, select) {
   font-weight: 600;
 }
 
+/* Bookmarks and notes */
+
+.notebook {
+  margin: 0 0 2rem;
+  padding: 0;
+  list-style: none;
+}
+
+.notebook li {
+  padding-block: 0.75rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.notebook li > .bookmarked {
+  margin-inline-start: 1rem;
+}
+
+.notebook-count {
+  margin-bottom: 0;
+  font-weight: 600;
+}
+
+.message fieldset {
+  margin: 0 0 1rem;
+  padding: 0;
+  border: 0;
+}
+
+.message fieldset label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.25rem;
+}
+
+.message [type='radio'] {
+  min-height: 0;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.choices > .message {
+  flex-basis: 100%;
+}
+
 /* New version */
 
 .update {
@@ -556,6 +617,68 @@ main :is(li, a, button, input, select) {
   padding-block: 0.25rem;
   font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
+}
+
+.ayah-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+}
+
+.ayah-tools button {
+  min-height: 2rem;
+  padding: 0 0.25rem;
+  border-color: transparent;
+  color: var(--muted);
+  background: none;
+  font-size: 0.875rem;
+}
+
+.ayah-tools button:hover {
+  text-decoration: underline;
+}
+
+.ayah-tools .bookmarked,
+.bookmarked {
+  color: var(--gold);
+  font-size: 0.875rem;
+}
+
+/* The reader's own words. A frame keeps them apart from the text of the Qur'an and its translation. */
+.note {
+  margin-top: 0.5rem;
+  padding: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  background: var(--surface);
+}
+
+.note-label,
+.note label {
+  display: block;
+  margin: 0 0 0.25rem;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.note-text {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.note textarea {
+  display: block;
+  width: 100%;
+  margin-bottom: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--muted);
+  border-radius: 0.4rem;
+  color: inherit;
+  background: var(--background);
+  font: inherit;
+  resize: vertical;
 }
 
 .neighbours {

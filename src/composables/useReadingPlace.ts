@@ -1,4 +1,5 @@
 import { nextTick, onBeforeUnmount, onMounted, watch } from 'vue'
+import { outsideChanges } from '../stores/notebook.ts'
 import { positionBeforeReload, preferences, savePosition } from '../stores/preferences.ts'
 
 const DELAY = 200
@@ -116,7 +117,7 @@ export function useReadingPlace(surah: () => number, ayah: () => number | null) 
   }
 
   watch(
-    () => [preferences.textSize, preferences.lineSpacing],
+    () => [preferences.textSize, preferences.lineSpacing, outsideChanges.value],
     async () => {
       const restore = holdPlace()
       await nextTick()

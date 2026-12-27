@@ -8,7 +8,7 @@
 **Deployment:** Static website / Progressive Web Application (PWA)  
 **Proposed frontend:** Vue 3 + TypeScript  
 **Application license:** MIT  
-**Version:** 0.9.1  
+**Version:** 0.10.0  
 **Date:** December 2026
 
 ---
@@ -363,6 +363,17 @@ All personal data must remain locally stored.
 
 No personal notes may be transmitted to external services.
 
+### How the notebook works
+
+- Each ayah has at most one bookmark and one note. A note is plain text and is always shown as text, never as HTML. A frame and a label keep it apart from the text of the Qur'an and its translation.
+- A bookmark or note is shown as saved only after the browser has completed the transaction. If saving fails, the text stays in its field.
+- A note that is being written is kept until it is saved or cancelled, also when the reader opens another page or reloads.
+- Two tabs never overwrite each other unseen. Every change starts from what is saved at that moment, and the reader is asked when a note has changed in the meantime.
+- An export is one readable JSON file with a format name, a version and the ayah numbering it uses. It contains only bookmarks and notes, not the text of the Qur'an, the settings or the reading position.
+- An import is refused as a whole, with the reason, if any part of the file is not understood: an unknown version, field, ayah or date. It is saved completely or not at all.
+- An import only adds. Before anything changes, the reader sees what is new. If notes differ, the reader chooses between both texts (the default), the notes on the device, and the notes in the file. Importing the same file twice changes nothing.
+- The start page reminds the reader to export when a bookmark or note has had no copy for a week.
+
 ## 4.7 Qur'an Statistics
 
 **Priority: P2 — Deferred until after the first release**
@@ -523,7 +534,6 @@ flowchart TD
 | Build system | Vite | Development and production builds |
 | Styling | CSS | Responsive interface |
 | Local database | IndexedDB | Personal data |
-| Database wrapper | Dexie.js | IndexedDB abstraction |
 | Search | Built-in substring scan | Local full-text search |
 | PWA | Service Worker | Offline support |
 | PWA tooling | Vite PWA plugin / Workbox | Caching and installation |
@@ -554,7 +564,7 @@ Use Cache Storage for:
 - Fonts.
 - Other offline resources.
 
-Use localStorage only for small, non-critical data: the display settings and the last reading position.
+Use localStorage only for small, non-critical data: the display settings, the last reading position and the time of the last export.
 
 ### Storage Durability
 
@@ -1466,7 +1476,6 @@ The original Qur'an text will remain protected from accidental modification, whi
 | Amiri | Arabic typography | SIL Open Font License |
 | Vue 3 | Frontend framework | MIT |
 | Vite | Build tooling | MIT |
-| Dexie.js | IndexedDB abstraction | MIT |
 | Workbox | Offline caching | Verify selected package version and license |
 | Vitest | Testing | MIT |
 | Playwright | Browser testing | Apache 2.0 |
@@ -1494,7 +1503,7 @@ The following decisions should be established before implementation:
 17. Ayah will have no advertising, paid features, or sponsorship.
 18. The Qur'an text will be set in Amiri Quran, bundled with the application. It covers every character in the Uthmani text.
 19. Addresses use the part after `#` (for example `#/2/255`), so links to an ayah work offline and on static hosting.
-20. Display settings and the last reading position are kept in localStorage, because they are small, must be available before the first drawing, and can be lost without harm. Notes, bookmarks, and reading history will use IndexedDB.
+20. Display settings, the last reading position and the time of the last export are kept in localStorage, because they are small, must be available before the first drawing, and can be lost without harm. Notes, bookmarks, and reading history will use IndexedDB.
 21. The Arabic line spacing is never below 2.8 times the text size. Marks in Amiri Quran reach 1.82 em above and 0.95 em below the baseline, so tighter lines could touch.
 22. The Qur'an text is not shown until Amiri Quran has loaded, because other fonts can draw its marks incorrectly. If the font fails or takes longer than 10 seconds, the reader sees an explanation and can try again. Showing the text in a font of the device is possible only as an explicit choice, with a warning, because some browsers block web fonts (for example in Lockdown Mode on iPhone).
 23. The service worker uses Workbox through the Vite PWA plugin, and downloads all surahs in one file before saving each on its own. Workbox alone downloads files one by one, and Chromium allows a service worker only three requests at a time. On a simulated 3G connection, this reduced the time to save everything from 45 to 6 seconds. If the combined file fails, the surahs are downloaded separately. Every file has a SHA-256 hash in the list, so that a service worker never saves a file of another version. It saves only what the application uses, so not the original datasets or data for features that do not exist yet.
@@ -1504,6 +1513,7 @@ The following decisions should be established before implementation:
 27. The translation is saved for offline reading for everyone, also when it is not shown, so that "Ready to read offline" stays true whatever the reader chooses. This adds about 270 kB to the first visit. With more translations, the reader should choose which are saved (Section 9.3).
 28. Permissions that depend on expired copyright are stated only together with where they apply (Section 8).
 29. Search shows the ayah in Uthmani script, highlights matches only in the translation, and names the text in which it searched. An English query shows the translation in the results, also when the reader has not turned it on, because the reader asked for it. The search text adds about 190 kB to the first visit.
+30. The notebook uses IndexedDB directly, without Dexie.js. It has one table and four operations, about 100 lines, and one dependency less can break or lose personal data.
 
 The following questions are still open:
 

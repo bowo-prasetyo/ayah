@@ -26,6 +26,7 @@ useRouter().afterEach(async (to, from) => {
       <nav aria-label="Main">
         <RouterLink to="/">Surahs</RouterLink>
         <RouterLink to="/search">Search</RouterLink>
+        <RouterLink to="/notebook">Notes</RouterLink>
         <RouterLink class="nav-about" to="/about">About</RouterLink>
       </nav>
       <DisplaySettings />

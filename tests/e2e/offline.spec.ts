@@ -92,7 +92,7 @@ for (const base of ['/', '/ayah/']) {
       await later.goto(`${site.url}#/about`)
       await expect(later.getByLabel('Tanzil copyright notice')).toContainText('CHANGING IT IS NOT ALLOWED')
       const links = await later.locator('.prose a').evaluateAll((all) => all.map((link) => (link as HTMLAnchorElement).href))
-      const own = links.filter((link) => link.startsWith(site.url))
+      const own = links.filter((link) => link.startsWith(site.url) && !link.includes('#'))
       expect(own).toHaveLength(3)
       for (const link of own) expect(await later.evaluate(async (url) => (await fetch(url)).status, link), link).toBe(200)
     })
