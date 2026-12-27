@@ -62,9 +62,37 @@ The status has two values:
 | 11:41 | Different code points for the dot that marks imalah | Encoding |
 | 12:11 | Different code points for the dot above the word that marks its special pronunciation | Encoding |
 | 15:7 | لو ما is two words in Tanzil and one in the reference | Encoding |
-| 17:7 | Tanzil writes a small waw with a madda before the hamza; the reference does not | **Needs review** |
+| 17:7 | Tanzil encodes a small waw with a madda before the hamza. The reference text does not, but its font draws both ([comparison](#ayah-177)) | **Needs review** |
 
 Until 17:7 is settled, Ayah displays Tanzil's text unchanged. Tests fail if the form in either source changes, or if the list of unresolved ayahs changes.
+
+### Ayah 17:7
+
+The difference is in one word, the 12th of the ayah: لِيَسُـۥٓـُٔوا۟.
+
+![The word drawn four ways. Tanzil's text, the King Fahd Complex's text in its own font, and the Complex's page print all show a small waw with a madda between the seen and the hamza. Only the Complex's characters drawn with another font lack it.](ayah-17-7.png)
+
+| Sign, in reading order | Tanzil's text | King Fahd Complex's text | Complex's text in its own font | Complex's page print |
+|---|---|---|---|---|
+| Seen with damma | Yes | Yes | Yes | Yes |
+| **Small waw** (U+06E5) | **Yes** | **No** | **Yes** | **Yes** |
+| **Madda** (U+0653) | **Yes** | **No** | **Yes** | **Yes** |
+| Hamza with damma | Yes | Yes | Yes | Yes |
+| Waw, silent alif | Yes | Yes | Yes | Yes |
+
+What was found:
+
+- **The printed word is the same.** The Complex's font has a rule for exactly this word. It replaces the letters لِيَسُـُٔو with one drawing (glyph `gly030`) that contains the small waw and the madda. They are visible on the page, but missing when only characters are compared or copied.
+- **Only the position differs.** The Complex places the small waw above the line that joins the letters. Tanzil's text, drawn in Amiri Quran, places it on the line. This is a difference in the style of writing.
+- **Ayah shows Tanzil's text, with both signs.** Nothing is missing for readers.
+
+So no difference between the printed forms was found. An earlier version of this document said that the reference does not write the small waw. That is true only of its characters.
+
+To check this in a printed Mushaf from Medina, look at page 282, line 14: a small waw with a madda above it stands between the seen and the hamza. Mushafs printed elsewhere can show the long vowel with other signs.
+
+The status is still "needs review", because no qualified reader has confirmed it. The evidence supports changing it to "encoding".
+
+Sources of the picture: rows 1 and 4 use Amiri Quran. Row 2 uses the font in the archive named above. Row 3 uses the Complex's page font QCF4, as packaged in [`quran-qcf4`](https://www.npmjs.com/package/quran-qcf4), which describes it as based on the Medina Mushaf of 1441 AH. The Complex's fonts are not part of this repository.
 
 ### Page starts and pause marks
 

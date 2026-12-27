@@ -164,7 +164,7 @@
       "reference": "0633 064F 064F 0654 0648",
       "status": "needs-review",
       "reviewedBy": null,
-      "note": "Tanzil writes a small waw with a madda before the hamza. The reference text does not."
+      "note": "Tanzil encodes a small waw with a madda before the hamza. The reference text does not, but its font draws both for this word, as does the Complex's page print."
     }
   ],
   "pageDifferences": [
