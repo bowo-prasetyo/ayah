@@ -154,8 +154,22 @@ test.describe('with the service worker', () => {
 test('the menu fits every width, also with a wide system font', async ({ page }) => {
   await page.goto('./#/112')
   await expect(page.locator('.ayahs > li')).toHaveCount(4)
-  // About as wide as DejaVu Sans, the widest common system font, whatever this machine has.
-  await page.evaluate(() => (document.documentElement.style.letterSpacing = '0.07em'))
+  // Spaces the letters until the text is as wide as in DejaVu Sans, the widest common system font.
+  // Machines have different fonts, so a fixed spacing would test something else on each of them.
+  const WIDE = 16.5 // em
+  const sample = await page.evaluate((wide) => {
+    const text = 'SurahsSearchNotesAboutDisplay'
+    const element = document.body.appendChild(document.createElement('span'))
+    element.textContent = text
+    element.style.position = 'absolute'
+    const size = parseFloat(getComputedStyle(element).fontSize)
+    const measure = () => element.getBoundingClientRect().width / size
+    document.documentElement.style.letterSpacing = `${(wide - measure()) / text.length}em`
+    const result = measure()
+    element.remove()
+    return result
+  }, WIDE)
+  expect(sample).toBeCloseTo(WIDE, 1)
   for (let width = 320; width <= 640; width += 4) {
     await page.setViewportSize({ width, height: 640 })
     const right = await page.locator('.bar > button').evaluate((button) => button.getBoundingClientRect().right)
