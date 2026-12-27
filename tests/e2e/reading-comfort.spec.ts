@@ -18,7 +18,7 @@ const barColor = (page: Page) =>
 /** The ayah just below the header, and how far its top is from the header. */
 const topAyah = (page: Page) =>
   page.evaluate(() => {
-    const header = document.querySelector<HTMLElement>('.site-header')!.offsetHeight
+    const header = document.querySelector('.site-header')!.getBoundingClientRect().bottom
     const ayahs = [...document.querySelectorAll('.ayahs li')]
     return ayahs.findIndex((ayah) => ayah.getBoundingClientRect().bottom > header + 1) + 1
   })
@@ -146,6 +146,8 @@ test('returns to the place after a reload and after going back', async ({ page }
 
   // Another link to an ayah still opens that ayah.
   await page.getByLabel('Ayah', { exact: true }).fill('7')
+  // Firefox scrolls to the field a moment later, and would do so after opening the ayah.
+  await page.waitForTimeout(300)
   await page.keyboard.press('Enter')
   await expect(page.locator('#ayah-7')).toBeFocused()
   expect(await topAyah(page)).toBe(7)
