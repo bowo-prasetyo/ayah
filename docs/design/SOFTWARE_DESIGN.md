@@ -8,7 +8,7 @@
 **Deployment:** Static website / Progressive Web Application (PWA)  
 **Proposed frontend:** Vue 3 + TypeScript  
 **Application license:** MIT  
-**Version:** 0.11.0  
+**Version:** 0.11.1  
 **Date:** December 2026
 
 ---
@@ -380,7 +380,7 @@ No personal notes may be transmitted to external services.
 
 - The history is off until the reader starts it, because a dated list of what someone reads is sensitive.
 - It lists, for each day, the surahs that were open for at least 10 seconds and the last place in each. It does not say what was read, because Ayah cannot know that.
-- It keeps the last 90 days with reading. Stopping deletes it, in all tabs. "Reset and forget my places" deletes it too.
+- It keeps the last 90 days with reading. Stopping deletes it, in all tabs. A new history contains nothing from before its start: each history has its own random ID, and a visit is recorded only in the history that it belongs to. A surah that stays open begins a new 10 seconds. "Reset and forget my places" deletes it too.
 - It is not part of an export. A copy of a notebook that the reader shares should not reveal when they read.
 - Progress towards goals, such as reading the whole Qur'an, belongs to reading plans (Section 4.9), where the reader marks what is done.
 

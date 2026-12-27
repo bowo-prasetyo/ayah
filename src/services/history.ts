@@ -6,6 +6,13 @@ export interface HistoryEntry extends AyahRef {
   day: string
 }
 
+export interface History {
+  /** Tells this history from one that the reader deleted earlier. Empty for a history from the first version. */
+  id: string
+  /** Newest first. */
+  entries: HistoryEntry[]
+}
+
 /** How many days with reading are kept. */
 export const DAYS_KEPT = 90
 
@@ -21,20 +28,26 @@ const isEntry = (value: unknown): value is HistoryEntry => {
   return typeof day === 'string' && /^\d{4}-\d\d-\d\d$/.test(day) && Number.isInteger(surah) && Number.isInteger(ayah)
 }
 
-/** Reads the stored history, newest first. Null if the reader has not started one. */
-export function parseHistory(stored: string | null): HistoryEntry[] | null {
+/** Reads the stored history. Null if the reader has not started one. */
+export function parseHistory(stored: string | null): History | null {
   if (stored === null) return null
+  let value: unknown
   try {
-    const value: unknown = JSON.parse(stored)
-    return Array.isArray(value) ? value.filter(isEntry).map(({ day, surah, ayah }) => ({ day, surah, ayah })) : []
+    value = JSON.parse(stored)
   } catch {
-    return []
+    // Damaged. The reader did start a history, so it stays on.
+  }
+  // The first version stored only the entries.
+  const { id, entries } = (Array.isArray(value) ? { entries: value } : (value ?? {})) as Partial<History>
+  return {
+    id: typeof id === 'string' ? id : '',
+    entries: Array.isArray(entries) ? entries.filter(isEntry).map(({ day, surah, ayah }) => ({ day, surah, ayah })) : [],
   }
 }
 
 /** Puts a place first. It replaces the earlier place in the same surah on the same day. */
-export function addPlace(history: HistoryEntry[], { surah, ayah }: AyahRef, day: string): HistoryEntry[] {
-  const others = history.filter((entry) => entry.day !== day || entry.surah !== surah)
+export function addPlace(entries: HistoryEntry[], { surah, ayah }: AyahRef, day: string): HistoryEntry[] {
+  const others = entries.filter((entry) => entry.day !== day || entry.surah !== surah)
   const days = [...new Set([day, ...others.map((entry) => entry.day)])].slice(0, DAYS_KEPT)
   return [{ day, surah, ayah }, ...others].filter((entry) => days.includes(entry.day))
 }

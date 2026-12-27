@@ -16,7 +16,7 @@ const host = location.host
 
 /** Leaves out places that do not exist, for example if the saved data is damaged. */
 const known = computed(() =>
-  (history.value ?? []).filter(({ surah, ayah }) => ayah >= 1 && ayah <= (surahs.value[surah - 1]?.ayahCount ?? 0)),
+  (history.value?.entries ?? []).filter(({ surah, ayah }) => ayah >= 1 && ayah <= (surahs.value[surah - 1]?.ayahCount ?? 0)),
 )
 const days = computed(() => byDay(known.value))
 
