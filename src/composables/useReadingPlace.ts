@@ -92,17 +92,35 @@ export function useReadingPlace(surah: () => number, ayah: () => number | null) 
     if (document.visibilityState === 'hidden') savePending()
   }
 
-  watch(
-    () => [preferences.textSize, preferences.lineSpacing],
-    async () => {
-      const current = window.scrollY > 0 && currentAyah()
-      if (!current) return
-      const before = current.element.getBoundingClientRect()
-      const partRead = (textTop() - before.top) / before.height
-      await nextTick()
+  /** Notes which part of which ayah is at the top. The returned function scrolls back to it. */
+  function holdPlace(): () => void {
+    const current = window.scrollY > 0 && currentAyah()
+    if (!current) return () => {}
+    const before = current.element.getBoundingClientRect()
+    const partRead = (textTop() - before.top) / before.height
+    return () => {
       const after = current.element.getBoundingClientRect()
       window.scrollBy(0, after.top + partRead * after.height - textTop())
       settledAt = window.scrollY
+    }
+  }
+
+  /** Changes what is shown with the ayahs, and keeps the text that is being read in place. */
+  async function changeText(change: () => void) {
+    // The page may still be about to show, or to scroll to, an ayah.
+    await nextTick()
+    const restore = holdPlace()
+    change()
+    await nextTick()
+    restore()
+  }
+
+  watch(
+    () => [preferences.textSize, preferences.lineSpacing],
+    async () => {
+      const restore = holdPlace()
+      await nextTick()
+      restore()
     },
   )
 
@@ -118,5 +136,5 @@ export function useReadingPlace(surah: () => number, ayah: () => number | null) 
     document.removeEventListener('visibilitychange', onHidden)
   })
 
-  return { settle, previousPlace }
+  return { settle, previousPlace, changeText }
 }

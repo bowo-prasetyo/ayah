@@ -26,10 +26,12 @@
   "file": "source/pickthall-1930.txt",
   "source_checksum": "sha256:289fca75ba71debbf55f963dd66b67421f6afc412a194c4a57ca4d953341a8a0",
   "corrections_file": "source/corrections.json",
+  "numbering_note": "The printed book numbers the verses of this surah differently. The numbers here are those of the Arabic text.",
   "alignment_file": "source/alignment.json",
   "left_out": [
     "footnotes and their reference marks",
     "introductions, notes on surahs, and headings",
+    "the opening formula above each surah, except in surah 1, where it is ayah 1",
     "italics and small capitals"
   ],
   "ayah_numbering": "The book numbers its verses after another copy of the Qur'an. alignment.json states how they correspond to the Kufan numbering of the Arabic text; 8 surahs differ.",

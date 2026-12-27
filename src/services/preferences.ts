@@ -2,6 +2,8 @@ import type { AyahRef } from '../types/quran.ts'
 
 export const THEMES = ['device', 'light', 'dark'] as const
 export const LINE_SPACINGS = ['normal', 'wide', 'wider'] as const
+/** None by default: a translation is an interpretation that the reader chooses. The other values are folders of data. */
+export const TRANSLATIONS = ['none', 'pickthall-1930'] as const
 /** Percent of the standard size of the Arabic text. */
 export const TEXT_SIZE = { min: 80, max: 200, step: 10 } as const
 
@@ -9,9 +11,15 @@ export interface Preferences {
   theme: (typeof THEMES)[number]
   textSize: number
   lineSpacing: (typeof LINE_SPACINGS)[number]
+  translation: (typeof TRANSLATIONS)[number]
 }
 
-export const DEFAULTS: Readonly<Preferences> = { theme: 'device', textSize: 100, lineSpacing: 'normal' }
+export const DEFAULTS: Readonly<Preferences> = {
+  theme: 'device',
+  textSize: 100,
+  lineSpacing: 'normal',
+  translation: 'none',
+}
 
 const parse = (stored: string | null): Record<string, unknown> => {
   try {
@@ -26,12 +34,13 @@ const oneOf = <T>(allowed: readonly T[], value: unknown, fallback: T) => allowed
 
 /** Reads stored preferences. Anything missing or invalid gets its default. */
 export function parsePreferences(stored: string | null): Preferences {
-  const { theme, textSize, lineSpacing } = parse(stored)
+  const { theme, textSize, lineSpacing, translation } = parse(stored)
   const validSize = Number.isInteger(textSize) && Number(textSize) >= TEXT_SIZE.min && Number(textSize) <= TEXT_SIZE.max
   return {
     theme: oneOf(THEMES, theme, DEFAULTS.theme),
     textSize: validSize ? Number(textSize) : DEFAULTS.textSize,
     lineSpacing: oneOf(LINE_SPACINGS, lineSpacing, DEFAULTS.lineSpacing),
+    translation: oneOf(TRANSLATIONS, translation, DEFAULTS.translation),
   }
 }
 

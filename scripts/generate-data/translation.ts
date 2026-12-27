@@ -35,6 +35,7 @@ interface Manifest {
   source_checksum: string
   corrections_file: string
   alignment_file: string
+  numbering_note: string
 }
 
 /** Reads `surah|verse|text` lines. Verse 0 is the formula that the book does not number. */
@@ -94,6 +95,16 @@ export function align(verses: Map<number, string>, segments: Segment[]): string[
   return ayahs
 }
 
+/** Says how the numbers in the book differ, and names an ayah that begins inside a verse of the book. */
+export function numberingNote(note: string, segments: Segment[]): string {
+  const divided = segments.filter(({ secondAyahStartsWith }) => secondAyahStartsWith)
+  return [
+    note,
+    ...divided.map(({ ayahs: [first, second] }) =>
+      `Ayahs ${first} and ${second} are one verse there, so ayah ${second} begins inside a sentence.`),
+  ].join(' ')
+}
+
 const sha256 = (content: string | Uint8Array) => `sha256:${createHash('sha256').update(content).digest('hex')}`
 const toJson = (value: unknown) => `${JSON.stringify(value, null, 1)}\n`
 
@@ -113,10 +124,12 @@ export async function buildTranslation(): Promise<Map<string, string>> {
   const files = new Map<string, string>()
   const checksums: Record<string, string> = {}
   for (const [number, verses] of surahs) {
+    const segments = alignment[number]
     const surah: GeneratedTranslationSurah = {
       notice: manifest.notice,
       number,
-      ayahs: align(verses, alignment[number] ?? [{ verses: [1, verses.size], ayahs: [1, verses.size] }]),
+      ayahs: align(verses, segments ?? [{ verses: [1, verses.size], ayahs: [1, verses.size] }]),
+      ...(segments && { numberingNote: numberingNote(manifest.numbering_note, segments) }),
     }
     const path = `surahs/${String(number).padStart(3, '0')}.json`
     files.set(path, toJson(surah))
