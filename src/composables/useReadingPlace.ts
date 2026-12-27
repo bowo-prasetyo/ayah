@@ -14,7 +14,7 @@ const places = new Map<string, number>()
 let entries = 0
 
 /**
- * Changes the state of the history entry on screen. Safari allows only 100 changes in 30 seconds. Then the
+ * Changes the state of the history entry on screen. Safari allows only 100 changes in 10 seconds. Then the
  * entry keeps its old state, but the reader's place must still be saved.
  */
 function changeState(change: { place?: string; ayah?: number }) {
@@ -107,16 +107,26 @@ export function useReadingPlace(surah: () => number, ayah: () => number | null) 
     if (document.visibilityState === 'hidden') savePending()
   }
 
+  /** The part of an ayah that was last scrolled back to, and the scroll position that this gave. */
+  let held: { element: HTMLElement; partRead: number; scrollY: number } | null = null
+
   /** Notes which part of which ayah is at the top. The returned function scrolls back to it. */
   function holdPlace(): () => void {
-    const current = window.scrollY > 0 && currentAyah()
-    if (!current) return () => {}
-    const before = current.element.getBoundingClientRect()
-    const partRead = (textTop() - before.top) / before.height
+    let place = held
+    // Scroll positions are rounded. Measured again after every change, the text would slowly move away.
+    if (!place?.element.isConnected || Math.abs(window.scrollY - place.scrollY) >= 2) {
+      const current = window.scrollY > 0 && currentAyah()
+      if (!current) return () => {}
+      const { top, height } = current.element.getBoundingClientRect()
+      place = { element: current.element, partRead: (textTop() - top) / height, scrollY: 0 }
+    }
+    const { element, partRead } = place
     return () => {
-      const after = current.element.getBoundingClientRect()
-      window.scrollBy(0, after.top + partRead * after.height - textTop())
+      const { top, height } = element.getBoundingClientRect()
+      // Safari cuts off fractions. Rounded up, the end of the ayah above never comes into view.
+      window.scrollBy(0, Math.ceil(top + partRead * height - textTop()))
       settledAt = window.scrollY
+      held = { element, partRead, scrollY: window.scrollY }
     }
   }
 
