@@ -28,6 +28,11 @@ function changeState(change: { place?: string; ayah?: number }) {
 /** Remembers which ayah is being read, and keeps it in place when the text changes size. */
 export function useReadingPlace(surah: () => number, ayah: () => number | null) {
   let timer: ReturnType<typeof setTimeout> | undefined
+  /**
+   * The ayah that the reader scrolled to, until it is saved. It is noted while scrolling, because Firefox can no
+   * longer tell which ayah is visible while it closes the page.
+   */
+  let unsaved: number | null = null
   /** Where the application itself scrolled to. Only scrolling by the reader changes the position. */
   let settledAt: number | null = null
   /** The history entry on screen. None while another one is being opened. */
@@ -66,7 +71,7 @@ export function useReadingPlace(surah: () => number, ayah: () => number | null) 
   /** Records an ayah that was opened, rather than reached by scrolling. */
   function settle(number: number) {
     clearTimeout(timer)
-    timer = undefined
+    unsaved = null
     settledAt = window.scrollY
     const known: unknown = history.state?.place
     const id = typeof known === 'string' ? known : `${performance.timeOrigin}-${++entries}`
@@ -79,20 +84,19 @@ export function useReadingPlace(surah: () => number, ayah: () => number | null) 
     if (!entry) return
     if (settledAt !== null && Math.abs(window.scrollY - settledAt) < 2) return
     settledAt = null
+    unsaved = currentAyah()?.number ?? null
     clearTimeout(timer)
     timer = setTimeout(savePending, DELAY)
   }
 
   /** Saves a position that is still waiting for the delay, if there is one. */
   function savePending() {
-    if (timer === undefined) return
+    if (unsaved === null) return
     clearTimeout(timer)
-    timer = undefined
-    const current = currentAyah()
-    if (current) save(current.number)
+    save(unsaved)
+    unsaved = null
   }
 
-  /** Must run while the text is still on the page. */
   function leave() {
     savePending()
     entry = null
