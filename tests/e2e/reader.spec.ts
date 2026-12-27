@@ -20,22 +20,24 @@ async function fontsOnScreen(page: Page, devtools: CDPSession) {
 }
 
 test('shows every ayah exactly as in the original file, in the bundled font', async ({ page }, { project }) => {
-  test.skip(project.name !== 'desktop', 'The text does not depend on the screen size or the address')
+  test.skip(!['desktop', 'firefox', 'webkit'].includes(project.name), 'The text does not depend on the screen size or the address')
   test.setTimeout(120_000)
-  const devtools = await page.context().newCDPSession(page)
-  await devtools.send('DOM.enable')
-  await devtools.send('CSS.enable')
+  // Only Chromium tells which fonts it used. In other browsers, this checks the text and that the font has loaded.
+  const devtools = project.name === 'desktop' ? await page.context().newCDPSession(page) : null
+  await devtools?.send('DOM.enable')
+  await devtools?.send('CSS.enable')
   await page.goto('./#/1')
   let ayahs = 0
   for (let surah = 1; surah <= 114; surah++) {
     await expect(page).toHaveTitle(new RegExp(`^${surah}\\. `))
     const shown = await textOnScreen(page)
     expect(shown, `surah ${surah}`).toEqual(original.get(surah))
-    expect(await fontsOnScreen(page, devtools), `fonts of surah ${surah}`).toEqual(new Set(['Amiri Quran']))
+    if (devtools) expect(await fontsOnScreen(page, devtools), `fonts of surah ${surah}`).toEqual(new Set(['Amiri Quran']))
     ayahs += shown.length
     if (surah < 114) await page.locator('a[rel=next]').click()
   }
   expect(ayahs).toBe(6236)
+  expect(await page.evaluate(() => [...document.fonts].map((font) => font.status))).toEqual(['loaded'])
   await expect(page.locator('a[rel=next]')).toHaveCount(0)
 })
 

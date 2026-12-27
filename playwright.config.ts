@@ -20,5 +20,9 @@ export default defineConfig({
     { name: 'desktop', use: { ...devices['Desktop Chrome'], baseURL: root } },
     { name: 'phone', use: { ...devices['Pixel 7'], baseURL: root } },
     { name: 'nested', use: { ...devices['Desktop Chrome'], baseURL: nested } },
+    { name: 'firefox', use: { ...devices['Desktop Firefox'], baseURL: root } },
+    // WebKit is the engine of Safari, but not Safari itself.
+    { name: 'webkit', use: { ...devices['Desktop Safari'], baseURL: root } },
+    { name: 'webkit-phone', use: { ...devices['iPhone 15'], baseURL: root } },
   ],
 })

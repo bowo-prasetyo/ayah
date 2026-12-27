@@ -242,7 +242,7 @@ test('works when the browser blocks storage', async ({ page }) => {
 })
 
 test('has room for every mark between lines, and for every word on a narrow screen', async ({ page, request, baseURL }, { project }) => {
-  test.skip(project.name !== 'phone', 'The measurements do not depend on the project')
+  test.skip(!['phone', 'firefox', 'webkit-phone'].includes(project.name), 'The measurements depend only on the browser')
   const words = new Set<string>()
   const files = Array.from({ length: 114 }, (_, index) => `${String(index + 1).padStart(3, '0')}.json`)
   const surahs = await Promise.all(

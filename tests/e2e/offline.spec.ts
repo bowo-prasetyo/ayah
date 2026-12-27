@@ -43,7 +43,7 @@ const notice = (page: Page) => page.getByText('A new version of Ayah is ready.')
 for (const base of ['/', '/ayah/']) {
   test.describe(`at ${base}`, () => {
     test.beforeEach(({}, { project }) => {
-      test.skip(project.name !== 'desktop', 'These tests use their own server, at both addresses')
+      test.skip(!['desktop', 'firefox', 'webkit'].includes(project.name), 'These tests use their own server, at both addresses')
     })
 
     test('reads the whole Qur\'an without a network, after only opening the first page', async ({ page }) => {
@@ -311,7 +311,8 @@ for (const base of ['/', '/ayah/']) {
       await site.stop()
     })
 
-    test('can be installed', async ({ page }) => {
+    test('can be installed', async ({ page, browserName }) => {
+      test.skip(browserName !== 'chromium', 'Only Chromium tells whether it can install a website')
       const site = await serveSite(base)
       await page.goto(site.url)
       await expect(status(page)).toHaveText(READY)
