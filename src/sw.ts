@@ -39,7 +39,7 @@ async function findMissing() {
   return new Map(files.map((file) => [precache.getCacheKeyForURL(file.url)!, file] as const).filter(([key]) => !saved.has(key)))
 }
 
-/** Downloads all surahs in one file (see vite.config.ts), and saves each as if it came on its own. */
+/** Downloads all surahs and their translations in one file (see vite.config.ts), and saves each as if it came on its own. */
 async function saveCombined(missing: Map<string, SavedFile>) {
   if (!combined) return
   const cache = await caches.open(cacheNames.precache)
@@ -54,7 +54,7 @@ async function saveCombined(missing: Map<string, SavedFile>) {
 /** Saves the files that are missing, and returns how many still are. */
 async function saveMissing() {
   let missing = await findMissing()
-  const surahs = [...missing.values()].filter(({ url }) => url.startsWith('data/quran/surahs/'))
+  const surahs = [...missing.values()].filter(({ url }) => url.includes('/surahs/'))
   if (surahs.length >= COMBINED_FROM) {
     await saveCombined(missing).catch(() => {})
     missing = await findMissing()

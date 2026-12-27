@@ -472,6 +472,24 @@ main :is(li, a, button, input, select) {
   white-space: nowrap;
 }
 
+.translation {
+  max-width: 65ch;
+  margin: 0.5rem 0;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+.translation-note {
+  margin-bottom: 1rem;
+  font-size: 0.875rem;
+  color: var(--muted);
+  text-align: center;
+}
+
+.translation-note p {
+  margin: 0 0 0.5rem;
+}
+
 .ayah-link {
   display: inline-block;
   padding-block: 0.25rem;

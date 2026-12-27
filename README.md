@@ -7,7 +7,7 @@
 
 An open-source Qur'an study environment that runs entirely in the browser and is designed to be offline-first.
 
-Ayah is in early development. The basic reader works, with themes, text settings, resuming where you left off, and offline reading. See the [design document](docs/design/SOFTWARE_DESIGN.md) and the [brand guide](docs/design/BRAND.md).
+Ayah is in early development. The basic reader works, with an optional English translation, themes, text settings, resuming where you left off, and offline reading. See the [design document](docs/design/SOFTWARE_DESIGN.md) and the [brand guide](docs/design/BRAND.md).
 
 | Property | Status |
 |---|---|
@@ -45,7 +45,7 @@ The text is Tanzil's Uthmani text, in the transmission of Hafs 'an Asim with Kuf
 
 ## Translation data
 
-`public/data/translations/en/pickthall-1930/` holds Marmaduke Pickthall's English translation, transcribed from the first edition of 1930. The reader does not show it yet. Its [README](public/data/translations/en/pickthall-1930/README.md) describes the method, its limits, and the rights. A person who knows the translation has not reviewed it yet.
+`public/data/translations/en/pickthall-1930/` holds Marmaduke Pickthall's English translation, transcribed from the first edition of 1930. Readers can choose it under “Display”. Its [README](public/data/translations/en/pickthall-1930/README.md) describes the method, its limits, and the rights. A person who knows the translation has not reviewed it yet.
 
 ## License
 

@@ -3,7 +3,7 @@ import { DEFAULTS, parsePosition, parsePreferences } from '../../src/services/pr
 
 describe('parsePreferences', () => {
   it('reads valid preferences', () => {
-    const stored = { theme: 'dark', textSize: 150, lineSpacing: 'wide' }
+    const stored = { theme: 'dark', textSize: 150, lineSpacing: 'wide', translation: 'pickthall-1930' }
     expect(parsePreferences(JSON.stringify(stored))).toEqual(stored)
   })
 
@@ -14,6 +14,7 @@ describe('parsePreferences', () => {
   it('replaces only the invalid values', () => {
     expect(parsePreferences('{"theme":"dark","textSize":900,"lineSpacing":2}')).toEqual({ ...DEFAULTS, theme: 'dark' })
     expect(parsePreferences('{"textSize":"150"}')).toEqual(DEFAULTS)
+    expect(parsePreferences('{"translation":"other"}').translation).toBe('none')
   })
 })
 

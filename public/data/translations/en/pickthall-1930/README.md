@@ -32,7 +32,7 @@ A sample of that size cannot exclude a small number of remaining errors, up to r
 
 ## Editorial decisions
 
-- Left out: footnotes and their marks, introductions, headings, italics and small capitals.
+- Left out: footnotes and their marks, introductions, headings, the opening formula above each surah (except in surah 1, where it is ayah 1), italics and small capitals.
 - Words divided at the end of a line are joined. Where the book uses both forms, such as "wrong-doing" and "wrongdoing", a division at a hyphen follows the form that is more usual in the book.
 - Quotation marks are “ ”, the apostrophe is ’, and the letter ‘ayn is ‘ everywhere.
 - The spelling of the book is kept, also where it varies: "stedfast" and "steadfast", "judgement" and "judgment", "therefor" and "therefore". So is "Thou are not a believer" (4:94), because it may be intended.

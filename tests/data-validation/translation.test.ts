@@ -85,6 +85,12 @@ describe('Pickthall 1930', () => {
     expect(Object.keys(alignment).map((surah) => count(Number(surah)))).toEqual([7, 177, 166, 110, 111, 82, 89, 5])
   })
 
+  it('tells readers about it in the same surahs', () => {
+    const noted = surahs.filter(({ numberingNote }) => numberingNote).map(({ number }) => String(number))
+    expect(noted).toEqual(Object.keys(alignment))
+    expect(surahs[35]!.numberingNote).toContain('Ayahs 34 and 35 are one verse there')
+  })
+
   // Checked against the printed pages, on both sides of each place where the numbers shift.
   it.each([
     [1, 1, 'In the name of Allah, the Beneficent, the Merciful.'],

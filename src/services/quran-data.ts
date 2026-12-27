@@ -1,4 +1,6 @@
 import type { GeneratedMetadata, SurahFile } from '../types/quran.ts'
+import type { GeneratedTranslationSurah } from '../types/translation.ts'
+import type { Preferences } from './preferences.ts'
 
 const cache = new Map<string, Promise<unknown>>()
 
@@ -10,7 +12,7 @@ function load<T>(path: string): Promise<T> {
   const cached = cache.get(path)
   if (cached) return cached as Promise<T>
 
-  const request = fetch(`${import.meta.env.BASE_URL}data/quran/${path}`).then((response) => {
+  const request = fetch(`${import.meta.env.BASE_URL}data/${path}`).then((response) => {
     if (!response.ok) throw new Error(`Could not load ${path}: ${response.status}`)
     return response.json() as Promise<T>
   })
@@ -19,6 +21,11 @@ function load<T>(path: string): Promise<T> {
   return request
 }
 
-export const loadMetadata = () => load<GeneratedMetadata>('metadata.json')
+const surahFile = (number: number) => `surahs/${String(number).padStart(3, '0')}.json`
 
-export const loadSurah = (number: number) => load<SurahFile>(`surahs/${String(number).padStart(3, '0')}.json`)
+export const loadMetadata = () => load<GeneratedMetadata>('quran/metadata.json')
+
+export const loadSurah = (number: number) => load<SurahFile>(`quran/${surahFile(number)}`)
+
+export const loadTranslation = (translation: Exclude<Preferences['translation'], 'none'>, number: number) =>
+  load<GeneratedTranslationSurah>(`translations/en/${translation}/${surahFile(number)}`)

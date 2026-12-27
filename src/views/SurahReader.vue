@@ -4,11 +4,13 @@ import { RouterLink } from 'vue-router'
 import FontError from '../components/FontError.vue'
 import LoadError from '../components/LoadError.vue'
 import SurahNavigation from '../components/SurahNavigation.vue'
-import { loadMetadata, loadSurah } from '../services/quran-data.ts'
+import { loadMetadata, loadSurah, loadTranslation } from '../services/quran-data.ts'
 import { useReadingPlace } from '../composables/useReadingPlace.ts'
 import { deviceFontChosen, loadQuranFont } from '../services/quran-font.ts'
 import { arabicNumber, splitBasmalah } from '../services/surah-text.ts'
+import { preferences } from '../stores/preferences.ts'
 import type { SurahInfo } from '../types/quran.ts'
+import type { GeneratedTranslationSurah } from '../types/translation.ts'
 
 const props = defineProps<{ surah: number; ayah: number | null }>()
 
@@ -21,13 +23,16 @@ interface Loaded {
 
 const loaded = shallowRef<Loaded | null>(null)
 const status = ref<'loading' | 'ready' | 'failed' | 'no-font' | 'unknown'>('loading')
+/** Never belongs to another surah than the one on screen. */
+const translation = shallowRef<GeneratedTranslationSurah | null>(null)
+const translationFailed = ref(false)
 
 const ayahExists = computed(() => props.ayah === null || (props.ayah >= 1 && props.ayah <= (loaded.value?.ayahs.length ?? 0)))
 const neighbour = (offset: number) => loaded.value?.surahs[props.surah - 1 + offset]
 const previous = computed(() => neighbour(-1))
 const next = computed(() => neighbour(1))
 
-const { settle, previousPlace } = useReadingPlace(
+const { settle, previousPlace, changeText } = useReadingPlace(
   () => props.surah,
   () => props.ayah,
 )
@@ -61,6 +66,24 @@ async function load() {
   }
 }
 
+/** The Arabic text never waits for the translation. */
+async function showTranslation() {
+  const { surah } = props
+  const chosen = preferences.translation
+  const isCurrent = () => surah === props.surah && chosen === preferences.translation
+  translationFailed.value = false
+  if (chosen === 'none') {
+    if (translation.value) changeText(() => isCurrent() && (translation.value = null))
+    return
+  }
+  try {
+    const file = await loadTranslation(chosen, surah)
+    changeText(() => isCurrent() && (translation.value = file))
+  } catch {
+    if (isCurrent() && surah >= 1 && surah <= 114) translationFailed.value = true
+  }
+}
+
 function chooseDeviceFont(chosen: boolean) {
   deviceFontChosen.value = chosen
   load()
@@ -82,7 +105,15 @@ async function showAyah() {
   settle(ayah)
 }
 
-watch(() => props.surah, load, { immediate: true })
+watch(
+  () => props.surah,
+  () => {
+    translation.value = null
+    load()
+  },
+  { immediate: true },
+)
+watch([() => props.surah, () => preferences.translation], showTranslation, { immediate: true })
 watch([() => props.ayah, status], showAyah)
 </script>
 
@@ -111,6 +142,14 @@ watch([() => props.ayah, status], showAyah)
       <p>The Qur'an font is not available. This device's font may draw some marks incorrectly.</p>
       <button type="button" @click="chooseDeviceFont(false)">Try the Qur'an font again</button>
     </div>
+    <div v-if="translation" class="translation-note">
+      <p>
+        The English is an interpretation of the meaning by Marmaduke Pickthall (1930), not a replacement for the Arabic.
+        <RouterLink to="/about">About this translation</RouterLink>
+      </p>
+      <p v-if="translation.numberingNote">{{ translation.numberingNote }}</p>
+    </div>
+    <LoadError v-else-if="translationFailed" @retry="showTranslation">The translation</LoadError>
     <p v-if="loaded.basmalah" class="quran basmalah" lang="ar" dir="rtl" data-basmalah>{{ loaded.basmalah }}</p>
     <ol class="ayahs">
       <li
@@ -125,6 +164,7 @@ watch([() => props.ayah, status], showAyah)
           <span data-ayah-text>{{ text }}</span>
           <span class="ayah-end" aria-hidden="true">&nbsp;{{ `\u06DD${arabicNumber(index + 1)}` }}</span>
         </p>
+        <p v-if="translation" class="translation" lang="en" data-translation-text>{{ translation.ayahs[index] }}</p>
         <RouterLink
           class="ayah-link"
           :to="{ name: 'reader', params: { surah, ayah: index + 1 } }"

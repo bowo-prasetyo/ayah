@@ -34,19 +34,23 @@ const waitForTheme: Plugin = {
   },
 }
 
+/** The Qur'an text, and the translations that the reader can show. */
+const SURAH_FOLDERS = ['data/quran/surahs/', 'data/translations/en/pickthall-1930/surahs/']
+
 /**
- * Adds one file with all surahs, each exactly as in its own file, so that saving them for offline
- * reading takes one request instead of 114. The name contains a hash of the content: a service
+ * Adds one file with all surahs and their translations, each exactly as in its own file, so that saving them for offline
+ * reading takes one request instead of hundreds. The name contains a hash of the content: a service
  * worker can never get the text of another version.
  */
 const combinedSurahs: Plugin = {
   name: 'combined-surahs',
   apply: 'build',
   generateBundle() {
-    const folder = 'data/quran/surahs/'
-    const contents = readdirSync(`public/${folder}`)
-      .sort()
-      .map((name) => [folder + name, readFileSync(`public/${folder}${name}`, 'utf8')])
+    const contents = SURAH_FOLDERS.flatMap((folder) =>
+      readdirSync(`public/${folder}`)
+        .sort()
+        .map((name) => [folder + name, readFileSync(`public/${folder}${name}`, 'utf8')]),
+    )
     this.emitFile({ type: 'asset', name: 'surahs.json', source: JSON.stringify(Object.fromEntries(contents)) })
   },
 }
@@ -69,7 +73,7 @@ const offline = VitePWA({
       'icons/*',
       '*license*',
       'data/quran/metadata.json',
-      'data/quran/surahs/*.json',
+      ...SURAH_FOLDERS.map((folder) => `${folder}*.json`),
     ],
     // The file with all surahs is larger than the usual limit. It is not saved itself, see src/sw.ts.
     maximumFileSizeToCacheInBytes: 4_000_000,

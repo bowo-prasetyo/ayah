@@ -8,7 +8,7 @@
 **Deployment:** Static website / Progressive Web Application (PWA)  
 **Proposed frontend:** Vue 3 + TypeScript  
 **Application license:** MIT  
-**Version:** 0.7.3  
+**Version:** 0.8.0  
 **Date:** December 2026
 
 ---
@@ -731,7 +731,7 @@ Use it as a research and data-conversion reference, not as an automatic substitu
 
 Marmaduke Pickthall's 1930 translation, *The Meaning of the Glorious Koran*, is the first translation in Ayah.
 
-**Status:** The data is included. The reader does not show it yet, and a person who knows the translation has not reviewed it yet.
+**Status:** The reader shows it below each ayah when the reader chooses it. A person who knows the translation has not reviewed the transcription yet, and the page "About Ayah" says so.
 
 The first edition is in the public domain in the United States, and where copyright ends 70 years or less after the author's death. Digital copies found online follow later revisions of unclear origin, so the text was transcribed from scans of the 1930 book. The [README of the dataset](../../public/data/translations/en/pickthall-1930/README.md) describes the edition, the method, its limits, and the rights.
 
@@ -906,7 +906,7 @@ The application's MIT license must not be presented as overriding third-party da
 
 Offline operation is a core requirement rather than an optional enhancement.
 
-**Status:** Implemented for reading. During the first visit, a service worker saves the application, its font, and all 114 surahs, or nothing at all. The page says that it is ready only after that. Browsers can delete saved files and keep the service worker, so Ayah compares its list of files with what is saved whenever it opens, the reader returns to it, or the connection comes back. Missing files are saved again. This checks that files exist, not that their content is undamaged. Browser tests shut the server down and then read surahs that were never opened, at the root of a domain and below a path. They run in Chromium only. Translations, search, and personal data are not implemented yet.
+**Status:** Implemented for reading. During the first visit, a service worker saves the application, its font, and all 114 surahs with their English translation, or nothing at all. The page says that it is ready only after that. Browsers can delete saved files and keep the service worker, so Ayah compares its list of files with what is saved whenever it opens, the reader returns to it, or the connection comes back. Missing files are saved again. This checks that files exist, not that their content is undamaged. Browser tests shut the server down and then read surahs that were never opened, at the root of a domain and below a path. They run in Chromium only. Search and personal data are not implemented yet.
 
 ## 9.1 Initial Installation
 
@@ -1469,7 +1469,9 @@ The following decisions should be established before implementation:
 22. The Qur'an text is not shown until Amiri Quran has loaded, because other fonts can draw its marks incorrectly. If the font fails or takes longer than 10 seconds, the reader sees an explanation and can try again. Showing the text in a font of the device is possible only as an explicit choice, with a warning, because some browsers block web fonts (for example in Lockdown Mode on iPhone).
 23. The service worker uses Workbox through the Vite PWA plugin, and downloads all surahs in one file before saving each on its own. Workbox alone downloads files one by one, and Chromium allows a service worker only three requests at a time. On a simulated 3G connection, this reduced the time to save everything from 45 to 6 seconds. If the combined file fails, the surahs are downloaded separately. Every file has a SHA-256 hash in the list, so that a service worker never saves a file of another version. It saves only what the application uses, so not the original datasets or data for features that do not exist yet.
 24. The logo and colours follow the [brand guide](BRAND.md): ink, paper, and gold, with gold reserved for a place in the text.
-25. The English translation is a new transcription of the 1930 first edition, not a copy of a digital revision. The reader must be able to see the edition, and that the numbering of the book differs in 8 surahs.
+25. The English translation is a new transcription of the 1930 first edition, not a copy of a digital revision. The reader sees the translator and the year, and a note in the 8 surahs that the book numbers differently.
+26. No translation is shown until the reader chooses one. It is always named as an interpretation of the meaning. The Arabic text never waits for it, and stays readable if it cannot be loaded.
+27. The translation is saved for offline reading for everyone, also when it is not shown, so that "Ready to read offline" stays true whatever the reader chooses. This adds about 270 kB to the first visit. With more translations, the reader should choose which are saved (Section 9.3).
 
 The following questions are still open:
 

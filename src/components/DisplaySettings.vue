@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { LINE_SPACINGS, TEXT_SIZE, THEMES } from '../services/preferences.ts'
+import { LINE_SPACINGS, TEXT_SIZE, THEMES, TRANSLATIONS } from '../services/preferences.ts'
 import { clearSavedData, preferences } from '../stores/preferences.ts'
 
 const themeNames = { device: 'Device', light: 'Light', dark: 'Dark' }
 const spacingNames = { normal: 'Normal', wide: 'Wide', wider: 'Wider' }
+const translationNames = { none: 'None', 'pickthall-1930': 'English: Pickthall, 1930' }
 </script>
 
 <template>
@@ -36,6 +37,13 @@ const spacingNames = { normal: 'Normal', wide: 'Wide', wider: 'Wider' }
       <label v-for="spacing in LINE_SPACINGS" :key="spacing">
         <input v-model="preferences.lineSpacing" type="radio" name="line-spacing" :value="spacing" />
         {{ spacingNames[spacing] }}
+      </label>
+    </fieldset>
+    <fieldset>
+      <legend>Translation</legend>
+      <label v-for="translation in TRANSLATIONS" :key="translation">
+        <input v-model="preferences.translation" type="radio" name="translation" :value="translation" />
+        {{ translationNames[translation] }}
       </label>
     </fieldset>
     <p>These settings and your last place are saved only on this device.</p>

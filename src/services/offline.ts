@@ -3,7 +3,7 @@ import { shallowRef } from 'vue'
 const HOUR = 3_600_000
 
 /**
- * Whether the application, its font and the whole Qur'an text are saved on the device. It is "ready"
+ * Whether the application, its font, the whole Qur'an text and its translation are saved on the device. It is "ready"
  * only after the service worker has compared its list of files with what is saved. That it exists is
  * not enough: browsers can delete the files and keep the service worker.
  */

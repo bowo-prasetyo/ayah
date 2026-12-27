@@ -32,8 +32,8 @@ load()
       means both a verse of the Qur'an and a sign.
     </p>
     <p>
-      It is in early development. Today you can read the complete Arabic text, online or offline. Translations, search,
-      bookmarks and private notes are planned.
+      It is in early development. Today you can read the complete Arabic text, and an English translation if you choose one
+      under “Display”, online or offline. More translations, search, bookmarks and private notes are planned.
     </p>
 
     <h2>Your privacy</h2>
@@ -44,7 +44,7 @@ load()
 
     <h2>Offline reading and installation</h2>
     <p>
-      Ayah saves the whole Qur'an, its font and the application on your device during the first visit. The bottom of
+      Ayah saves the whole Qur'an, its translation and font, and the application on your device during the first visit. The bottom of
       every page says when it is ready to read offline. Browsers can delete this data, for example after a long time
       without a visit. Ayah then saves it again when you are online.
     </p>
@@ -93,10 +93,32 @@ load()
         >
       </p>
 
+      <h2>The English translation</h2>
+      <p>
+        <cite>The Meaning of the Glorious Koran</cite> by Marmaduke Pickthall, first edition, 1930. A translation is an
+        interpretation of the meaning. It does not replace the Arabic text.
+      </p>
+      <p>
+        The text was transcribed for Ayah from scans of the printed book, without its footnotes and introductions, because
+        copies found online often follow later revisions. Twelve misprints were corrected.
+        <strong>A person who knows the translation has not reviewed the transcription yet</strong>.
+        <a href="https://github.com/bowo-prasetyo/ayah/blob/main/public/data/translations/en/pickthall-1930/README.md"
+          >How it was made and checked</a
+        >
+      </p>
+      <p>
+        The book numbers the verses of eight surahs differently: 1, 4, 6, 10, 18, 36, 38 and 106. Ayah shows them with the
+        numbers of the Arabic text.
+      </p>
+
       <h2>Terms and licenses</h2>
       <p>Tanzil's text may be copied, but it must not be changed. Its notice reads:</p>
       <pre tabindex="0" aria-label="Tanzil copyright notice">{{ notice }}</pre>
       <p>{{ metadata.notice }}</p>
+      <p>
+        Pickthall's translation is in the public domain in the United States, and where copyright ends 70 years or less
+        after the death of the author (1936). Other countries may differ.
+      </p>
       <p>
         The Arabic text is set in Amiri Quran, under the
         <a :href="`${base}fonts/amiri-quran/OFL.txt`">SIL Open Font License</a>. Ayah's own code is

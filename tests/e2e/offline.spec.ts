@@ -7,7 +7,8 @@ test.use({ serviceWorkers: 'allow' })
 
 const status = (page: Page) => page.locator('[data-offline-status]')
 const READY = 'Ready to read offline.'
-/** The file with all surahs. */
+const TRANSLATION = 'data/translations/en/pickthall-1930/surahs/'
+/** The file with all surahs and their translations. */
 let COMBINED: string
 test.beforeAll(() => {
   COMBINED = `assets/${listBuild('assets').find((name) => name.startsWith('surahs-'))}`
@@ -67,6 +68,12 @@ for (const base of ['/', '/ayah/']) {
       await expect(status(later)).toHaveText(READY)
       expect(await later.evaluate(() => [...document.fonts].map((font) => font.status))).toEqual(['loaded'])
 
+      // The translation of a surah that was never opened with it.
+      await later.getByRole('button', { name: 'Display' }).click()
+      await later.getByLabel('English: Pickthall, 1930').check()
+      await later.keyboard.press('Escape')
+      await expect(later.locator('#ayah-255 [data-translation-text]')).toContainText('Allah! There is no God save Him')
+
       // Every surah.
       const saved = await later.evaluate(async () => {
         const files = Array.from({ length: 114 }, (_, index) => `data/quran/surahs/${String(index + 1).padStart(3, '0')}.json`)
@@ -98,23 +105,24 @@ for (const base of ['/', '/ayah/']) {
       await site.stop()
     })
 
-    test('saves all surahs with one request, each exactly like its own file', async ({ page }) => {
+    test('saves all surahs and translations with one request, each exactly like its own file', async ({ page }) => {
       const site = await serveSite(base)
       await page.goto(site.url)
       await expect(status(page)).toHaveText(READY)
       expect(site.requested.filter((name) => /surahs/.test(name))).toEqual([COMBINED])
       await site.stop()
-      const saved = await page.evaluate(async () => {
-        const read = async (number: number) => (await fetch(`data/quran/surahs/${String(number).padStart(3, '0')}.json`)).text()
+      const names = ['data/quran/surahs/', TRANSLATION].flatMap((folder) => listBuild(folder).map((name) => folder + name))
+      expect(names).toHaveLength(228)
+      const saved = await page.evaluate(async (files) => {
         const cache = await caches.open((await caches.keys())[0]!)
-        const text = await Promise.all(Array.from({ length: 114 }, (_, index) => read(index + 1)))
+        const text = await Promise.all(files.map(async (file) => (await fetch(file)).text()))
         return { text, addresses: (await cache.keys()).map(({ url }) => url) }
-      })
+      }, names)
       for (const [index, text] of saved.text.entries()) {
-        expect(text === readBuild(`data/quran/surahs/${String(index + 1).padStart(3, '0')}.json`), `surah ${index + 1}`).toBe(true)
+        expect(text === readBuild(names[index]!), names[index]).toBe(true)
       }
       // The text is not stored a second time.
-      expect(saved.addresses.filter((address) => address.includes('surahs'))).toHaveLength(114)
+      expect(saved.addresses.filter((address) => address.includes('surahs'))).toHaveLength(228)
     })
 
     test('saves the surahs one by one when the file with all of them is not available', async ({ page }) => {
@@ -122,6 +130,7 @@ for (const base of ['/', '/ayah/']) {
       await page.goto(site.url)
       await expect(status(page)).toHaveText(READY)
       expect(site.requested.filter((name) => name.startsWith('data/quran/surahs/'))).toHaveLength(114)
+      expect(site.requested.filter((name) => name.startsWith(TRANSLATION))).toHaveLength(114)
       await site.stop()
     })
 
