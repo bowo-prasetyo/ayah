@@ -8,7 +8,7 @@
 **Deployment:** Static website / Progressive Web Application (PWA)  
 **Proposed frontend:** Vue 3 + TypeScript  
 **Application license:** MIT  
-**Version:** 0.11.1  
+**Version:** 0.11.2  
 **Date:** December 2026
 
 ---
@@ -959,7 +959,7 @@ The application's MIT license must not be presented as overriding third-party da
 
 Offline operation is a core requirement rather than an optional enhancement.
 
-**Status:** Implemented for reading. During the first visit, a service worker saves the application, its font, and all 114 surahs with their English translation, and the search text, or nothing at all. The page says that it is ready only after that. Browsers can delete saved files and keep the service worker, so Ayah compares its list of files with what is saved whenever it opens, the reader returns to it, or the connection comes back. Missing files are saved again. This checks that files exist, not that their content is undamaged. Browser tests shut the server down and then read surahs that were never opened, at the root of a domain and below a path. They run in Chromium only. Search was tested without a network in the same way. Personal data is not implemented yet.
+**Status:** Implemented for reading. During the first visit, a service worker saves the application, its font, and all 114 surahs with their English translation, and the search text, or nothing at all. The page says that it is ready only after that. Browsers can delete saved files and keep the service worker, so Ayah compares its list of files with what is saved whenever it opens, the reader returns to it, or the connection comes back. Missing files are saved again. This checks that files exist, not that their content is undamaged. Browser tests shut the server down and then read surahs that were never opened, at the root of a domain and below a path. They run in Chromium, Firefox and WebKit. Search and notes were tested without a network in the same way.
 
 ## 9.1 Initial Installation
 
@@ -1117,6 +1117,12 @@ Test current versions of:
 - Safari.
 
 Include desktop and mobile viewport testing.
+
+**Status:** Every change is tested automatically in Chromium (the engine of Chrome and Edge), Firefox, and WebKit (the engine of Safari), before the website is published. This has limits:
+
+- WebKit in these tests is not Safari itself, and a simulated phone is not a real one. A test on a real iPhone is still needed.
+- Only Chromium tells which font drew the text. In the other browsers, the tests check the text itself and that the font has loaded.
+- In a private window, WebKit forgets the files of a first save that failed halfway. Ayah then says that it is not saved for offline reading, for as long as that private window is open. A normal window continues where it stopped.
 
 Test the build at the root of a domain and below a path such as `/ayah/`, on a server that answers 404 for unknown addresses.
 
