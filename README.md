@@ -7,14 +7,16 @@
 
 An open-source Qur'an study environment that runs entirely in the browser and is designed to be offline-first.
 
-Ayah is in early development. The basic reader works, with an optional English translation, search in Arabic and English, themes, text settings, resuming where you left off, page numbers of the Medina Mushaf, private bookmarks and notes with export and import, an optional reading history, and offline reading. See the [design document](docs/design/SOFTWARE_DESIGN.md) and the [brand guide](docs/design/BRAND.md).
+Read the complete Qur'an by surah, ayah or page of the Medina Mushaf, with an optional English translation. Ayah has search in Arabic and English, themes and text settings, private bookmarks and notes with export and import, an optional reading history, and offline reading. It has no accounts, ads or tracking.
+
+**Open it at <https://bowo-prasetyo.github.io/ayah/>.** The [changelog](CHANGELOG.md) lists what is new and the known limits. See the [design document](docs/design/SOFTWARE_DESIGN.md) and the [brand guide](docs/design/BRAND.md).
 
 | Property | Status |
 |---|---|
 | Client-only, with no application server | Implemented |
 | No external application API | Implemented |
 | Works offline | Implemented for everything the reader does, after the first complete visit. Tested in Chromium, Firefox and WebKit (the engine of Safari), not yet on real devices |
-| Offline-first | Demonstrated for reading. Later features must meet the same requirement |
+| Offline-first | Implemented for every feature so far. Later features must meet the same requirement |
 
 Every change to `main` that passes the tests is published at <https://bowo-prasetyo.github.io/ayah/>.
 

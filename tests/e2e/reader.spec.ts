@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { AxeBuilder } from '@axe-core/playwright'
 import { expect, test, type CDPSession, type Page } from '@playwright/test'
 import { goToAyah } from './go-to.ts'
@@ -107,6 +108,13 @@ test('credits Tanzil on every page and states the reading tradition', async ({ p
     const href = await page.getByRole('link', { name }).getAttribute('href')
     expect((await page.request.get(new URL(href!, page.url()).href)).status(), name).toBe(200)
   }
+})
+
+test('states its version, which has an entry in the changelog', async ({ page }) => {
+  const { version } = JSON.parse(readFileSync('package.json', 'utf8')) as { version: string }
+  await page.goto('./#/about')
+  await expect(page.getByText(`Version ${version}.`)).toBeVisible()
+  expect(readFileSync('CHANGELOG.md', 'utf8')).toContain(`\n## ${version} `)
 })
 
 test('introduces Ayah and its privacy, even when the text data cannot be loaded', async ({ page }) => {
