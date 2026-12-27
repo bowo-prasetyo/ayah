@@ -87,12 +87,12 @@ export function parseReference(input: string, { surahs }: Pick<GeneratedMetadata
   return info && ayah! >= 1 && ayah! <= info.ayahCount ? { surah: surah!, ayah: ayah! } : null
 }
 
-/** The first ayah of a part of the Qur'an, and the first ayah after it. The part is "s2" (surah) or "j30" (juz). */
+/** The first ayah of a part of the Qur'an, and the first ayah after it. The part is "s2" (surah) or "j30" (juz). Null if it does not exist. */
 function rangeOf(within: string, { surahs, juzs }: Pick<GeneratedMetadata, 'surahs' | 'juzs'>): [AyahRef, AyahRef] | null {
   const number = Number(within.slice(1))
   const end = { surah: surahs.length + 1, ayah: 1 }
-  if (/^s\d+$/.test(within) && surahs[number - 1]) return [{ surah: number, ayah: 1 }, { surah: number + 1, ayah: 1 }]
-  if (/^j\d+$/.test(within) && juzs[number - 1]) return [juzs[number - 1]!, juzs[number] ?? end]
+  if (/^s[1-9]\d*$/.test(within) && surahs[number - 1]) return [{ surah: number, ayah: 1 }, { surah: number + 1, ayah: 1 }]
+  if (/^j[1-9]\d*$/.test(within) && juzs[number - 1]) return [juzs[number - 1]!, juzs[number] ?? end]
   return null
 }
 
@@ -103,6 +103,8 @@ const isBefore = (a: AyahRef, b: AyahRef) => a.surah < b.surah || (a.surah === b
 /**
  * Finds the ayahs that contain every term, in the order of the Qur'an. Arabic terms can be any part
  * of a word, because Arabic joins "and", "the" and others to it. English terms are the beginning of a word.
+ *
+ * `within` is a part, or empty for the whole Qur'an. An unknown part is an error, never a wider search.
  */
 export function searchLines(
   lines: SearchLine[],
@@ -110,8 +112,9 @@ export function searchLines(
   within: string,
   metadata: Pick<GeneratedMetadata, 'surahs' | 'juzs'>,
 ): AyahRef[] {
+  const range = within === '' ? null : rangeOf(within, metadata)
+  if (within !== '' && !range) throw new Error(`Unknown part of the Qur'an: ${within}`)
   if (terms.length === 0) return []
-  const range = rangeOf(within, metadata)
   const wanted = source === 'english' ? terms.map((term) => ` ${term}`) : terms
   return lines
     .filter((line) => wanted.every((term) => ` ${line.text}`.includes(term)))

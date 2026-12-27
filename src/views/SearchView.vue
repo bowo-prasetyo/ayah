@@ -30,7 +30,7 @@ const router = useRouter()
 const typed = ref('')
 const part = ref('')
 const metadata = shallowRef<GeneratedMetadata | null>(null)
-const status = ref<'empty' | 'searching' | 'ready' | 'failed' | 'no-font'>('empty')
+const status = ref<'empty' | 'searching' | 'ready' | 'failed' | 'no-font' | 'unknown-part'>('empty')
 const found = shallowRef<Found | null>(null)
 const results = shallowRef<Result[]>([])
 
@@ -79,6 +79,10 @@ async function search(count?: number) {
     const info = (metadata.value ??= await loadMetadata())
     if (!isCurrent() || query.terms.length === 0) return
     const reference = parseReference(props.query, info)
+    if (!reference && props.within && !isPart(props.within, info)) {
+      status.value = 'unknown-part'
+      return
+    }
     const refs = reference ? [] : searchLines(await loadLines(query.source), query, props.within, info)
     if (!isCurrent()) return
     found.value = { query, refs, reference }
@@ -173,6 +177,10 @@ watch(showEnglish, (show) => {
   <p class="search-summary" role="status">{{ summary }}</p>
   <LoadError v-if="status === 'failed'" @retry="search()" />
   <FontError v-else-if="status === 'no-font'" @retry="search()" @use-device-font="chooseDeviceFont" />
+  <div v-else-if="status === 'unknown-part'" class="message" role="alert">
+    <p>This address limits the search to a part of the Qur'an that does not exist.</p>
+    <p><RouterLink :to="{ name: 'search', query: { q: query } }">Search the whole Qur'an</RouterLink></p>
+  </div>
   <template v-else-if="status === 'ready' && found">
     <RouterLink v-if="found.reference" class="continue" :to="{ name: 'reader', params: { ...found.reference } }">
       <span>Go to ayah</span> {{ surahName(found.reference.surah) }} {{ found.reference.surah }}:{{ found.reference.ayah }}

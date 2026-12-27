@@ -83,6 +83,31 @@ test('limits a search to a surah or a juz, and keeps it in the address', async (
   await expect(page.getByLabel('Search in')).toHaveValue('s112')
 })
 
+for (const part of ['s999', 'j31', 's02', 'xyz']) {
+  test(`does not search the whole Qur'an when a part does not exist: ${part}`, async ({ page }) => {
+    const requested: string[] = []
+    page.on('request', (request) => requested.push(request.url()))
+    await page.goto(`./#/search?q=allah&in=${part}`)
+    await expect(page.getByRole('alert')).toContainText('a part of the Qur\'an that does not exist')
+    await expect(page.locator('#search-part option:checked')).toHaveText('Unknown part')
+    await expect(summary(page)).toHaveText('')
+    await expect(results(page)).toHaveCount(0)
+    expect(requested.filter((url) => url.includes('/translations/'))).toEqual([])
+
+    // An ayah number is not a search, so it still works.
+    await searchFor(page, '2:255')
+    await expect(page.getByRole('link', { name: 'Go to ayah Al-Baqara 2:255' })).toBeVisible()
+    await page.goBack()
+
+    // Only the reader makes the search wider.
+    await page.getByRole('link', { name: "Search the whole Qur'an" }).click()
+    await expect(page).toHaveURL(/#\/search\?q=allah$/)
+    await expect(results(page)).toHaveCount(20)
+    await expect(page.getByLabel('Search in')).toHaveValue('')
+    await expect(page.getByRole('alert')).toHaveCount(0)
+  })
+}
+
 test('shows the translation with Arabic results when the reader has chosen one', async ({ page }) => {
   await page.goto(`./#/search?q=${encodeURIComponent('الصمد')}`)
   await expect(results(page)).toHaveCount(1)

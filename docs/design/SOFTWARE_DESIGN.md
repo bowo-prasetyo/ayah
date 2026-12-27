@@ -8,7 +8,7 @@
 **Deployment:** Static website / Progressive Web Application (PWA)  
 **Proposed frontend:** Vue 3 + TypeScript  
 **Application license:** MIT  
-**Version:** 0.9.0  
+**Version:** 0.9.1  
 **Date:** December 2026
 
 ---
@@ -274,6 +274,7 @@ Hamza on waw and yeh (ؤ, ئ) is not unified with other letters.
 - Arabic letters search the Arabic text, and anything else the English translation.
 - An ayah must contain every word, in any order. Words in quotation marks form a phrase.
 - An Arabic word can be any part of a word, because Arabic joins "and", "the" and others to it. An English word is the beginning of a word, so "art" does not find "heart".
+- A search can be limited to one surah or juz. If an address names a part that does not exist, nothing is searched, and the reader can choose to search the whole Qur'an. A limit that is not understood must never widen a search.
 - Words copied from the reader have the Uthmani spelling. If a query contains a sign that only this spelling has, such as the small alef, the Uthmani text is searched instead of Simple Clean.
 
 Because matches are found in Simple Clean, highlighting them in the Uthmani text requires a word alignment between the two. Until that alignment is validated, results should highlight the whole ayah.
