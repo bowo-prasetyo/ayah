@@ -126,7 +126,11 @@ for (const leave of ['a link', 'a reload', 'closing the tab', 'switching to anot
     }
     const later = await context.newPage()
     await later.goto('./#/')
-    await expect(later.getByRole('link', { name: 'Continue reading Al-Baqara, ayah 100' })).toBeVisible()
+    // WebKit takes a moment to show what was saved to another tab.
+    await expect(async () => {
+      await later.reload()
+      await expect(later.getByRole('link', { name: 'Continue reading Al-Baqara, ayah 100' })).toBeVisible({ timeout: 1_000 })
+    }).toPass({ timeout: 10_000 })
   })
 }
 

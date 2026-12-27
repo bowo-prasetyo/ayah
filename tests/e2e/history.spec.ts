@@ -66,6 +66,7 @@ test('stops in every tab when the history is deleted', async ({ page, context })
   await page.getByRole('button', { name: 'Stop and delete the history' }).click()
   await page.getByRole('button', { name: 'Delete the history' }).click()
   await expect(page.getByText('It is off until you start it.')).toBeVisible()
+  await changeArrives(page, other)
 
   await other.locator('#ayah-120').evaluate((ayah) => ayah.scrollIntoView())
   await expect.poll(async () => {
@@ -76,11 +77,18 @@ test('stops in every tab when the history is deleted', async ({ page, context })
   expect(await stored(page)).toBe(null)
 })
 
-async function restart(page: Page) {
+/** WebKit takes a moment to show a change to another tab, and the clock of that tab runs faster here. */
+async function changeArrives(page: Page, other: Page) {
+  const raw = (view: Page) => view.evaluate(() => localStorage.getItem('ayah:history'))
+  await expect.poll(async () => (await raw(other)) === (await raw(page))).toBe(true)
+}
+
+async function restart(page: Page, other: Page) {
   await page.getByRole('button', { name: 'Stop and delete the history' }).click()
   await page.getByRole('button', { name: 'Delete the history' }).click()
   await page.getByRole('button', { name: 'Start a reading history' }).click()
   await expect(page.getByText('Nothing is recorded yet.')).toBeVisible()
+  await changeArrives(page, other)
 }
 
 const entries = async (page: Page) => ((await stored(page)) as { entries: unknown[] }).entries
@@ -101,7 +109,7 @@ for (const event of ['with', 'without']) {
       await start(page)
       const other = await open(page)
       await read(other, '2/100', 100, 8_000)
-      await restart(page)
+      await restart(page, other)
       await other.clock.runFor(9_000)
       expect(await entries(page)).toEqual([])
       // The reader is still there, so the visit counts after 10 seconds in the new history.
@@ -113,8 +121,8 @@ for (const event of ['with', 'without']) {
       await start(page)
       const other = await open(page)
       await read(other, '2/100', 100, 11_000)
-      expect(await entries(page)).toHaveLength(1)
-      await restart(page)
+      await expect.poll(() => entries(page)).toHaveLength(1)
+      await restart(page, other)
       await other.locator('#ayah-120').evaluate((ayah) => ayah.scrollIntoView())
       await expect.poll(async () => {
         await other.clock.runFor(300)
@@ -129,8 +137,7 @@ for (const event of ['with', 'without']) {
       const other = await open(page)
       await read(other, '2/100', 100, 8_000)
       await start(page)
-      // WebKit takes a moment to show the change to another tab, and the clock of that tab runs faster here.
-      await expect.poll(() => other.evaluate(() => localStorage.getItem('ayah:history'))).not.toBeNull()
+      await changeArrives(page, other)
       await other.clock.runFor(9_000)
       expect(await entries(page)).toEqual([])
       await other.clock.runFor(12_000)

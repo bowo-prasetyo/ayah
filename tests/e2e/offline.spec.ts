@@ -310,7 +310,9 @@ for (const base of ['/', '/ayah/']) {
       await page.getByRole('button', { name: 'Load it now' }).click()
       await expect.poll(() => version(page).catch(() => null)).toBe('2')
       await expect(page.locator('#ayah-286')).toBeAttached()
-      await expect.poll(() => page.locator('#ayah-100').evaluate((ayah) => Math.round(ayah.getBoundingClientRect().top))).toBe(60)
+      // At the bottom of the header, which is 60 pixels high. Browsers round this differently.
+      const away = () => page.locator('#ayah-100').evaluate((ayah) => Math.abs(ayah.getBoundingClientRect().top - 60))
+      await expect.poll(away).toBeLessThanOrEqual(1)
       await expect(notice(page)).toHaveCount(0)
 
       // The other tab is not reloaded, still works, and offers the new version.
