@@ -124,6 +124,8 @@ it('finds nothing for an empty query', () => {
   for (const input of ['', '  ', '""', '!?', 'َ']) expect(find(input), input).toEqual([])
 })
 
+const unknownParts = ['s0', 's115', 's999', 'j0', 'j31', 'x1', 's1x', 's', 'S2', 's02', 'j030', ' ', '2']
+
 it('limits the results to a surah or a juz', () => {
   const all = find('Allah')
   const bySurah = metadata.surahs.flatMap(({ number }) => find('Allah', `s${number}`))
@@ -132,7 +134,12 @@ it('limits the results to a surah or a juz', () => {
   expect(byJuz).toEqual(all)
   expect(find('Allah', 's112')).toEqual(['112:1', '112:2'])
   expect(['s1', 's114', 'j1', 'j30'].every((part) => isPart(part, metadata))).toBe(true)
-  expect(['', 's0', 's115', 'j31', 'x1', 's1x'].some((part) => isPart(part, metadata))).toBe(false)
+  expect(['', ...unknownParts].some((part) => isPart(part, metadata))).toBe(false)
+})
+
+it.each(unknownParts)('never searches more widely because a part does not exist: %j', (part) => {
+  expect(() => find('Allah', part)).toThrow('Unknown part')
+  expect(() => find('', part)).toThrow('Unknown part')
 })
 
 it('reads an ayah number', () => {
