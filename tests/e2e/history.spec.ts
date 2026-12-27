@@ -37,7 +37,7 @@ test('lists the surahs of each day with the last place', async ({ page }) => {
   await page.locator('#ayah-120').evaluate((ayah) => ayah.scrollIntoView())
   await expect.poll(async () => {
     await page.clock.runFor(300)
-    return (await stored(page))[0].ayah
+    return (await stored(page)).entries[0].ayah
   }).toBe(120)
   // Too short to count.
   await read(page, '36/5', 5, 9_000)
@@ -74,6 +74,75 @@ test('stops in every tab when the history is deleted', async ({ page, context })
   }).toBe(120)
   await other.clock.runFor(60_000)
   expect(await stored(page)).toBe(null)
+})
+
+async function restart(page: Page) {
+  await page.getByRole('button', { name: 'Stop and delete the history' }).click()
+  await page.getByRole('button', { name: 'Delete the history' }).click()
+  await page.getByRole('button', { name: 'Start a reading history' }).click()
+  await expect(page.getByText('Nothing is recorded yet.')).toBeVisible()
+}
+
+const entries = async (page: Page) => ((await stored(page)) as { entries: unknown[] }).entries
+
+for (const event of ['with', 'without']) {
+  test.describe(`a new history, ${event} the storage event`, () => {
+    // Browsers deliver the event later, so keeping an old visit out must not depend on it.
+    const open = async (page: Page) => {
+      const other = await page.context().newPage()
+      await other.clock.install({ time: new Date(2026, 2, 10, 12) })
+      if (event === 'without') {
+        await other.addInitScript(() => window.addEventListener('storage', (e) => e.stopImmediatePropagation(), true))
+      }
+      return other
+    }
+
+    test('does not contain a visit whose 10 seconds were still running', async ({ page }) => {
+      await start(page)
+      const other = await open(page)
+      await read(other, '2/100', 100, 8_000)
+      await restart(page)
+      await other.clock.runFor(9_000)
+      expect(await entries(page)).toEqual([])
+      // The reader is still there, so the visit counts after 10 seconds in the new history.
+      await other.clock.runFor(12_000)
+      expect(await entries(page)).toEqual([{ day: '2026-03-10', surah: 2, ayah: 100 }])
+    })
+
+    test('does not contain a visit that was already recorded in the old one', async ({ page }) => {
+      await start(page)
+      const other = await open(page)
+      await read(other, '2/100', 100, 11_000)
+      expect(await entries(page)).toHaveLength(1)
+      await restart(page)
+      await other.locator('#ayah-120').evaluate((ayah) => ayah.scrollIntoView())
+      await expect.poll(async () => {
+        await other.clock.runFor(300)
+        return other.evaluate(() => JSON.parse(localStorage.getItem('ayah:position')!).ayah)
+      }).toBe(120)
+      expect(await entries(page)).toEqual([])
+      await other.clock.runFor(12_000)
+      expect(await entries(page)).toEqual([{ day: '2026-03-10', surah: 2, ayah: 120 }])
+    })
+
+    test('does not count the time before the first one was started', async ({ page }) => {
+      const other = await open(page)
+      await read(other, '2/100', 100, 8_000)
+      await start(page)
+      await other.clock.runFor(9_000)
+      expect(await entries(page)).toEqual([])
+      await other.clock.runFor(12_000)
+      expect(await entries(page)).toHaveLength(1)
+    })
+  })
+}
+
+test('continues a history from the first version', async ({ page }) => {
+  await page.goto('./#/')
+  await page.evaluate(() => localStorage.setItem('ayah:history', '[{"day":"2026-03-09","surah":36,"ayah":12}]'))
+  await read(page, '2/100', 100, 11_000)
+  await page.goto('./#/history')
+  await expect(places(page)).toHaveText([/Al-Baqara, ayah 100/, /Yaseen, ayah 12/])
 })
 
 test('is deleted together with the last place, but the notes stay', async ({ page }) => {

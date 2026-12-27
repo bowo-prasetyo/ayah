@@ -5,13 +5,17 @@ const entry = (day: string, surah: number, ayah: number): HistoryEntry => ({ day
 
 it('is null until the reader starts a history, and never turns itself off', () => {
   expect(parseHistory(null)).toBe(null)
-  for (const damaged of ['', '{', '{}', 'null', '5']) expect(parseHistory(damaged)).toEqual([])
+  for (const damaged of ['', '{', '{}', 'null', '5', '{"id":1,"entries":{}}']) {
+    expect(parseHistory(damaged)).toEqual({ id: '', entries: [] })
+  }
 })
 
 it('leaves out entries that are not readable', () => {
   const good = entry('2026-12-27', 2, 255)
   const stored = [good, null, 5, {}, { ...good, day: 'today' }, { ...good, ayah: '1' }, { ...good, surah: 1.5 }]
-  expect(parseHistory(JSON.stringify(stored))).toEqual([good])
+  expect(parseHistory(JSON.stringify({ id: 'a', entries: stored }))).toEqual({ id: 'a', entries: [good] })
+  // The first version stored only the entries.
+  expect(parseHistory(JSON.stringify(stored))).toEqual({ id: '', entries: [good] })
 })
 
 it('keeps the last place of every surah on every day, newest first', () => {
