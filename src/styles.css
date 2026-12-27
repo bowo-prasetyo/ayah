@@ -180,23 +180,32 @@ main {
 }
 
 /* The medallion alone, where the name would not fit beside the navigation. */
-@media (width < 32rem) {
+@media (width < 36rem) {
   .logo {
     width: 2.25rem;
   }
 }
 
+/* System fonts differ in width, so the breakpoints leave room for the widest one in use, DejaVu Sans. */
+
 /* The footer has the same link. */
-@media (width < 28rem) {
+@media (width < 30rem) {
   .site-header .nav-about {
     display: none;
   }
 }
 
-@media (width < 23rem) {
-  .site-header .bar {
+@media (width < 26rem) {
+  .bar {
     gap: 0.5rem;
     padding-inline: 0.75rem;
+  }
+}
+
+/* "Surahs" is the same link. */
+@media (width < 22rem) {
+  .site-header .brand {
+    display: none;
   }
 }
 

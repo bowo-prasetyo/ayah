@@ -150,3 +150,16 @@ test.describe('with the service worker', () => {
     })
   }
 })
+
+test('the menu fits every width, also with a wide system font', async ({ page }) => {
+  await page.goto('./#/112')
+  await expect(page.locator('.ayahs > li')).toHaveCount(4)
+  // About as wide as DejaVu Sans, the widest common system font, whatever this machine has.
+  await page.evaluate(() => (document.documentElement.style.letterSpacing = '0.07em'))
+  for (let width = 320; width <= 640; width += 4) {
+    await page.setViewportSize({ width, height: 640 })
+    const right = await page.locator('.bar > button').evaluate((button) => button.getBoundingClientRect().right)
+    expect(right, `${width}`).toBeLessThanOrEqual(width - 12)
+    await expect(page.locator('.bar').getByRole('link', { name: 'Surahs' })).toBeVisible()
+  }
+})
