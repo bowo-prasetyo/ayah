@@ -53,7 +53,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: .github/install-browser.sh ${{ matrix.browser }}
       - run: npm run ${{ matrix.script }}
 
   # Publishes main to GitHub Pages, only after all jobs above have passed.
