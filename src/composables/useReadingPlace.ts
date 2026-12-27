@@ -13,6 +13,18 @@ const DELAY = 200
 const places = new Map<string, number>()
 let entries = 0
 
+/**
+ * Changes the state of the history entry on screen. Safari allows only 100 changes in 30 seconds. Then the
+ * entry keeps its old state, but the reader's place must still be saved.
+ */
+function changeState(change: { place?: string; ayah?: number }) {
+  try {
+    history.replaceState({ ...history.state, ...change }, '')
+  } catch {
+    // The place is also in memory and in the storage.
+  }
+}
+
 /** Remembers which ayah is being read, and keeps it in place when the text changes size. */
 export function useReadingPlace(surah: () => number, ayah: () => number | null) {
   let timer: ReturnType<typeof setTimeout> | undefined
@@ -38,7 +50,7 @@ export function useReadingPlace(surah: () => number, ayah: () => number | null) 
     savePosition({ surah: entry.surah, ayah: number })
     visitPlace({ surah: entry.surah, ayah: number })
     // While the reader leaves, the browser can already be at another entry. That one stays as it is.
-    if (history.state?.place === entry.id) history.replaceState({ ...history.state, ayah: number }, '')
+    if (history.state?.place === entry.id && history.state.ayah !== number) changeState({ ayah: number })
   }
 
   /** The ayah that was being read when this history entry was last open, or null. */
@@ -58,7 +70,7 @@ export function useReadingPlace(surah: () => number, ayah: () => number | null) 
     settledAt = window.scrollY
     const known: unknown = history.state?.place
     const id = typeof known === 'string' ? known : `${performance.timeOrigin}-${++entries}`
-    history.replaceState({ ...history.state, place: id }, '')
+    if (known !== id) changeState({ place: id, ayah: number })
     entry = { id, surah: surah() }
     save(number)
   }
