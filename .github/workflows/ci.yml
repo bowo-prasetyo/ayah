@@ -3,7 +3,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main, claude/elegant-gates-hfcyf6]
+    branches: [main]
 
 permissions:
   contents: read
@@ -53,8 +53,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: ATTEMPT_LIMIT=${{ matrix.browser == 'webkit' && 19 || matrix.browser == 'firefox' && 12 || 11 }} .github/install-browser.sh ${{ matrix.browser }}
-      - run: npx playwright test reader --project=${{ matrix.browser == 'chromium' && 'desktop' || matrix.browser }}
+      - run: .github/install-browser.sh ${{ matrix.browser }}
+      - run: npm run ${{ matrix.script }}
 
   # Publishes main to GitHub Pages, only after all jobs above have passed.
   deploy:
