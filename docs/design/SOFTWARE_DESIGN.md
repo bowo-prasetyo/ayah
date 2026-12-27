@@ -8,7 +8,7 @@
 **Deployment:** Static website / Progressive Web Application (PWA)  
 **Proposed frontend:** Vue 3 + TypeScript  
 **Application license:** MIT  
-**Version:** 0.8.0  
+**Version:** 0.8.1  
 **Date:** December 2026
 
 ---
@@ -842,7 +842,7 @@ Automated tests check that the bundled font has every character of the Uthmani t
 
 Because Ayah combines several independently licensed datasets, licensing must be managed explicitly.
 
-Every dataset must have a manifest entry. The entries are in `public/data/quran/manifest.json`.
+Every dataset must have a manifest entry. The entries are in `public/data/quran/manifest.json` and in the `manifest.json` of each translation.
 
 Shortened example:
 
@@ -864,6 +864,7 @@ Shortened example:
     "quotes": ["Permission is granted to copy and distribute verbatim copies of this text, but CHANGING IT IS NOT ALLOWED."]
   },
   "open_questions": ["How the CC BY 3.0 label relates to the condition above"],
+  "rights": { "basis": "provider_terms" },
   "text_modification_allowed": false,
   "verbatim_redistribution_allowed": true,
   "attribution_required": true,
@@ -880,6 +881,7 @@ Each dataset must include:
 - Original source.
 - Version.
 - License.
+- What the permissions are based on (see below).
 - Attribution requirements.
 - Redistribution conditions.
 - Modification conditions.
@@ -889,6 +891,16 @@ Each dataset must include:
 - Open legal questions.
 - Checksum of the original file.
 - Download options, where the provider offers them.
+
+`rights.basis` states what the permissions are based on:
+
+| Basis | Meaning | Where the permissions are stated |
+|---|---|---|
+| `provider_terms` | The provider's own terms | Fields of the entry |
+| `license` | A license that the provider names | Fields of the entry |
+| `copyright_expired` | Copyright has ended in some countries | Only inside `rights.scopes`, each with `applies_to` and `reason` |
+
+Copyright ends country by country, so an entry based on `copyright_expired` must not have permission fields outside a scope: a program would read them as valid everywhere. A permission that was not checked is `"not_verified"`, never `true` or `false`, and `rights.elsewhere` is `"not_verified"`. Programs must treat `"not_verified"` and missing fields as "ask first", not as permission. An author's right to be named, or to object to changes, can last longer than copyright.
 
 Checksums of generated files are recorded separately in `checksums.json`, together with the checksum of the source they were generated from. An update then shows whether the source, the generator, or both have changed.
 
@@ -1472,6 +1484,7 @@ The following decisions should be established before implementation:
 25. The English translation is a new transcription of the 1930 first edition, not a copy of a digital revision. The reader sees the translator and the year, and a note in the 8 surahs that the book numbers differently.
 26. No translation is shown until the reader chooses one. It is always named as an interpretation of the meaning. The Arabic text never waits for it, and stays readable if it cannot be loaded.
 27. The translation is saved for offline reading for everyone, also when it is not shown, so that "Ready to read offline" stays true whatever the reader chooses. This adds about 270 kB to the first visit. With more translations, the reader should choose which are saved (Section 9.3).
+28. Permissions that depend on expired copyright are stated only together with where they apply (Section 8).
 
 The following questions are still open:
 

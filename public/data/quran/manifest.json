@@ -30,6 +30,9 @@
         "The text is labelled CC BY 3.0, a license that normally permits adaptations, but the terms above prohibit changing the text. How the two relate has not been clarified with the provider.",
         "The provider's FAQ (https://tanzil.net/docs/faq) says of the project's resources: \"They are available for non-commercial purposes.\" The text's own terms allow use in any website or application. Which statement governs commercial use has not been clarified."
       ],
+      "rights": {
+        "basis": "provider_terms"
+      },
       "text_modification_allowed": false,
       "verbatim_redistribution_allowed": true,
       "attribution_required": true,
@@ -77,6 +80,9 @@
         "The text is labelled CC BY 3.0, a license that normally permits adaptations, but the terms above prohibit changing the text. How the two relate has not been clarified with the provider.",
         "The provider's FAQ (https://tanzil.net/docs/faq) says of the project's resources: \"They are available for non-commercial purposes.\" The text's own terms allow use in any website or application. Which statement governs commercial use has not been clarified."
       ],
+      "rights": {
+        "basis": "provider_terms"
+      },
       "text_modification_allowed": false,
       "verbatim_redistribution_allowed": true,
       "attribution_required": true,
@@ -111,6 +117,9 @@
       "open_questions": [
         "The provider's FAQ (https://tanzil.net/docs/faq) says of the project's resources: \"They are available for non-commercial purposes.\" The metadata file is labelled cc-by. Which statement governs commercial use has not been clarified."
       ],
+      "rights": {
+        "basis": "license"
+      },
       "verbatim_redistribution_allowed": true,
       "modification_allowed": true,
       "attribution_required": true,
