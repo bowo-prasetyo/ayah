@@ -98,7 +98,7 @@ Sources of the picture: rows 1 and 4 use Amiri Quran. Row 2 uses the font in the
 
 These differences do not affect the wording. They are consistent with the two sources following different printings of the Medina Mushaf, but neither source states its printing, so this has not been confirmed. One pattern is that Tanzil marks 68 places with the sign لا (U+06D9), which the reference does not use at all. The marks of both sources are recorded for each of the 326 ayahs.
 
-Until the project chooses an edition, page numbers must be presented as Tanzil's.
+The page numbers in Ayah follow the reference, not Tanzil. `pages.json` is Tanzil's list with the 25 recorded differences applied, and a test compares it with the reference's digest. Two page starts were also read in a printed Mushaf: 15:1 on page 262, which both sources share, and 80:41 on page 586, which only the reference has. The other page starts have not been compared with a printed copy.
 
 ## Limits
 

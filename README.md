@@ -7,7 +7,7 @@
 
 An open-source Qur'an study environment that runs entirely in the browser and is designed to be offline-first.
 
-Ayah is in early development. The basic reader works, with an optional English translation, search in Arabic and English, themes, text settings, resuming where you left off, private bookmarks and notes with export and import, an optional reading history, and offline reading. See the [design document](docs/design/SOFTWARE_DESIGN.md) and the [brand guide](docs/design/BRAND.md).
+Ayah is in early development. The basic reader works, with an optional English translation, search in Arabic and English, themes, text settings, resuming where you left off, page numbers of the Medina Mushaf, private bookmarks and notes with export and import, an optional reading history, and offline reading. See the [design document](docs/design/SOFTWARE_DESIGN.md) and the [brand guide](docs/design/BRAND.md).
 
 | Property | Status |
 |---|---|
@@ -41,7 +41,7 @@ Requires Node.js 22.18 or later.
 The text is Tanzil's Uthmani text, in the transmission of Hafs 'an Asim with Kufan ayah numbering (6,236 ayahs). Other canonical readings and numbering systems exist, so a difference from another Mushaf is not in itself an error. The text has been [compared with the King Fahd Complex's official text](docs/data-sources/textual-verification.md).
 
 - `public/data/quran/source/` holds the original Tanzil files. **Never edit them.** Their checksums are recorded in `public/data/quran/manifest.json`, and generation stops if they do not match.
-- Everything in `surahs/` and `search/`, plus `metadata.json` and `checksums.json`, is generated. Do not edit these files by hand.
+- Everything in `surahs/` and `search/`, plus `metadata.json`, `pages.json` and `checksums.json`, is generated. Do not edit these files by hand.
 - Do not apply Unicode normalization to any of this data. It would change the order of the Arabic marks.
 
 ## Translation data

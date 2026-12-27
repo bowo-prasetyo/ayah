@@ -1,6 +1,6 @@
 import { AxeBuilder } from '@axe-core/playwright'
 import { expect, test, type CDPSession, type Page } from '@playwright/test'
-import { goToAyah } from './go-to-ayah.ts'
+import { goToAyah } from './go-to.ts'
 import { original } from './original.ts'
 
 /** The Qur'an text on screen, with the basmalah line put back in front of ayah 1. */

@@ -227,6 +227,8 @@ main {
  */
 main :is(li, a, button, input, select) {
   scroll-margin-top: var(--header);
+  /* And of the page number at the bottom. */
+  scroll-margin-bottom: 2.5rem;
 }
 
 .message {
@@ -337,6 +339,10 @@ main :is(li, a, button, input, select) {
   display: block;
   font-size: 0.875rem;
   color: var(--muted);
+}
+
+.filter {
+  flex: 0 1 24rem;
 }
 
 .filter span {
@@ -548,19 +554,33 @@ main :is(li, a, button, input, select) {
   border-bottom: 1px solid var(--line);
 }
 
-.toolbar form {
+.finders {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.75rem 1.5rem;
+}
+
+.go-to {
   display: flex;
   align-items: end;
   gap: 0.5rem;
 }
 
-.toolbar label {
+.finders .go-to label {
+  margin-bottom: 0.25rem;
+  font-size: inherit;
+  color: inherit;
+}
+
+.toolbar label,
+.go-to label {
   display: block;
   font-size: 0.875rem;
   color: var(--muted);
 }
 
-.toolbar input {
+.go-to input {
   width: 6.5rem;
 }
 
@@ -609,6 +629,36 @@ main :is(li, a, button, input, select) {
 
 .ayahs li.selected {
   background: var(--highlight);
+}
+
+.page-mark {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.page-mark::before,
+.page-mark::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid var(--line);
+}
+
+/* Stays at the bottom of the screen while the text is read. */
+.current-page {
+  position: sticky;
+  bottom: 0;
+  margin: 0;
+  padding: 0.25rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: var(--muted);
+  background: var(--background);
 }
 
 .ayah-end {

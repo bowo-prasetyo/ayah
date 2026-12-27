@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises'
 import { describe, expect, it } from 'vitest'
 import { canonicalKingFahd, canonicalTanzil, digest, pauseMarks } from '../../scripts/verify-reference/canonical.ts'
 import {
@@ -7,6 +8,7 @@ import {
   UNRESOLVED,
   unresolvedAyahs,
 } from '../../scripts/verify-reference/record.ts'
+import type { MushafPages } from '../../src/types/quran.ts'
 
 /**
  * Checks the committed text against digests of the King Fahd Complex's official Hafs text,
@@ -45,6 +47,14 @@ describe('comparison with the King Fahd Complex text', () => {
       starts[difference.page - 1] = difference.reference
     }
     expect(digest(starts)).toBe(record.pageStartsDigest)
+  })
+
+  it('is followed by the page numbers that Ayah shows', async () => {
+    const { starts }: MushafPages = JSON.parse(await readFile('public/data/quran/pages.json', 'utf8'))
+    expect(digest(starts.map(({ surah, ayah }) => `${surah}:${ayah}`))).toBe(record.pageStartsDigest)
+    // Read in a printed Mushaf: Al-Hijr begins on page 262, and page 586 begins with the end of 'Abasa.
+    expect(starts[262 - 1]).toEqual({ surah: 15, ayah: 1 })
+    expect(starts[586 - 1]).toEqual({ surah: 80, ayah: 41 })
   })
 
   it('has the same pause marks, except for recorded differences', () => {

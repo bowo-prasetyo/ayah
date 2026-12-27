@@ -1,6 +1,6 @@
 import { AxeBuilder } from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
-import { goToAyah } from './go-to-ayah.ts'
+import { goToAyah } from './go-to.ts'
 
 const openSettings = (page: Page) => page.getByRole('button', { name: 'Display' }).click()
 const background = (page: Page) => page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor)

@@ -73,6 +73,7 @@ for (const base of ['/', '/ayah/']) {
       await later.getByLabel('English: Pickthall, 1930').check()
       await later.keyboard.press('Escape')
       await expect(later.locator('#ayah-255 [data-translation-text]')).toContainText('Allah! There is no God save Him')
+      await expect(later.locator('.current-page')).toHaveText('Page 42')
 
       // Search, in Arabic and in English.
       for (const [words, count] of [['العالمين', 61], ['"lord of the worlds"', null]] as const) {

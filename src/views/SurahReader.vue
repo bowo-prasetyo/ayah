@@ -5,12 +5,13 @@ import AyahNotes from '../components/AyahNotes.vue'
 import FontError from '../components/FontError.vue'
 import LoadError from '../components/LoadError.vue'
 import SurahNavigation from '../components/SurahNavigation.vue'
-import { loadMetadata, loadSurah, loadTranslation } from '../services/quran-data.ts'
+import { loadMetadata, loadPages, loadSurah, loadTranslation } from '../services/quran-data.ts'
 import { useReadingPlace } from '../composables/useReadingPlace.ts'
+import { pageOf, pagesIn } from '../services/pages.ts'
 import { deviceFontChosen, loadQuranFont } from '../services/quran-font.ts'
 import { arabicNumber, splitBasmalah } from '../services/surah-text.ts'
 import { preferences } from '../stores/preferences.ts'
-import type { SurahInfo } from '../types/quran.ts'
+import type { AyahRef, SurahInfo } from '../types/quran.ts'
 import type { GeneratedTranslationSurah } from '../types/translation.ts'
 
 const props = defineProps<{ surah: number; ayah: number | null }>()
@@ -20,6 +21,8 @@ interface Loaded {
   info: SurahInfo
   basmalah: string | null
   ayahs: string[]
+  /** Null if they could not be loaded. The text is shown without them. */
+  pageStarts: AyahRef[] | null
 }
 
 const loaded = shallowRef<Loaded | null>(null)
@@ -33,16 +36,21 @@ const neighbour = (offset: number) => loaded.value?.surahs[props.surah - 1 + off
 const previous = computed(() => neighbour(-1))
 const next = computed(() => neighbour(1))
 
-const { settle, previousPlace, changeText } = useReadingPlace(
+const { current, settle, previousPlace, changeText } = useReadingPlace(
   () => props.surah,
   () => props.ayah,
 )
+
+/** The pages that begin in this surah, by their first ayah. */
+const pageMarks = computed(() => (loaded.value?.pageStarts ? pagesIn(loaded.value.pageStarts, props.surah) : null))
+const pageAt = (ayah: number) => loaded.value?.pageStarts && pageOf(loaded.value.pageStarts, { surah: props.surah, ayah })
 
 async function load() {
   const { surah } = props
   status.value = 'loading'
   loaded.value = null
   const font = deviceFontChosen.value || loadQuranFont()
+  const pages = loadPages().then(({ starts }) => starts, () => null)
   try {
     const { surahs } = await loadMetadata()
     const info = surahs[surah - 1]
@@ -54,13 +62,14 @@ async function load() {
       return
     }
     const fontReady = await font
+    const pageStarts = await pages
     if (surah !== props.surah) return
     document.title = `${info.number}. ${info.transliteration} · Ayah`
     if (!fontReady) {
       status.value = 'no-font'
       return
     }
-    loaded.value = { surahs, info, ...splitBasmalah(file) }
+    loaded.value = { surahs, info, pageStarts, ...splitBasmalah(file) }
     status.value = 'ready'
   } catch {
     if (surah === props.surah) status.value = 'failed'
@@ -106,6 +115,18 @@ async function showAyah() {
   settle(ayah)
 }
 
+/** The reader asked for the address that is already open, after scrolling away from it. */
+function showAgain() {
+  const target = document.getElementById(`ayah-${props.ayah}`)
+  if (target) {
+    target.scrollIntoView()
+    target.focus({ preventScroll: true })
+  } else {
+    window.scrollTo(0, 0)
+  }
+  settle(target ? props.ayah! : 1)
+}
+
 watch(
   () => props.surah,
   () => {
@@ -127,13 +148,13 @@ watch([() => props.ayah, status], showAyah)
     <p>The Qur'an has 114 surahs. <RouterLink to="/">See all surahs</RouterLink></p>
   </div>
   <article v-else-if="loaded">
-    <SurahNavigation :surahs="loaded.surahs" :current="loaded.info" :ayah="ayah" />
+    <SurahNavigation :surahs="loaded.surahs" :current="loaded.info" :ayah="ayah" :page-starts="loaded.pageStarts" @again="showAgain" />
     <header class="surah-header">
       <h1>
         <span class="surah-name" lang="ar" dir="rtl">{{ loaded.info.name }}</span>
         <span>{{ loaded.info.transliteration }}</span>
       </h1>
-      <p>{{ loaded.info.englishName }} · {{ loaded.info.ayahCount }} ayahs</p>
+      <p>{{ loaded.info.englishName }} · {{ loaded.info.ayahCount }} ayahs<template v-if="loaded.pageStarts"> · Page {{ pageAt(1) }}</template></p>
     </header>
     <p v-if="!ayahExists" class="message" role="alert">
       {{ loaded.info.transliteration }} has {{ loaded.info.ayahCount }} ayahs, so there is no ayah {{ ayah }}. The surah is
@@ -161,6 +182,8 @@ watch([() => props.ayah, status], showAyah)
         :aria-current="ayah === index + 1 || undefined"
         tabindex="-1"
       >
+        <!-- The page of ayah 1 is in the header of the surah. -->
+        <p v-if="index > 0 && pageMarks?.has(index + 1)" class="page-mark">Page {{ pageMarks.get(index + 1) }}</p>
         <p class="quran" lang="ar" dir="rtl">
           <span data-ayah-text>{{ text }}</span>
           <span class="ayah-end" aria-hidden="true">&nbsp;{{ `\u06DD${arabicNumber(index + 1)}` }}</span>
@@ -177,6 +200,7 @@ watch([() => props.ayah, status], showAyah)
         </AyahNotes>
       </li>
     </ol>
+    <p v-if="loaded.pageStarts" class="current-page">Page {{ pageAt(current) }}</p>
     <nav class="neighbours" aria-label="Previous and next surah">
       <RouterLink v-if="previous" rel="prev" :to="{ name: 'reader', params: { surah: previous.number } }">
         <span>Previous</span>{{ previous.number }}. {{ previous.transliteration }}
