@@ -84,7 +84,11 @@ if (process.argv.includes('--write')) {
 console.log(`Compared ${ayahsCompared} ayahs with ${KING_FAHD_HAFS.title} ${KING_FAHD_HAFS.version}.`)
 const unresolved = unresolvedAyahs(record.textDifferences)
 console.log(`Unresolved text differences: ${unresolved.length}${unresolved.map((ayah) => ` (${ayah})`).join('')}`)
-console.log(`Encoding differences recorded one by one: ${record.textDifferences.length - unresolved.length}`)
+console.log(`Ayahs that match under the general rules: ${ayahsCompared - new Set(record.textDifferences.map((d) => d.ayah)).size}`)
+for (const kind of ['code-point', 'word-spacing', 'font-rendering'] as const) {
+  const ayahs = record.textDifferences.filter((d) => d.kind === kind && d.status === 'explained').map((d) => d.ayah)
+  console.log(`Explained differences, ${kind}: ${ayahs.length} (${ayahs.join(', ')})`)
+}
 console.log(`Not yet confirmed by a qualified reader: ${record.textDifferences.filter((d) => !d.reviewedBy).length}`)
 console.log(`Different page starts: ${current.pageDifferences.length} of ${reference.pageStarts.length}`)
 console.log(`Ayahs with different pause marks: ${pauseMarkDifferences.length}`)

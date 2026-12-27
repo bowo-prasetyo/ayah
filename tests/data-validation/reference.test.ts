@@ -22,7 +22,7 @@ describe('comparison with the King Fahd Complex text', () => {
     expect(tanzil.surahs.map((surah) => surah.ayahs.length)).toEqual(record.ayahCounts)
   })
 
-  it('matches the reference, apart from the words listed as unresolved', () => {
+  it('matches the reference, apart from the recorded differences', () => {
     const different = tanzil.surahs.flatMap(({ basmalah, ayahs }, s) => {
       const lines = [
         canonicalTanzil(basmalah ?? ''),
@@ -76,7 +76,13 @@ describe('comparison with the King Fahd Complex text', () => {
   })
 
   it('explains every recorded text difference', () => {
-    expect(record.textDifferences.map((d) => d.ayah)).toEqual(['2:72', '11:41', '12:11', '15:7', '17:7'])
+    expect(record.textDifferences.map((d) => [d.ayah, d.kind])).toEqual([
+      ['2:72', 'code-point'],
+      ['11:41', 'code-point'],
+      ['12:11', 'code-point'],
+      ['15:7', 'word-spacing'],
+      ['17:7', 'font-rendering'],
+    ])
     for (const { note, reviewedBy } of record.textDifferences) {
       expect(note).toMatch(/\S/)
       if (reviewedBy !== null) expect(reviewedBy).toMatch(/\S/)
@@ -84,13 +90,44 @@ describe('comparison with the King Fahd Complex text', () => {
   })
 })
 
-describe('recorded differences', () => {
-  const difference = { ayah: '1:1', tanzil: '0628', reference: '062A', reviewedBy: null, note: 'test' }
+describe('kinds of differences', () => {
+  const codes = (form: string) => form.split(' ')
 
-  it('gives both sources the same form when only the encoding differs', () => {
-    const encoding = [{ ...difference, status: 'encoding' as const }]
-    expect(resolveDifferences('tanzil', '1:1', '\u0627\u0628', encoding)).toBe('\u0627\u062A')
-    expect(resolveDifferences('reference', '1:1', '\u0627\u062A', encoding)).toBe('\u0627\u062A')
+  it('calls a difference word spacing exactly if only spaces differ', () => {
+    for (const { ayah, kind, tanzil, reference } of record.textDifferences) {
+      const letters = (form: string) => codes(form).filter((code) => code !== '0020')
+      const onlySpaces = letters(tanzil).join() === letters(reference).join()
+      expect(onlySpaces, ayah).toBe(kind === 'word-spacing')
+      // A difference in spacing may not hide in another kind.
+      if (!onlySpaces) expect([...codes(tanzil), ...codes(reference)], ayah).not.toContain('0020')
+    }
+  })
+
+  it('calls a difference code points only if both sources have the same number of characters', () => {
+    for (const { ayah, kind, tanzil, reference } of record.textDifferences) {
+      if (kind === 'code-point') expect(codes(tanzil), ayah).toHaveLength(codes(reference).length)
+      if (kind === 'font-rendering') expect(codes(tanzil).length, ayah).not.toBe(codes(reference).length)
+    }
+  })
+
+  it('is stated with the recorded numbers wherever the result is described', async () => {
+    const total = tanzil.surahs.flatMap((surah) => surah.ayahs).length
+    const matching = (total - new Set(record.textDifferences.map((d) => d.ayah)).size).toLocaleString('en')
+    for (const path of ['docs/data-sources/textual-verification.md', 'CHANGELOG.md', 'src/views/AboutAyah.vue']) {
+      const text = (await readFile(path, 'utf8')).replace(/\s+/g, ' ')
+      expect(text, path).toMatch(new RegExp(`${matching} of (the )?${total.toLocaleString('en')} ayahs`))
+      for (const { ayah } of record.textDifferences) expect(text, path).toContain(ayah)
+    }
+  })
+})
+
+describe('recorded differences', () => {
+  const difference = { ayah: '1:1', kind: 'code-point' as const, tanzil: '0628', reference: '062A', reviewedBy: null, note: 'test' }
+
+  it('gives both sources the same form when the difference is explained', () => {
+    const explained = [{ ...difference, status: 'explained' as const }]
+    expect(resolveDifferences('tanzil', '1:1', '\u0627\u0628', explained)).toBe('\u0627\u062A')
+    expect(resolveDifferences('reference', '1:1', '\u0627\u062A', explained)).toBe('\u0627\u062A')
   })
 
   it('never turns an unresolved form into the form of the reference', () => {
@@ -99,7 +136,7 @@ describe('recorded differences', () => {
     expect(resolveDifferences('reference', '1:1', '\u0627\u062A', unresolved)).toBe(`\u0627${UNRESOLVED}`)
   })
 
-  it.each(['encoding', 'needs-review'] as const)('fails if the recorded form has changed (%s)', (status) => {
+  it.each(['explained', 'needs-review'] as const)('fails if the recorded form has changed (%s)', (status) => {
     expect(() => resolveDifferences('tanzil', '1:1', '\u0627\u062B', [{ ...difference, status }])).toThrow()
   })
 })

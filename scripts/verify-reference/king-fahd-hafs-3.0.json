@@ -130,7 +130,8 @@
       "ayah": "2:72",
       "tanzil": "0631 064E 0652 0654 0670 062A",
       "reference": "0631 064E 0670 0621 0652 062A",
-      "status": "encoding",
+      "kind": "code-point",
+      "status": "explained",
       "reviewedBy": null,
       "note": "The same hamza: a combining mark in Tanzil, a separate letter in the reference."
     },
@@ -138,33 +139,37 @@
       "ayah": "11:41",
       "tanzil": "0631 06EA 0649",
       "reference": "0631 065C 0649",
-      "status": "encoding",
+      "kind": "code-point",
+      "status": "explained",
       "reviewedBy": null,
-      "note": "Different code points for the dot that marks imalah."
+      "note": "Different characters for the sign that marks imalah. Unicode defines one with an empty centre and one as a dot, so fonts can draw them differently."
     },
     {
       "ayah": "12:11",
       "tanzil": "0645 064E 06EB 0646",
       "reference": "0645 064E 06EC 0646",
-      "status": "encoding",
+      "kind": "code-point",
+      "status": "explained",
       "reviewedBy": null,
-      "note": "Different code points for the dot above the word that marks its special pronunciation."
+      "note": "Different characters for the sign above the word that marks its special pronunciation. Unicode defines one with an empty and one with a filled centre, so fonts can draw them differently."
     },
     {
       "ayah": "15:7",
       "tanzil": "0644 064E 0651 0648 0652 0020 0645 064E 0627",
       "reference": "0644 064E 0651 0648 0652 0645 064E 0627",
-      "status": "encoding",
+      "kind": "word-spacing",
+      "status": "explained",
       "reviewedBy": null,
-      "note": "The same letters and marks: two words in Tanzil, one in the reference."
+      "note": "The same letters and marks, but a space only in Tanzil: two words there, one in the reference."
     },
     {
       "ayah": "17:7",
       "tanzil": "0633 064F 064F 0653 0654 06E5 0648",
       "reference": "0633 064F 064F 0654 0648",
-      "status": "encoding",
+      "kind": "font-rendering",
+      "status": "explained",
       "reviewedBy": null,
-      "note": "Tanzil encodes a small waw with a madda before the hamza. The reference text does not, but its font draws both for this word, as does the Complex's page print."
+      "note": "Tanzil has characters for a small waw with a madda before the hamza. The reference text does not, but its font draws both for this word, as does the Complex's page print."
     }
   ],
   "pageDifferences": [

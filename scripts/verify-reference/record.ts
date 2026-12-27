@@ -10,10 +10,18 @@ export interface TextDifference {
   tanzil: string
   reference: string
   /**
-   * "encoding": the same written text in different code points, so it counts as a match.
-   * "needs-review": may be a real difference, so it is left out of the match and reported.
+   * What differs. These are separate properties of a text, and only the first is its encoding.
+   * "code-point": different characters for the same sign.
+   * "word-spacing": the same characters, but a space in only one source.
+   * "font-rendering": signs that are characters in one source, and only drawn by the font in the other.
    */
-  status: 'encoding' | 'needs-review'
+  kind: 'code-point' | 'word-spacing' | 'font-rendering'
+  /**
+   * "explained": judged not to change the wording. Tests accept exactly this difference in exactly this
+   * ayah. It is still reported as a difference, never as a match.
+   * "needs-review": may change the wording, so the words are left out of the comparison and reported.
+   */
+  status: 'explained' | 'needs-review'
   /** A person qualified in Qur'anic orthography who confirmed the status, or null. */
   reviewedBy: string | null
   note: string
@@ -68,7 +76,7 @@ const fromCodePoints = (codes: string) =>
 export const UNRESOLVED = '\uFFFD'
 
 /**
- * Prepares a canonical ayah from either source for comparison. Encoding differences take the
+ * Prepares a canonical ayah from either source for comparison. Explained differences take the
  * reference's form, and unresolved words become a placeholder. Every recorded form must be
  * present exactly once, so a change to it is always an error.
  */
@@ -85,10 +93,10 @@ export function resolveDifferences(
       if (text.split(own).length !== 2) {
         throw new Error(`${ayah}: the recorded ${source} form must occur exactly once`)
       }
-      const resolved = difference.status === 'encoding' ? fromCodePoints(difference.reference) : UNRESOLVED
+      const resolved = difference.status === 'explained' ? fromCodePoints(difference.reference) : UNRESOLVED
       return text.replace(own, resolved)
     }, canonical)
 }
 
 export const unresolvedAyahs = (differences: TextDifference[]) =>
-  differences.filter((difference) => difference.status !== 'encoding').map((difference) => difference.ayah)
+  differences.filter((difference) => difference.status !== 'explained').map((difference) => difference.ayah)
