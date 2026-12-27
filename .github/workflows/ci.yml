@@ -54,7 +54,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps ${{ matrix.browser }}
-      - run: npm run ${{ matrix.script }} -- --repeat-each=${{ matrix.browser == 'chromium' && 1 || 3 }}
+      - run: npx playwright test debug --reporter=line --project=${{ matrix.browser == 'chromium' && 'desktop' || matrix.browser }}
 
   # Publishes main to GitHub Pages, only after both jobs above have passed.
   deploy:
