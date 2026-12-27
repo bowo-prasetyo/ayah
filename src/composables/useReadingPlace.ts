@@ -33,8 +33,11 @@ export function useReadingPlace(surah: () => number, ayah: () => number | null) 
   /** The history entry on screen. None while another one is being opened. */
   let entry: { id: string; surah: number } | null = null
 
-  /** The bottom of the sticky header, where the visible text starts. */
-  const textTop = () => document.querySelector('.site-header')?.getBoundingClientRect().bottom ?? 0
+  /**
+   * The bottom of the sticky header, where the visible text starts. This is its height, because it is always at
+   * the top. Right after a jump, Firefox still gives the old position of the header.
+   */
+  const textTop = () => document.querySelector<HTMLElement>('.site-header')?.offsetHeight ?? 0
 
   /** The first ayah that is at least partly visible. */
   function currentAyah() {

@@ -18,7 +18,7 @@ const barColor = (page: Page) =>
 /** The ayah just below the header, and how far its top is from the header. */
 const topAyah = (page: Page) =>
   page.evaluate(() => {
-    const header = document.querySelector('.site-header')!.getBoundingClientRect().bottom
+    const header = document.querySelector<HTMLElement>('.site-header')!.offsetHeight
     const ayahs = [...document.querySelectorAll('.ayahs li')]
     return ayahs.findIndex((ayah) => ayah.getBoundingClientRect().bottom > header + 1) + 1
   })
