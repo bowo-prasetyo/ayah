@@ -1,5 +1,6 @@
 import { AxeBuilder } from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
+import { goToAyah } from './go-to-ayah.ts'
 
 const openSettings = (page: Page) => page.getByRole('button', { name: 'Display' }).click()
 const background = (page: Page) => page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor)
@@ -145,10 +146,7 @@ test('returns to the place after a reload and after going back', async ({ page }
   await expect.poll(() => topAyah(page)).toBe(100)
 
   // Another link to an ayah still opens that ayah.
-  await page.getByLabel('Ayah', { exact: true }).fill('7')
-  // Firefox scrolls to the field a moment later, and would do so after opening the ayah.
-  await page.waitForTimeout(300)
-  await page.keyboard.press('Enter')
+  await goToAyah(page, 7)
   await expect(page.locator('#ayah-7')).toBeFocused()
   expect(await topAyah(page)).toBe(7)
 })

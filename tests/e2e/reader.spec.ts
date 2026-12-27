@@ -1,5 +1,6 @@
 import { AxeBuilder } from '@axe-core/playwright'
 import { expect, test, type CDPSession, type Page } from '@playwright/test'
+import { goToAyah } from './go-to-ayah.ts'
 import { original } from './original.ts'
 
 /** The Qur'an text on screen, with the basmalah line put back in front of ayah 1. */
@@ -64,8 +65,7 @@ test('opens an address with an ayah, and shows and selects that ayah', async ({ 
 
 test('navigates by surah and ayah with the keyboard', async ({ page }) => {
   await page.goto('./#/2')
-  await page.getByLabel('Ayah', { exact: true }).fill('282')
-  await page.keyboard.press('Enter')
+  await goToAyah(page, 282)
   await expect(page).toHaveURL(/#\/2\/282$/)
   await expect(page.locator('#ayah-282')).toBeInViewport()
 
