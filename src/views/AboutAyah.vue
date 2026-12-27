@@ -106,8 +106,14 @@ load()
       <h3>How the text was checked</h3>
       <p>
         The text was compared with the official Hafs text of the King Fahd Complex. Letters, vowels and word boundaries
-        match in all 6,236 ayahs once differences in computer encoding are set aside. Five of these differences were judged
-        one by one, and a qualified reader has not confirmed them yet. Pause marks differ in 326 ayahs.
+        match in 6,231 of the 6,236 ayahs, under general rules for comparing the two. The other five were examined one by one:
+        three use different computer characters for the same sign (2:72, 11:41 and 12:11), one differs in the space between two
+        words (15:7), and one has signs that the Complex's font draws although its text does not contain them (17:7). None of
+        them was judged to change the wording, but a qualified reader has not confirmed this yet. Pause marks differ in 326
+        ayahs.
+      </p>
+      <p>
+        In 2:72 and 12:11, the font draws some marks too close together or on top of each other.
         <a href="https://github.com/bowo-prasetyo/ayah/blob/main/docs/data-sources/textual-verification.md"
           >Read the full comparison</a
         >

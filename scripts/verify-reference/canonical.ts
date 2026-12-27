@@ -1,12 +1,11 @@
 import { createHash } from 'node:crypto'
 
 /**
- * Tanzil and the King Fahd Complex encode the same written text with different Unicode
- * conventions. These functions convert both to one canonical form, for comparison only.
+ * Tanzil and the King Fahd Complex write the same text with different Unicode conventions. These functions convert both to one canonical form, for comparison only.
  * Their output must never be displayed or stored as Qur'an text.
  *
- * Every rule is documented in docs/data-sources/textual-verification.md. A rule may only
- * equate two encodings of the same written sign. Anything else is a known difference.
+ * Every rule is documented in docs/data-sources/textual-verification.md. The table there
+ * says which rules are not about encoding. Anything that no rule covers is a recorded difference.
  */
 
 const LETTER = /[\u0621-\u063A\u0641-\u064A\u0671]/

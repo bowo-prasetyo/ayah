@@ -8,7 +8,7 @@
 **Deployment:** Static website / Progressive Web Application (PWA)  
 **Proposed frontend:** Vue 3 + TypeScript  
 **Application license:** MIT  
-**Version:** 1.0.0  
+**Version:** 1.0.1  
 **Date:** December 2026
 
 ---
@@ -1079,7 +1079,7 @@ Tests must verify:
 - Matching ayah counts per surah in the Uthmani and Simple Clean texts.
 - Coverage of all 604 pages.
 - A declared reading tradition, and a declared source for every classification.
-- Agreement with an independently published text, except for recorded differences. Unresolved differences must be reported as unresolved, never counted as matches.
+- Agreement with an independently published text, except for recorded differences. Unresolved differences must be reported as unresolved. Differences in code points, word spacing and font rendering are recorded as separate kinds, and no recorded difference is counted as a match.
 
 Reproducing the source exactly shows only that the project has not changed it. The Uthmani text is therefore also compared with the King Fahd Complex's official Hafs text. The method, results, and limits are described in [Verification of the Arabic text](../data-sources/textual-verification.md).
 
@@ -1550,7 +1550,7 @@ The following decisions should be established before implementation:
 
 The following questions are still open:
 
-1. Review of the five recorded encoding differences (among them ayah 17:7), the comparison rules, and the drawing of the text in Amiri Quran by someone qualified in Qur'anic orthography.
+1. Review of the five recorded differences (three in code points, 15:7 in word spacing, 17:7 in font rendering), the comparison rules, and the drawing of the text in Amiri Quran by someone qualified in Qur'anic orthography.
 2. Review of a sample of the transcribed translation, against the 1930 book, by someone who knows Pickthall's translation.
 
 **End of Design Document**
