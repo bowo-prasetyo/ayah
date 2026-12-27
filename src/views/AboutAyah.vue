@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, shallowRef } from 'vue'
+import { RouterLink } from 'vue-router'
 import LoadError from '../components/LoadError.vue'
 import { loadMetadata, loadSurah } from '../services/quran-data.ts'
 import type { GeneratedMetadata } from '../types/quran.ts'
@@ -33,13 +34,15 @@ load()
     </p>
     <p>
       It is in early development. Today you can read the complete Arabic text, an English translation if you choose one under
-      “Display”, and search both, online or offline. More translations, bookmarks and private notes are planned.
+      “Display”, and search both, online or offline. You can also bookmark ayahs and write private notes. More
+      translations are planned.
     </p>
 
     <h2>Your privacy</h2>
     <p>
-      Ayah has no accounts, ads or tracking. Your settings and last place are saved only on this device. The website is
-      hosted by GitHub, which may record visits as any web host does.
+      Ayah has no accounts, ads or tracking. Your settings, last place, bookmarks and notes are saved only on this device.
+      Browsers can delete them, so export your <RouterLink to="/notebook">bookmarks and notes</RouterLink> regularly. The
+      website is hosted by GitHub, which may record visits as any web host does.
     </p>
 
     <h2>Offline reading and installation</h2>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, shallowRef, watch } from 'vue'
 import { RouterLink } from 'vue-router'
+import AyahNotes from '../components/AyahNotes.vue'
 import FontError from '../components/FontError.vue'
 import LoadError from '../components/LoadError.vue'
 import SurahNavigation from '../components/SurahNavigation.vue'
@@ -165,13 +166,15 @@ watch([() => props.ayah, status], showAyah)
           <span class="ayah-end" aria-hidden="true">&nbsp;{{ `\u06DD${arabicNumber(index + 1)}` }}</span>
         </p>
         <p v-if="translation" class="translation" lang="en" data-translation-text>{{ translation.ayahs[index] }}</p>
-        <RouterLink
-          class="ayah-link"
-          :to="{ name: 'reader', params: { surah, ayah: index + 1 } }"
-          :aria-label="`Ayah ${surah}:${index + 1}`"
-        >
-          {{ surah }}:{{ index + 1 }}
-        </RouterLink>
+        <AyahNotes :surah="surah" :ayah="index + 1">
+          <RouterLink
+            class="ayah-link"
+            :to="{ name: 'reader', params: { surah, ayah: index + 1 } }"
+            :aria-label="`Ayah ${surah}:${index + 1}`"
+          >
+            {{ surah }}:{{ index + 1 }}
+          </RouterLink>
+        </AyahNotes>
       </li>
     </ol>
     <nav class="neighbours" aria-label="Previous and next surah">

@@ -137,8 +137,8 @@ test('returns to the place after a reload and after going back', async ({ page }
   await expect(page.locator('#ayah-286')).toBeAttached()
   await expect.poll(() => topAyah(page)).toBe(100)
 
-  await page.getByRole('link', { name: 'About', exact: true }).click()
-  await expect(page.getByRole('heading', { name: 'About Ayah' })).toBeVisible()
+  await page.getByRole('link', { name: 'Notes', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Bookmarks and notes' })).toBeVisible()
   await page.goBack()
   await expect(page.locator('#ayah-286')).toBeAttached()
   await expect.poll(() => topAyah(page)).toBe(100)

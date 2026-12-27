@@ -1,0 +1,141 @@
+<script setup lang="ts">
+import { computed, ref, shallowRef } from 'vue'
+import { RouterLink } from 'vue-router'
+import LoadError from '../components/LoadError.vue'
+import NotebookImport from '../components/NotebookImport.vue'
+import { inQuranOrder } from '../services/notebook.ts'
+import { loadMetadata } from '../services/quran-data.ts'
+import {
+  checkStorage,
+  deleteNotebook,
+  entries,
+  exportNotebook,
+  lastExport,
+  loadNotebook,
+  notebookStatus,
+  notExportedCount,
+  storageIsPersistent,
+  unsavedDrafts,
+} from '../stores/notebook.ts'
+import type { SurahInfo } from '../types/quran.ts'
+
+const surahs = shallowRef<SurahInfo[]>([])
+const failed = ref(false)
+const message = ref('')
+const error = ref('')
+const confirming = ref(false)
+
+const sorted = computed(() => [...entries.values()].sort(inQuranOrder))
+const bookmarkCount = computed(() => sorted.value.filter((entry) => entry.bookmarkedAt).length)
+const noteCount = computed(() => sorted.value.filter((entry) => entry.note).length)
+const date = (time: string) => new Date(time).toLocaleDateString('en', { dateStyle: 'medium' })
+const linkTo = (surah: number | string, ayah: number | string) => ({ name: 'reader', params: { surah, ayah } })
+const name = (surah: number | string) => surahs.value[Number(surah) - 1]!.transliteration
+
+async function load() {
+  failed.value = false
+  try {
+    surahs.value = (await loadMetadata()).surahs
+  } catch {
+    failed.value = true
+  }
+}
+
+async function save() {
+  message.value = error.value = ''
+  try {
+    await exportNotebook()
+    message.value = 'The file was handed to your browser. Check that it is in your downloads, and keep a copy in a safe place.'
+  } catch {
+    error.value = 'The notebook could not be read from this device, so nothing was exported.'
+  }
+}
+
+async function deleteAll() {
+  message.value = error.value = ''
+  confirming.value = false
+  try {
+    await deleteNotebook()
+    message.value = 'All bookmarks and notes were deleted.'
+  } catch {
+    error.value = 'The notebook could not be deleted.'
+  }
+}
+
+document.title = 'Bookmarks and notes · Ayah'
+load()
+checkStorage()
+</script>
+
+<template>
+  <h1>Bookmarks and notes</h1>
+  <LoadError v-if="failed" @retry="load" />
+  <div v-else-if="notebookStatus === 'unavailable'" class="message" role="alert">
+    <p>This browser does not let Ayah read its storage, for example in a private window. Bookmarks and notes cannot be used.</p>
+    <button type="button" @click="loadNotebook">Try again</button>
+  </div>
+  <p v-else-if="notebookStatus === 'loading' || surahs.length === 0" class="message">Loading…</p>
+  <template v-else>
+    <p>
+      Only you can read them: they are saved in this browser, on this device, and are never sent anywhere. That also means
+      that nobody else has a copy.
+    </p>
+    <div v-if="unsavedDrafts.length > 0" class="message">
+      <p>Not saved yet:</p>
+      <ul>
+        <li v-for="key in unsavedDrafts" :key="key">
+          <RouterLink :to="linkTo(key.split(':')[0]!, key.split(':')[1]!)">
+            My note on {{ name(key.split(':')[0]!) }} {{ key }}
+          </RouterLink>
+        </li>
+      </ul>
+    </div>
+
+    <p v-if="entries.size === 0">Nothing is saved yet. Below every ayah, you can add a bookmark or write a note.</p>
+    <template v-else>
+      <p class="notebook-count">
+        {{ bookmarkCount }} {{ bookmarkCount === 1 ? 'bookmark' : 'bookmarks' }}, {{ noteCount }}
+        {{ noteCount === 1 ? 'note' : 'notes' }}
+      </p>
+      <ol class="notebook">
+        <li v-for="entry in sorted" :key="`${entry.surah}:${entry.ayah}`">
+          <RouterLink :to="linkTo(entry.surah, entry.ayah)">{{ name(entry.surah) }} {{ entry.surah }}:{{ entry.ayah }}</RouterLink>
+          <span v-if="entry.bookmarkedAt" class="bookmarked"><span aria-hidden="true">★</span> Bookmarked</span>
+          <div v-if="entry.note" class="note">
+            <p class="note-text" dir="auto">{{ entry.note }}</p>
+          </div>
+        </li>
+      </ol>
+    </template>
+
+    <h2>Keep a copy</h2>
+    <p>
+      Browsers can delete what a website has saved, for example when the device is full or after a long time without a visit.
+      Export your notebook regularly. You can import the file here again, or on another device. Anyone who has the file can
+      read your notes.
+    </p>
+    <p v-if="entries.size > 0">
+      <strong v-if="notExportedCount > 0">
+        {{ notExportedCount === 1 ? '1 ayah has' : `${notExportedCount} ayahs have` }} bookmarks or notes that are not in an
+        exported file.
+      </strong>
+      <template v-if="lastExport"> Last export: {{ date(lastExport) }}.</template>
+      <template v-if="storageIsPersistent === true"> This browser has agreed not to delete your notebook on its own.</template>
+      <template v-else-if="storageIsPersistent === false"> This browser has not agreed to keep your notebook permanently.</template>
+    </p>
+    <div class="choices">
+      <button v-if="entries.size > 0" type="button" @click="save">Export to a file</button>
+      <NotebookImport @imported="message = $event" />
+      <button v-if="entries.size > 0 && !confirming" type="button" @click="confirming = true">Delete everything</button>
+    </div>
+    <div v-if="confirming" class="message" role="alert">
+      <p>Delete all bookmarks and notes on this device? This cannot be undone. Exported files are not deleted.</p>
+      <div class="choices">
+        <button type="button" @click="confirming = false">Keep them</button>
+        <button type="button" @click="deleteAll">Delete all bookmarks and notes</button>
+      </div>
+    </div>
+    <p role="status">{{ message }}</p>
+    <p v-if="error" class="message" role="alert">{{ error }}</p>
+  </template>
+</template>

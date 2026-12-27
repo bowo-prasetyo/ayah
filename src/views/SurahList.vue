@@ -4,6 +4,7 @@ import { RouterLink } from 'vue-router'
 import LoadError from '../components/LoadError.vue'
 import { loadMetadata } from '../services/quran-data.ts'
 import { filterSurahs } from '../services/surah-text.ts'
+import { isExportDue, notebookStatus } from '../stores/notebook.ts'
 import { position } from '../stores/preferences.ts'
 import type { SurahInfo } from '../types/quran.ts'
 
@@ -42,6 +43,10 @@ load()
     >
       <span>Continue reading</span> {{ lastRead.surah.transliteration }}, ayah {{ lastRead.ayah }}
     </RouterLink>
+    <p v-if="notebookStatus === 'ready' && isExportDue()" class="message">
+      Some of your bookmarks or notes have no copy yet. <RouterLink to="/notebook">Export them to a file</RouterLink>, because
+      browsers can delete what they save.
+    </p>
     <label class="filter">
       <span>Find a surah by name or number</span>
       <input v-model="query" type="search" autocomplete="off" />
