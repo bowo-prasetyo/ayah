@@ -33,9 +33,9 @@ describe('comparison with the King Fahd Complex text', () => {
     expect(different).toEqual([])
   })
 
-  // Update this list only when a qualified reader has settled a difference, or found a new one.
-  it('has exactly one unresolved ayah: 17:7', () => {
-    expect(unresolvedAyahs(record.textDifferences)).toEqual(['17:7'])
+  // Add an ayah here only together with its entry in the record and in textual-verification.md.
+  it('has no unresolved ayah', () => {
+    expect(unresolvedAyahs(record.textDifferences)).toEqual([])
   })
 
   it('has the same page starts, except for recorded differences', () => {

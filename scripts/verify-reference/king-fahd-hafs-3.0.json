@@ -25,7 +25,7 @@
     "9043b9a93df26ad2fd47070e9ac5f46b352d92fdedf7529d402dd048aa83ca9b",
     "3a07fcd034b7988371122f1986d6de36adbe029493714b2379f2f788f5e2d729",
     "b658fc66a122f2cbd459c513763411093f0975065f6bcd9993e4fd904942bfbd",
-    "dc1fdaf9e2a82652542e5008beddb0546786427e70ea5ceb5b0dd21412e34a39",
+    "96ff74e017cf6e937e42e4fb15a71b62bde5cbf1899e1e76ca9af4213bea3ca0",
     "a99cc294641f188f07db88324ebe64d25d9eea1d0af43b1a011b0101153b8fc7",
     "8657f400c934ec5f56dc7f54ab7d64213a3091eddf84938fa30a869e9e52a33f",
     "f342b761cd2e2ab2f2aec5bc5c02b3f4f5dbb97a117e7abf0ab5f7b3de906c77",
@@ -162,9 +162,9 @@
       "ayah": "17:7",
       "tanzil": "0633 064F 064F 0653 0654 06E5 0648",
       "reference": "0633 064F 064F 0654 0648",
-      "status": "needs-review",
+      "status": "encoding",
       "reviewedBy": null,
-      "note": "Tanzil writes a small waw with a madda before the hamza. The reference text does not."
+      "note": "Tanzil encodes a small waw with a madda before the hamza. The reference text does not, but its font draws both for this word, as does the Complex's page print."
     }
   ],
   "pageDifferences": [

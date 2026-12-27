@@ -8,7 +8,7 @@
 **Deployment:** Static website / Progressive Web Application (PWA)  
 **Proposed frontend:** Vue 3 + TypeScript  
 **Application license:** MIT  
-**Version:** 0.8.1  
+**Version:** 0.8.2  
 **Date:** December 2026
 
 ---
@@ -1489,7 +1489,7 @@ The following decisions should be established before implementation:
 The following questions are still open:
 
 1. Which printing of the Medina Mushaf page numbers should follow.
-2. Review of ayah 17:7, the four recorded encoding differences, the comparison rules, and the drawing of the text in Amiri Quran by someone qualified in Qur'anic orthography.
+2. Review of the five recorded encoding differences (among them ayah 17:7), the comparison rules, and the drawing of the text in Amiri Quran by someone qualified in Qur'anic orthography.
 3. Review of a sample of the transcribed translation, against the 1930 book, by someone who knows Pickthall's translation.
 
 **End of Design Document**
