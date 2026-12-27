@@ -9,6 +9,7 @@ const metadata = shallowRef<GeneratedMetadata | null>(null)
 const notice = ref('')
 const failed = ref(false)
 const base = import.meta.env.BASE_URL
+const host = location.host
 
 async function load() {
   failed.value = false
@@ -41,8 +42,9 @@ load()
     <h2>Your privacy</h2>
     <p>
       Ayah has no accounts, ads or tracking. Your settings, last place, bookmarks and notes are saved only on this device.
-      Browsers can delete them, so export your <RouterLink to="/notebook">bookmarks and notes</RouterLink> regularly. The
-      website is hosted by GitHub, which may record visits as any web host does.
+      They are not encrypted: anyone who can use this browser can read them, and so can other websites published under the same
+      address, {{ host }}. Browsers can delete them, so export your
+      <RouterLink to="/notebook">bookmarks and notes</RouterLink> regularly. The website is hosted by GitHub, which may record visits as any web host does.
     </p>
 
     <h2>Offline reading and installation</h2>

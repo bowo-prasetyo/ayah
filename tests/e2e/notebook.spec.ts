@@ -22,6 +22,10 @@ async function exportFile(page: Page) {
   return readFile(await file.path(), 'utf8')
 }
 
+/** Only the reader can tell whether the file was kept. */
+const confirmExport = (page: Page) => page.getByRole('button', { name: 'Yes, I have it' }).click()
+const warning = (page: Page) => page.getByText('not in an exported file')
+
 const importFile = (page: Page, text: string) =>
   page.locator('input[type=file]').setInputFiles({ name: 'notebook.json', mimeType: 'application/json', buffer: Buffer.from(text) })
 
@@ -90,7 +94,8 @@ test('restores an exported notebook in a new browser profile', async ({ page, br
   await page.getByRole('link', { name: 'Notes', exact: true }).click()
   await expect(page.getByText('2 ayahs have bookmarks or notes that are not in an exported file.')).toBeVisible()
   const text = await exportFile(page)
-  await expect(page.getByText('not in an exported file')).toHaveCount(0)
+  await confirmExport(page)
+  await expect(warning(page)).toHaveCount(0)
 
   const other = await browser.newContext({ baseURL })
   const fresh = await other.newPage()
@@ -102,7 +107,7 @@ test('restores an exported notebook in a new browser profile', async ({ page, br
   await fresh.getByRole('button', { name: 'Add to my notebook' }).click()
   await expect(entries(fresh)).toHaveCount(2)
   // The reader has just used the copy, so there is nothing to remind of.
-  await expect(fresh.getByText('not in an exported file')).toHaveCount(0)
+  await expect(warning(fresh)).toHaveCount(0)
   const again = JSON.parse(await exportFile(fresh))
   expect(again.entries).toEqual(JSON.parse(text).entries)
   await other.close()
@@ -189,6 +194,89 @@ test('follows changes in another tab, and does not overwrite them unseen', async
   await expect(bookmark(page, '112:1')).toHaveAttribute('aria-pressed', 'true')
 })
 
+test('counts a file as a copy only if the reader has it', async ({ page }) => {
+  await page.goto('./#/112')
+  await bookmark(page, '112:1').click()
+  await expect(bookmark(page, '112:1')).toHaveAttribute('aria-pressed', 'true')
+  await page.getByRole('link', { name: 'Notes', exact: true }).click()
+  await expect(warning(page)).toBeVisible()
+  const download = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Export to a file' }).click()
+  await (await download).cancel()
+  await page.getByRole('button', { name: 'No', exact: true }).click()
+  await expect(warning(page)).toBeVisible()
+
+  await exportFile(page)
+  await expect(warning(page)).toBeVisible()
+  await page.reload()
+  await expect(warning(page)).toBeVisible()
+
+  await exportFile(page)
+  await confirmExport(page)
+  await expect(warning(page)).toHaveCount(0)
+  await page.reload()
+  await expect(entries(page)).toHaveCount(1)
+  await expect(warning(page)).toHaveCount(0)
+})
+
+test('does not count what another tab saves during an export as copied', async ({ page, context }) => {
+  await page.goto('./#/112')
+  await bookmark(page, '112:1').click()
+  await expect(bookmark(page, '112:1')).toHaveAttribute('aria-pressed', 'true')
+  const other = await context.newPage()
+  await other.goto('./#/112')
+  await expect(bookmark(other, '112:1')).toHaveAttribute('aria-pressed', 'true')
+  await page.getByRole('link', { name: 'Notes', exact: true }).click()
+
+  // Holds the export between reading the notebook and writing the file.
+  await page.evaluate(() => {
+    const { transaction } = IDBDatabase.prototype
+    IDBDatabase.prototype.transaction = function (...args) {
+      IDBDatabase.prototype.transaction = transaction
+      const held = transaction.apply(this, args)
+      held.addEventListener('complete', () => {
+        const end = performance.now() + 2000
+        while (performance.now() < end);
+      })
+      return held
+    }
+    const buttons = [...document.querySelectorAll('button')]
+    buttons.find((button) => button.textContent === 'Export to a file')!.click()
+  })
+  const download = page.waitForEvent('download')
+  await other.waitForTimeout(300)
+  await bookmark(other, '112:4').click()
+  const file = JSON.parse(await readFile(await (await download).path(), 'utf8'))
+  expect(file.entries).toHaveLength(1)
+  await confirmExport(page)
+  await expect(entries(page)).toHaveCount(2)
+  await expect(page.getByText('1 ayah has bookmarks or notes that are not in an exported file.')).toBeVisible()
+})
+
+test('notices a change after an export, also when the clock was set back', async ({ page }) => {
+  await page.clock.setFixedTime('2026-03-02T12:00:00Z')
+  await page.goto('./#/112')
+  await bookmark(page, '112:1').click()
+  await expect(bookmark(page, '112:1')).toHaveAttribute('aria-pressed', 'true')
+  await page.getByRole('link', { name: 'Notes', exact: true }).click()
+  await exportFile(page)
+  await confirmExport(page)
+  await expect(warning(page)).toHaveCount(0)
+  await page.clock.setFixedTime('2026-03-01T12:00:00Z')
+  await page.goto('./#/112')
+  await writeNote(page, '112:1', 'later')
+  await page.getByRole('link', { name: 'Notes', exact: true }).click()
+  await expect(warning(page)).toBeVisible()
+})
+
+test('tells who can read the notebook', async ({ page, baseURL }) => {
+  for (const address of ['./#/notebook', './#/about']) {
+    await page.goto(address)
+    await expect(page.locator('main')).toContainText('They are not encrypted: anyone who can use this browser can read them')
+    await expect(page.locator('main')).toContainText(`published under the same address, ${new URL(baseURL!).host}.`)
+  }
+})
+
 test('keeps the ayah that is being read in place when another tab adds a note above it', async ({ page, context }) => {
   await page.goto('./#/2/100')
   await expect(page.locator('#ayah-100')).toBeFocused()
@@ -229,6 +317,11 @@ test('reminds the reader to export after a week', async ({ page }) => {
   await page.reload()
   await reminder.click()
   await exportFile(page)
+  // Not answered, so still without a copy.
+  await page.goto('./#/')
+  await reminder.click()
+  await exportFile(page)
+  await confirmExport(page)
   await page.goto('./#/')
   await expect(page.locator('.surahs li')).toHaveCount(114)
   await expect(reminder).toHaveCount(0)

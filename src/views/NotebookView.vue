@@ -7,13 +7,14 @@ import { inQuranOrder } from '../services/notebook.ts'
 import { loadMetadata } from '../services/quran-data.ts'
 import {
   checkStorage,
+  confirmCopy,
+  copy,
   deleteNotebook,
   entries,
   exportNotebook,
-  lastExport,
   loadNotebook,
   notebookStatus,
-  notExportedCount,
+  notCopiedCount,
   storageIsPersistent,
   unsavedDrafts,
 } from '../stores/notebook.ts'
@@ -24,6 +25,9 @@ const failed = ref(false)
 const message = ref('')
 const error = ref('')
 const confirming = ref(false)
+/** The file that was offered. Until the reader confirms it, Ayah does not assume that it exists. */
+const offered = shallowRef<Awaited<ReturnType<typeof exportNotebook>> | null>(null)
+const host = location.host
 
 const sorted = computed(() => [...entries.values()].sort(inQuranOrder))
 const bookmarkCount = computed(() => sorted.value.filter((entry) => entry.bookmarkedAt).length)
@@ -43,16 +47,30 @@ async function load() {
 
 async function save() {
   message.value = error.value = ''
+  offered.value = null
   try {
-    await exportNotebook()
-    message.value = 'The file was handed to your browser. Check that it is in your downloads, and keep a copy in a safe place.'
+    offered.value = await exportNotebook()
   } catch {
     error.value = 'The notebook could not be read from this device, so nothing was exported.'
   }
 }
 
+function answer(hasFile: boolean) {
+  if (hasFile) confirmCopy(offered.value!.copy)
+  offered.value = null
+  message.value = hasFile
+    ? 'Thank you. Keep the file in a safe place, best on another device too.'
+    : 'Then your notebook is not counted as exported. You can export it again.'
+}
+
+function onImported(result: string) {
+  message.value = result
+  offered.value = null
+}
+
 async function deleteAll() {
   message.value = error.value = ''
+  offered.value = null
   confirming.value = false
   try {
     await deleteNotebook()
@@ -77,8 +95,9 @@ checkStorage()
   <p v-else-if="notebookStatus === 'loading' || surahs.length === 0" class="message">Loading…</p>
   <template v-else>
     <p>
-      Only you can read them: they are saved in this browser, on this device, and are never sent anywhere. That also means
-      that nobody else has a copy.
+      Your bookmarks and notes are saved in this browser, on this device. Ayah never sends them anywhere. They are not
+      encrypted: anyone who can use this browser can read them, and so can other websites published under the same address,
+      {{ host }}.
     </p>
     <div v-if="unsavedDrafts.length > 0" class="message">
       <p>Not saved yet:</p>
@@ -115,17 +134,17 @@ checkStorage()
       read your notes.
     </p>
     <p v-if="entries.size > 0">
-      <strong v-if="notExportedCount > 0">
-        {{ notExportedCount === 1 ? '1 ayah has' : `${notExportedCount} ayahs have` }} bookmarks or notes that are not in an
+      <strong v-if="notCopiedCount > 0">
+        {{ notCopiedCount === 1 ? '1 ayah has' : `${notCopiedCount} ayahs have` }} bookmarks or notes that are not in an
         exported file.
       </strong>
-      <template v-if="lastExport"> Last export: {{ date(lastExport) }}.</template>
+      <template v-if="copy.exportedAt"> Last export: {{ date(copy.exportedAt) }}.</template>
       <template v-if="storageIsPersistent === true"> This browser has agreed not to delete your notebook on its own.</template>
       <template v-else-if="storageIsPersistent === false"> This browser has not agreed to keep your notebook permanently.</template>
     </p>
     <div class="choices">
       <button v-if="entries.size > 0" type="button" @click="save">Export to a file</button>
-      <NotebookImport @imported="message = $event" />
+      <NotebookImport @imported="onImported" />
       <button v-if="entries.size > 0 && !confirming" type="button" @click="confirming = true">Delete everything</button>
     </div>
     <div v-if="confirming" class="message" role="alert">
@@ -133,6 +152,16 @@ checkStorage()
       <div class="choices">
         <button type="button" @click="confirming = false">Keep them</button>
         <button type="button" @click="deleteAll">Delete all bookmarks and notes</button>
+      </div>
+    </div>
+    <div v-if="offered" class="message">
+      <p role="status">
+        Do you have the file “{{ offered.name }}”, for example in your downloads? Your browser does not tell Ayah whether it was
+        saved.
+      </p>
+      <div class="choices">
+        <button type="button" @click="answer(true)">Yes, I have it</button>
+        <button type="button" @click="answer(false)">No</button>
       </div>
     </div>
     <p role="status">{{ message }}</p>

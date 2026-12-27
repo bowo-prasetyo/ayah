@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { compareNotebooks, keyOf, mergeEntry, NotebookFileError, readNotebook, writeNotebook, type Entry } from '../../src/services/notebook.ts'
+import { compareNotebooks, copyOf, isCopied, keyOf, mergeEntry, NotebookFileError, readNotebook, writeNotebook, type Entry } from '../../src/services/notebook.ts'
 import type { GeneratedMetadata } from '../../src/types/quran.ts'
 
 const metadata = join(import.meta.dirname, '../../public/data/quran/metadata.json')
@@ -56,6 +56,19 @@ describe('export file', () => {
   ])('is refused as a whole: %s', (_, text, reason) => {
     expect(() => readNotebook(text, surahs)).toThrow(NotebookFileError)
     expect(() => readNotebook(text, surahs)).toThrow(reason)
+  })
+})
+
+describe('copy', () => {
+  it('counts an entry as copied only while it is the same as in the file', () => {
+    const saved = entry(1, 1, 'text')
+    const copy = copyOf([saved], T1)
+    expect(isCopied({ ...saved }, copy)).toBe(true)
+    // Same dates, or older ones: only the content decides.
+    expect(isCopied({ ...saved, note: 'text.' }, copy)).toBe(false)
+    expect(isCopied({ ...saved, noteUpdatedAt: '2020-01-01T00:00:00.000Z' }, copy)).toBe(false)
+    expect(isCopied({ ...saved, bookmarkedAt: null }, copy)).toBe(false)
+    expect(isCopied({ ...saved, ayah: 2 }, copy)).toBe(false)
   })
 })
 

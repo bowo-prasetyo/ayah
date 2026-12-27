@@ -25,6 +25,32 @@ export const keyOf = ({ surah, ayah }: AyahRef) => `${surah}:${ayah}`
 export const isEmpty = ({ bookmarkedAt, note }: Entry) => bookmarkedAt === null && note === ''
 export const inQuranOrder = (a: AyahRef, b: AyahRef) => a.surah - b.surah || a.ayah - b.ayah
 
+/** Changes whenever the entry does. FNV-1a over everything in it: short, and only to notice a difference. */
+export function fingerprint({ bookmarkedAt, note, noteUpdatedAt }: Entry): number {
+  let hash = 0x811c9dc5
+  for (const byte of new TextEncoder().encode(JSON.stringify([bookmarkedAt, note, noteUpdatedAt]))) {
+    hash = Math.imul(hash ^ byte, 0x01000193)
+  }
+  return hash >>> 0
+}
+
+/**
+ * What the reader has in a file outside the browser. It lists the content rather than only the time
+ * of the export: an entry can be saved during an export, and clocks can be set back.
+ */
+export interface Copy {
+  exportedAt: string | null
+  /** The fingerprint of every entry in the file, by "surah:ayah". */
+  entries: Record<string, number>
+}
+
+export const copyOf = (entries: Iterable<Entry>, exportedAt: string | null): Copy => ({
+  exportedAt,
+  entries: Object.fromEntries([...entries].map((entry) => [keyOf(entry), fingerprint(entry)])),
+})
+
+export const isCopied = (entry: Entry, copy: Copy) => copy.entries[keyOf(entry)] === fingerprint(entry)
+
 /** The content of an export file. */
 export const writeNotebook = (entries: Iterable<Entry>, now: Date) =>
   `${JSON.stringify(
