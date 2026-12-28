@@ -294,7 +294,7 @@ test('has room for every mark between lines, and for every word on a narrow scre
   )
   for (const { ayahs } of surahs) {
     for (const [index, text] of ayahs.entries()) {
-      const parts = text.split(' ')
+      const parts = text.split(/ (?![\u06D6-\u06DC\u06E9](?: |$))/) // a word stays with the signs after it
       const number = String(index + 1).replace(/\d/g, (digit) => String.fromCharCode(0x660 + Number(digit)))
       parts.push(`${parts.pop()}\u00A0\u06DD${number}`) // the end-of-ayah sign stays with the last word
       parts.forEach((word) => words.add(word))
@@ -306,20 +306,21 @@ test('has room for every mark between lines, and for every word on a narrow scre
   await page.goto('./#/2')
   await expect(page.locator('[data-ayah-text]')).toHaveCount(286)
   const measured = await page.evaluate((list) => document.fonts.ready.then(() => {
+    const paragraph = document.querySelector('.ayahs .quran')!
+    const style = getComputedStyle(paragraph)
+    const em = parseFloat(style.fontSize)
+    const wordSpacing = parseFloat(style.wordSpacing) / em
     const context = document.createElement('canvas').getContext('2d')!
     context.font = '1000px "Scheherazade New"'
     const largest = { above: 0, below: 0, width: 0 }
     for (const word of list) {
       const size = context.measureText(word)
+      const spaces = word.split(/[ \u00A0]/).length - 1
       largest.above = Math.max(largest.above, size.actualBoundingBoxAscent / 1000)
       largest.below = Math.max(largest.below, size.actualBoundingBoxDescent / 1000)
-      largest.width = Math.max(largest.width, size.width / 1000)
+      largest.width = Math.max(largest.width, size.width / 1000 + spaces * wordSpacing)
     }
-    const paragraph = document.querySelector('.ayahs .quran')!
-    const { fontSize, lineHeight, wordSpacing } = getComputedStyle(paragraph)
-    const em = parseFloat(fontSize)
-    largest.width += parseFloat(wordSpacing) / em // of the space before the end-of-ayah sign
-    return { ...largest, lineSpacing: parseFloat(lineHeight) / em, available: paragraph.clientWidth / em }
+    return { ...largest, lineSpacing: parseFloat(style.lineHeight) / em, available: paragraph.clientWidth / em }
   }), [...words])
 
   // The marks were really measured. The WebKit of these tests runs on Linux, where it draws marks that stand on other
@@ -327,6 +328,38 @@ test('has room for every mark between lines, and for every word on a narrow scre
   expect(measured.above).toBeGreaterThan(project.name === 'webkit-phone' ? 1.2 : 1.5)
   expect(measured.above + measured.below).toBeLessThanOrEqual(measured.lineSpacing)
   expect(measured.width).toBeLessThanOrEqual(measured.available)
+})
+
+test('never begins a line with a pause sign', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('./#/2')
+  await expect(page.locator('[data-ayah-text]')).toHaveCount(286)
+  const signs = await page.evaluate(() => {
+    const found = { all: 0, apart: 0 }
+    for (const ayah of document.querySelectorAll('[data-ayah-text]')) {
+      const nodes = document.createTreeWalker(ayah, NodeFilter.SHOW_TEXT)
+      const characters: { node: Node; index: number; character: string }[] = []
+      while (nodes.nextNode()) {
+        const node = nodes.currentNode as Text
+        for (let index = 0; index < node.length; index++) characters.push({ node, index, character: node.data[index]! })
+      }
+      const middle = ({ node, index }: { node: Node; index: number }) => {
+        const range = document.createRange()
+        range.setStart(node, index)
+        range.setEnd(node, index + 1)
+        const { top, bottom } = range.getBoundingClientRect()
+        return (top + bottom) / 2
+      }
+      characters.forEach((sign, position) => {
+        if (!/[\u06D6-\u06DB]/.test(sign.character)) return
+        found.all++
+        // The character before the space is the end of the word.
+        if (Math.abs(middle(sign) - middle(characters[position - 2]!)) > 20) found.apart++
+      })
+    }
+    return found
+  })
+  expect(signs).toEqual({ all: 471, apart: 0 })
 })
 
 test('puts a kasra below a doubled letter, but not onto the tail of the next letter', async ({ page }) => {
