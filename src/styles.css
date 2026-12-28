@@ -365,6 +365,7 @@ main :is(li, a, button, input, select) {
   display: grid;
   place-items: center;
   min-width: 5.5rem;
+  text-align: center;
   min-height: 2.75rem;
   padding-inline: 1rem;
   border: 1px solid var(--accent);
@@ -626,6 +627,25 @@ main :is(li, a, button, input, select) {
 
 .choices + .notebook {
   margin-top: 1rem;
+}
+
+.journal-day h2 {
+  margin: 1.5rem 0 0.5rem;
+  font-size: 1.125rem;
+}
+
+.journal-day .note button {
+  margin-top: 0.75rem;
+}
+
+.note [type='date'] {
+  display: block;
+  max-width: 100%;
+  margin-bottom: 0.75rem;
+}
+
+.note > .message {
+  margin-block: 0 0.75rem;
 }
 
 .notebook-count {

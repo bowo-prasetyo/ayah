@@ -1,5 +1,5 @@
-import { computed, reactive, ref, shallowReactive, shallowRef, watch } from 'vue'
-import { changeEntries, deleteAll, readAll } from '../services/notebook-db.ts'
+import { computed, ref, shallowReactive, shallowRef } from 'vue'
+import { changeNotebook, deleteAll, readAll, type Changes } from '../services/notebook-db.ts'
 import {
   complete,
   copyOf,
@@ -8,57 +8,58 @@ import {
   keyOf,
   listCollections,
   mergeEntry,
+  mergeJournal,
   nameKey,
   withCollection,
   withRenamed,
   writeNotebook,
   type Copy,
   type Entry,
+  type JournalEntry,
+  type Notebook,
   type NoteChoice,
 } from '../services/notebook.ts'
 import type { AyahRef } from '../types/quran.ts'
+import { keepDrafts } from './drafts.ts'
 
 const COPY_KEY = 'ayah:notebook-copy'
-const DRAFTS_KEY = 'ayah:drafts'
 const WEEK = 7 * 24 * 3_600_000
 
-/** Everything in the notebook, by "surah:ayah". Only the functions below change it. */
+/** What the reader has added to ayahs, by "surah:ayah". Only the functions below change it. */
 export const entries = shallowReactive(new Map<string, Entry>())
+/** The study journal, by ID. */
+export const journal = shallowReactive(new Map<string, JournalEntry>())
 export const notebookStatus = ref<'loading' | 'ready' | 'unavailable'>('loading')
 /** Counts changes that did not happen on this page: loading, and other tabs. */
 export const outsideChanges = ref(0)
 
-/** Notes that are being written. Kept until they are saved or cancelled, also while other pages are open. */
+/** A note that is being written. */
 export interface Draft {
   text: string
   /** The saved note when writing began, to notice that another tab has changed it. */
   base: string
 }
-
-function readDrafts(): [string, Draft][] {
-  try {
-    const saved: unknown = JSON.parse(sessionStorage.getItem(DRAFTS_KEY) ?? '[]')
-    return (saved as [string, Draft][]).filter(
-      ([key, draft]) => /^\d+:\d+$/.test(key) && typeof draft.text === 'string' && typeof draft.base === 'string',
-    )
-  } catch {
-    return []
-  }
-}
-export const drafts = reactive(new Map<string, Draft>(readDrafts()))
+export const drafts = keepDrafts<Draft>('ayah:drafts', /^\d+:\d+$/, ['text', 'base'])
 const isUnsaved = ({ text, base }: Draft) => text.trim() !== base
 export const unsavedDrafts = computed(() => [...drafts].filter(([, draft]) => isUnsaved(draft)).map(([key]) => key))
 
-// Phones often close a page in the background, and load it again later.
-watch(drafts, () => {
-  try {
-    sessionStorage.setItem(DRAFTS_KEY, JSON.stringify([...drafts]))
-  } catch {
-    // Storage can be blocked. The draft is still in memory.
-  }
-})
+/** A journal entry that is being written, by its ID. */
+export interface JournalDraft {
+  day: string
+  text: string
+  /** When the entry was last saved before writing began. Empty for a new one. */
+  base: string
+}
+export const journalDrafts = keepDrafts<JournalDraft>('ayah:journal-drafts', /^[\da-f-]{36}$/, ['day', 'text', 'base'])
+export const unsavedJournalDrafts = computed(() =>
+  [...journalDrafts].filter(([id, { day, text }]) => {
+    const saved = journal.get(id)
+    return saved ? text.trim() !== saved.text || day !== saved.day : text.trim() !== ''
+  }),
+)
+
 window.addEventListener('beforeunload', (event) => {
-  if (unsavedDrafts.value.length > 0) event.preventDefault()
+  if (unsavedDrafts.value.length + unsavedJournalDrafts.value.length > 0) event.preventDefault()
 })
 
 const NO_COPY: Copy = { exportedAt: null, entries: {} }
@@ -85,18 +86,25 @@ function setCopy(value: Copy) {
 }
 
 const notCopied = computed(() => [...entries.values()].filter((entry) => !isCopied(entry, copy.value)))
+const journalNotCopied = computed(() => [...journal.values()].filter((entry) => !isCopied(entry, copy.value)))
 export const notCopiedCount = computed(() => notCopied.value.length)
+export const journalNotCopiedCount = computed(() => journalNotCopied.value.length)
 /** Whether something has been without a copy for a week. Checked when a page opens. */
 export const isExportDue = () =>
-  notCopied.value.some(({ bookmarkedAt, noteUpdatedAt, collectionsUpdatedAt }) =>
+  [
+    ...notCopied.value.flatMap(({ bookmarkedAt, noteUpdatedAt, collectionsUpdatedAt }) => [bookmarkedAt, noteUpdatedAt, collectionsUpdatedAt]),
+    ...journalNotCopied.value.map(({ updatedAt }) => updatedAt),
     // Also if the date is in the future, because the clock was wrong then or is wrong now.
-    [bookmarkedAt, noteUpdatedAt, collectionsUpdatedAt].some((time) => time && Math.abs(Date.now() - Date.parse(time)) > WEEK),
-  )
+  ].some((time) => time && Math.abs(Date.now() - Date.parse(time)) > WEEK)
 
 const channel = 'BroadcastChannel' in window ? new BroadcastChannel('ayah-notebook') : null
 
-function show(changed: Entry[]) {
-  for (const entry of changed) {
+function show(changed: Notebook) {
+  for (const entry of changed.journal) {
+    if (entry.text === '') journal.delete(entry.id)
+    else journal.set(entry.id, entry)
+  }
+  for (const entry of changed.entries) {
     if (isEmpty(entry)) entries.delete(keyOf(entry))
     else entries.set(keyOf(entry), entry)
   }
@@ -107,6 +115,7 @@ export async function loadNotebook() {
     const saved = await readAll()
     outsideChanges.value++
     entries.clear()
+    journal.clear()
     show(saved)
     notebookStatus.value = 'ready'
   } catch {
@@ -131,28 +140,26 @@ export async function checkStorage() {
   storageIsPersistent.value = (await navigator.storage?.persisted?.().catch(() => null)) ?? null
 }
 
-async function save(changes: Parameters<typeof changeEntries>[0]) {
-  const changed = await changeEntries(changes)
+async function save(changes: Changes) {
+  const changed = await changeNotebook(changes)
   show(changed)
   // The first load may have failed, for example because the storage was busy.
   if (notebookStatus.value !== 'ready') await loadNotebook()
   channel?.postMessage(null)
   // Some browsers ask the reader, so only once there is something to protect.
-  if (entries.size > 0) navigator.storage?.persist?.().then(checkStorage, () => {})
+  if (entries.size + journal.size > 0) navigator.storage?.persist?.().then(checkStorage, () => {})
 }
 
 const emptyEntry = ({ surah, ayah }: AyahRef) => complete({ surah, ayah, bookmarkedAt: null, note: '', noteUpdatedAt: null })
 
+const saveEntry = (at: AyahRef, change: (saved: Entry) => Entry) =>
+  save({ entries: [{ ref: at, change: (saved = emptyEntry(at)) => change(saved) }] })
+
 export const setBookmark = (at: AyahRef, bookmarked: boolean) =>
-  save([
-    {
-      ref: at,
-      change: (saved = emptyEntry(at)) => ({
-        ...saved,
-        bookmarkedAt: bookmarked ? (saved.bookmarkedAt ?? new Date().toISOString()) : null,
-      }),
-    },
-  ])
+  saveEntry(at, (saved) => ({
+    ...saved,
+    bookmarkedAt: bookmarked ? (saved.bookmarkedAt ?? new Date().toISOString()) : null,
+  }))
 
 /** The note was changed in another tab while it was being written here. */
 export class NoteChangedError extends Error {
@@ -165,29 +172,51 @@ export class NoteChangedError extends Error {
 
 /** Saves a note, or deletes it if the text is empty. */
 export const setNote = (at: AyahRef, text: string, base: string) =>
-  save([
-    {
-      ref: at,
-      change: (saved = emptyEntry(at)) => {
-        const note = text.trim()
-        if (saved.note !== base && saved.note !== note) throw new NoteChangedError(saved.note)
-        if (saved.note === note) return saved
-        return { ...saved, note, noteUpdatedAt: note === '' ? null : new Date().toISOString() }
+  saveEntry(at, (saved) => {
+    const note = text.trim()
+    if (saved.note !== base && saved.note !== note) throw new NoteChangedError(saved.note)
+    if (saved.note === note) return saved
+    return { ...saved, note, noteUpdatedAt: note === '' ? null : new Date().toISOString() }
+  })
+
+/** A journal entry was changed in another tab while it was being written here. */
+export class JournalChangedError extends Error {
+  /** Undefined if it was deleted. */
+  readonly current: JournalEntry | undefined
+  constructor(current: JournalEntry | undefined) {
+    super('The journal entry has changed')
+    this.current = current
+  }
+}
+
+/** Saves a journal entry, or deletes it if the text is empty. */
+export const setJournalEntry = (id: string, { day, text, base }: JournalDraft) =>
+  save({
+    journal: [
+      {
+        id,
+        change: (saved) => {
+          const trimmed = text.trim()
+          if (saved?.text === trimmed && saved.day === day) return saved
+          if ((saved?.updatedAt ?? '') !== base && !(trimmed === '' && !saved)) throw new JournalChangedError(saved)
+          const now = new Date().toISOString()
+          return { id, day, text: trimmed, createdAt: saved?.createdAt ?? now, updatedAt: now }
+        },
       },
-    },
-  ])
+    ],
+  })
 
 export const collections = computed(() => listCollections(entries.values()))
 /** The collection with this name, also if it is written with other capital letters. */
 export const findCollection = (name: string) => collections.value.find((known) => nameKey(known.name) === nameKey(name))
 
 export const setCollection = (at: AyahRef, name: string, included: boolean) =>
-  save([{ ref: at, change: (saved = emptyEntry(at)) => withCollection(saved, findCollection(name)?.name ?? name, included, new Date()) }])
+  saveEntry(at, (saved) => withCollection(saved, findCollection(name)?.name ?? name, included, new Date()))
 
 /** Changes every ayah of a collection, all or none. */
 function changeCollection(name: string, change: (entry: Entry) => Entry) {
   const inside = [...entries.values()].filter((entry) => entry.collections.some((other) => nameKey(other) === nameKey(name)))
-  return save(inside.map((at) => ({ ref: at, change: (saved = emptyEntry(at)) => change(saved) })))
+  return save({ entries: inside.map((at) => ({ ref: at, change: (saved = emptyEntry(at)) => change(saved) })) })
 }
 export const renameCollection = (from: string, to: string) =>
   changeCollection(from, (entry) => withRenamed(entry, from, to, new Date()))
@@ -195,18 +224,24 @@ export const deleteCollection = (name: string) =>
   changeCollection(name, (entry) => withCollection(entry, name, false, new Date()))
 
 /** Adds the entries of a file, all or none. */
-export async function importEntries(file: { exportedAt: string; entries: Entry[] }, choice: NoteChoice) {
+export async function importNotebook(file: Notebook & { exportedAt: string }, choice: NoteChoice) {
   const now = new Date()
   const { exportedAt } = file
   // A collection has one spelling: the one on this device, or else the first in the file.
   const known = listCollections([...entries.values(), ...file.entries])
   const spelling = (name: string) => known.find((other) => nameKey(other.name) === nameKey(name))!.name
   const imported = file.entries.map((entry) => ({ ...entry, collections: entry.collections.map(spelling) }))
-  const wasEmpty = entries.size === 0
-  const inFile = copyOf(imported, wasEmpty ? exportedAt : copy.value.exportedAt)
-  await save(imported.map((theirs) => ({ ref: theirs, change: (mine) => mergeEntry(mine, theirs, choice, now) })))
+  const wasEmpty = entries.size + journal.size === 0
+  const inFile = copyOf({ entries: imported, journal: file.journal }, wasEmpty ? exportedAt : copy.value.exportedAt)
+  await save({
+    entries: imported.map((theirs) => ({ ref: theirs, change: (mine) => mergeEntry(mine, theirs, choice, now) })),
+    journal: file.journal.map((theirs) => ({ id: theirs.id, change: (mine) => mergeJournal(mine, theirs, choice, now) })),
+  })
   // The reader has this file, so it is a copy of the entries that are now the same as in it.
-  const same = imported.map((theirs) => entries.get(keyOf(theirs))).filter((entry) => entry && isCopied(entry, inFile)) as Entry[]
+  const same = {
+    entries: [...entries.values()].filter((entry) => isCopied(entry, inFile)),
+    journal: [...journal.values()].filter((entry) => isCopied(entry, inFile)),
+  }
   setCopy({ ...inFile, entries: { ...copy.value.entries, ...copyOf(same, null).entries } })
 }
 
@@ -237,7 +272,9 @@ export function confirmCopy(exported: Copy) {
 export async function deleteNotebook() {
   await deleteAll()
   entries.clear()
+  journal.clear()
   drafts.clear()
+  journalDrafts.clear()
   setCopy(NO_COPY)
   channel?.postMessage(null)
 }

@@ -54,7 +54,7 @@ load()
     </RouterLink>
     <p><RouterLink to="/history">Reading history</RouterLink></p>
     <p v-if="notebookStatus === 'ready' && isExportDue()" class="message">
-      Some of your bookmarks, notes or collections have no copy yet. <RouterLink to="/notebook">Export them to a file</RouterLink>, because
+      Some of your bookmarks, notes, collections or journal entries have no copy yet. <RouterLink to="/notebook">Export them to a file</RouterLink>, because
       browsers can delete what they save.
     </p>
     <div class="finders">

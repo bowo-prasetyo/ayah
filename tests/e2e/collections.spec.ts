@@ -104,7 +104,7 @@ test('keeps collections in an export, and adds those of a file', async ({ page, 
   await page.goto('./#/112')
   await collect(page, '112:1', 'Prayer')
   await openNotebook(page)
-  await expect(page.getByText('1 ayah has bookmarks, notes or collections that are not in an exported file.')).toBeVisible()
+  await expect(page.getByText('Not in an exported file yet: 1 ayah.')).toBeVisible()
   const download = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Export to a file' }).click()
   const buffer = await readFile(await (await download).path())

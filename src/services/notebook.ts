@@ -17,20 +17,44 @@ export interface Entry extends AyahRef {
 export type SavedEntry = Omit<Entry, 'collections' | 'collectionsUpdatedAt'> & Partial<Entry>
 export const complete = (saved: SavedEntry): Entry => ({ collections: [], collectionsUpdatedAt: null, ...saved })
 
-/** What to do where the notebook and the file have different notes for the same ayah. */
+/** A text in the study journal. An entry without a text does not exist. */
+export interface JournalEntry {
+  /** Random. It keeps an entry the same one when its text or day changes, also in another browser. */
+  id: string
+  /** The day that the reader gave it, as YYYY-MM-DD. */
+  day: string
+  text: string
+  /** ISO 8601, UTC. */
+  createdAt: string
+  updatedAt: string
+}
+
+/** Everything that an export contains. */
+export interface Notebook {
+  entries: Entry[]
+  journal: JournalEntry[]
+}
+
+/** What to do where the notebook and the file have different texts for the same ayah or journal entry. */
 export type NoteChoice = 'both' | 'mine' | 'file'
 
 const FORMAT = 'ayah-notebook'
-/** Version 2 added collections. */
-const VERSION = 2
+/** Version 2 added collections, and version 3 the journal. */
+const VERSION = 3
 /** Far more than a notebook needs. Protects against choosing a wrong, very large file. */
 export const MAX_FILE_SIZE = 50_000_000
 const ENTRY_FIELDS = ['surah', 'ayah', 'bookmarkedAt', 'note', 'noteUpdatedAt', 'collections', 'collectionsUpdatedAt']
-const FILE_FIELDS = ['format', 'version', 'exportedAt', 'ayahNumbering', 'entries']
+const FILE_FIELDS = ['format', 'version', 'exportedAt', 'ayahNumbering', 'entries', 'journal']
+const JOURNAL_FIELDS = ['id', 'day', 'text', 'createdAt', 'updatedAt']
 /** The numbering that surah and ayah numbers in the file refer to. */
 const NUMBERING = 'Kufan (6,236 ayahs)'
 
 export const keyOf = ({ surah, ayah }: AyahRef) => `${surah}:${ayah}`
+/** Entries on ayahs and in the journal share one record of copies, so their keys must differ. */
+const copyKey = (item: Entry | JournalEntry) => ('id' in item ? `journal:${item.id}` : keyOf(item))
+/** The newest day first, and on the same day the newest entry. */
+export const newestFirst = (a: JournalEntry, b: JournalEntry) =>
+  a.day === b.day ? (a.createdAt < b.createdAt ? 1 : -1) : a.day < b.day ? 1 : -1
 export const isEmpty = ({ bookmarkedAt, note, collections }: Entry) =>
   bookmarkedAt === null && note === '' && collections.length === 0
 export const inQuranOrder = (a: AyahRef, b: AyahRef) => a.surah - b.surah || a.ayah - b.ayah
@@ -68,9 +92,14 @@ export function listCollections(entries: Iterable<Entry>): { name: string; count
 }
 
 /** Changes whenever the entry does. FNV-1a over everything in it: short, and only to notice a difference. */
-export function fingerprint({ bookmarkedAt, note, noteUpdatedAt, collections, collectionsUpdatedAt }: Entry): number {
+export function fingerprint(item: Entry | JournalEntry): number {
+  if ('id' in item) return hashOf([item.day, item.text, item.updatedAt])
+  const { bookmarkedAt, note, noteUpdatedAt, collections, collectionsUpdatedAt } = item
   // Without collections, it is the same as before version 1.2.0, so that copies made then still count.
-  const content = [bookmarkedAt, note, noteUpdatedAt, ...(collections.length > 0 ? [collections, collectionsUpdatedAt] : [])]
+  return hashOf([bookmarkedAt, note, noteUpdatedAt, ...(collections.length > 0 ? [collections, collectionsUpdatedAt] : [])])
+}
+
+function hashOf(content: unknown[]): number {
   let hash = 0x811c9dc5
   for (const byte of new TextEncoder().encode(JSON.stringify(content))) {
     hash = Math.imul(hash ^ byte, 0x01000193)
@@ -84,19 +113,19 @@ export function fingerprint({ bookmarkedAt, note, noteUpdatedAt, collections, co
  */
 export interface Copy {
   exportedAt: string | null
-  /** The fingerprint of every entry in the file, by "surah:ayah". */
+  /** The fingerprint of every entry in the file, by "surah:ayah" or "journal:id". */
   entries: Record<string, number>
 }
 
-export const copyOf = (entries: Iterable<Entry>, exportedAt: string | null): Copy => ({
+export const copyOf = ({ entries, journal }: Notebook, exportedAt: string | null): Copy => ({
   exportedAt,
-  entries: Object.fromEntries([...entries].map((entry) => [keyOf(entry), fingerprint(entry)])),
+  entries: Object.fromEntries([...entries, ...journal].map((item) => [copyKey(item), fingerprint(item)])),
 })
 
-export const isCopied = (entry: Entry, copy: Copy) => copy.entries[keyOf(entry)] === fingerprint(entry)
+export const isCopied = (item: Entry | JournalEntry, copy: Copy) => copy.entries[copyKey(item)] === fingerprint(item)
 
 /** The content of an export file. */
-export const writeNotebook = (entries: Iterable<Entry>, now: Date) =>
+export const writeNotebook = ({ entries, journal }: Notebook, now: Date) =>
   `${JSON.stringify(
     {
       format: FORMAT,
@@ -104,6 +133,7 @@ export const writeNotebook = (entries: Iterable<Entry>, now: Date) =>
       exportedAt: now.toISOString(),
       ayahNumbering: NUMBERING,
       entries: [...entries].sort(inQuranOrder),
+      journal: [...journal].sort(newestFirst),
     },
     null,
     2,
@@ -159,11 +189,26 @@ function readEntry(value: unknown, position: number, surahs: SurahInfo[]): Entry
   return entry
 }
 
+const isDay = (value: unknown): value is string => typeof value === 'string' && isTime(`${value}T00:00:00.000Z`)
+const isId = (value: unknown): value is string => typeof value === 'string' && /^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/.test(value)
+
+function readJournalEntry(value: unknown, position: number): JournalEntry {
+  const where = `Journal entry ${position}`
+  if (!isObject(value)) refuse(`${where} is not readable.`)
+  const { id, day, text, createdAt, updatedAt } = value
+  const unknown = Object.keys(value).find((field) => !JOURNAL_FIELDS.includes(field))
+  if (unknown !== undefined) refuse(`${where} contains something that this version of Ayah does not know: “${unknown.slice(0, 40)}”.`)
+  if (!isId(id)) refuse(`${where} has no valid ID.`)
+  if (!isDay(day) || !isTime(createdAt) || !isTime(updatedAt)) refuse(`${where} has no valid date.`)
+  if (typeof text !== 'string' || text.trim() === '') refuse(`${where} has no text that is readable.`)
+  return { id, day, text, createdAt, updatedAt }
+}
+
 /**
  * Reads an export file. It is refused as a whole if any part of it is not understood: a partial
  * import would look complete.
  */
-export function readNotebook(text: string, surahs: SurahInfo[]): { exportedAt: string; entries: Entry[] } {
+export function readNotebook(text: string, surahs: SurahInfo[]): Notebook & { exportedAt: string } {
   let file: unknown
   try {
     file = JSON.parse(text)
@@ -174,9 +219,12 @@ export function readNotebook(text: string, surahs: SurahInfo[]): { exportedAt: s
   if (typeof file.version === 'number' && file.version > VERSION) {
     refuse('The file comes from a newer version of Ayah. Load the new version, then try again.')
   }
-  if ((file.version !== VERSION && file.version !== 1) || file.ayahNumbering !== NUMBERING || !isTime(file.exportedAt) || !Array.isArray(file.entries)) {
+  if (![1, 2, VERSION].includes(file.version as number) || file.ayahNumbering !== NUMBERING || !isTime(file.exportedAt) || !Array.isArray(file.entries)) {
     refuse('The file is damaged: its beginning is not complete.')
   }
+  // Files of versions 1 and 2 have no journal.
+  const { journal = file.version === VERSION ? null : [] } = file
+  if (!Array.isArray(journal)) refuse('The file is damaged: its journal is missing.')
   const unknown = Object.keys(file).find((field) => !FILE_FIELDS.includes(field))
   if (unknown !== undefined) refuse(`The file contains something that this version of Ayah does not know: “${unknown.slice(0, 40)}”.`)
 
@@ -187,7 +235,9 @@ export function readNotebook(text: string, surahs: SurahInfo[]): { exportedAt: s
     if (known.has(key)) refuse(`The file contains ayah ${key} twice.`)
     known.add(key)
   }
-  return { exportedAt: file.exportedAt, entries }
+  const texts = journal.map((entry, index) => readJournalEntry(entry, index + 1))
+  if (new Set(texts.map(({ id }) => id)).size < texts.length) refuse('The file contains a journal entry twice.')
+  return { exportedAt: file.exportedAt, entries, journal: texts }
 }
 
 /** Whether a note is part of another as whole paragraphs, for example because it was imported before. */
@@ -217,8 +267,22 @@ export function mergeEntry(mine: Entry | undefined, theirs: Entry, choice: NoteC
   return withNote({ note: `${mine.note}\n\n${theirs.note}`, noteUpdatedAt: now.toISOString() })
 }
 
+export const journalDiffers = (mine: JournalEntry | undefined, theirs: JournalEntry) => !!mine && !contains(mine.text, theirs.text)
+
+/** Adds a journal entry from a file. */
+export function mergeJournal(mine: JournalEntry | undefined, theirs: JournalEntry, choice: NoteChoice, now: Date): JournalEntry {
+  if (!mine) return theirs
+  if (!journalDiffers(mine, theirs) || choice === 'mine') return mine
+  if (choice === 'file') return theirs
+  return { ...mine, text: `${mine.text}\n\n${theirs.text}`, updatedAt: now.toISOString() }
+}
+
 /** What an import would do, to tell the reader before anything changes. */
-export function compareNotebooks(mine: ReadonlyMap<string, Entry>, theirs: Entry[]) {
+export function compareNotebooks(
+  mine: ReadonlyMap<string, Entry>,
+  myJournal: ReadonlyMap<string, JournalEntry>,
+  { entries: theirs, journal }: Notebook,
+) {
   const at = (entry: Entry) => mine.get(keyOf(entry))
   const isNew = (entry: Entry) => (name: string) => !at(entry)?.collections.some((own) => nameKey(own) === nameKey(name))
   return {
@@ -228,6 +292,9 @@ export function compareNotebooks(mine: ReadonlyMap<string, Entry>, theirs: Entry
     newNotes: theirs.filter((entry) => entry.note && !at(entry)?.note).length,
     collections: listCollections(theirs).length,
     newInCollections: theirs.filter((entry) => entry.collections.some(isNew(entry))).length,
+    journal: journal.length,
+    newJournal: journal.filter(({ id }) => !myJournal.has(id)).length,
+    differentJournal: journal.filter((entry) => journalDiffers(myJournal.get(entry.id), entry)).length,
     differentNotes: theirs.filter((entry) => notesDiffer(at(entry), entry)).length,
   }
 }

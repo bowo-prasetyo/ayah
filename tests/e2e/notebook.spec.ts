@@ -53,7 +53,7 @@ test('keeps bookmarks and notes, and lists them', async ({ page }) => {
   await bookmark(page, '112:1').click()
   await expect(bookmark(page, '112:1')).toHaveAttribute('aria-pressed', 'false')
   await page.getByRole('link', { name: 'Notes', exact: true }).click()
-  await expect(page.getByText('Nothing is saved yet.')).toBeVisible()
+  await expect(page.getByText('There are no bookmarks or notes yet.')).toBeVisible()
 })
 
 test.describe('without a connection', () => {
@@ -94,7 +94,7 @@ test('restores an exported notebook in a new browser profile', async ({ page, br
   await writeNote(page, '112:1', 'first\n\nالله')
   await writeNote(page, '112:4', 'second')
   await page.getByRole('link', { name: 'Notes', exact: true }).click()
-  await expect(page.getByText('2 ayahs have bookmarks, notes or collections that are not in an exported file.')).toBeVisible()
+  await expect(page.getByText('Not in an exported file yet: 2 ayahs.')).toBeVisible()
   const text = await exportFile(page)
   await confirmExport(page)
   await expect(warning(page)).toHaveCount(0)
@@ -252,7 +252,7 @@ test('does not count what another tab saves during an export as copied', async (
   expect(file.entries).toHaveLength(1)
   await confirmExport(page)
   await expect(entries(page)).toHaveCount(2)
-  await expect(page.getByText('1 ayah has bookmarks, notes or collections that are not in an exported file.')).toBeVisible()
+  await expect(page.getByText('Not in an exported file yet: 1 ayah.')).toBeVisible()
 })
 
 test('notices a change after an export, also when the clock was set back', async ({ page }) => {
@@ -300,10 +300,10 @@ test('deletes everything only after a confirmation', async ({ page }) => {
   await page.getByRole('button', { name: 'Keep them' }).click()
   await expect(entries(page)).toHaveCount(1)
   await page.getByRole('button', { name: 'Delete everything' }).click()
-  await page.getByRole('button', { name: 'Delete all bookmarks, notes and collections' }).click()
+  await page.getByRole('button', { name: 'Delete the whole notebook' }).click()
   await expect(entries(page)).toHaveCount(0)
   await page.reload()
-  await expect(page.getByText('Nothing is saved yet.')).toBeVisible()
+  await expect(page.getByText('There are no bookmarks or notes yet.')).toBeVisible()
 })
 
 test('reminds the reader to export after a week', async ({ page }) => {
