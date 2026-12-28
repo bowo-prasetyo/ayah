@@ -39,7 +39,8 @@ export interface Draft {
   /** The saved note when writing began, to notice that another tab has changed it. */
   base: string
 }
-export const drafts = keepDrafts<Draft>('ayah:drafts', /^\d+:\d+$/, ['text', 'base'])
+const keptNotes = keepDrafts<Draft>('ayah:drafts', /^\d+:\d+$/, ['text', 'base'])
+export const { drafts } = keptNotes
 const isUnsaved = ({ text, base }: Draft) => text.trim() !== base
 export const unsavedDrafts = computed(() => [...drafts].filter(([, draft]) => isUnsaved(draft)).map(([key]) => key))
 
@@ -50,13 +51,15 @@ export interface JournalDraft {
   /** When the entry was last saved before writing began. Empty for a new one. */
   base: string
 }
-export const journalDrafts = keepDrafts<JournalDraft>('ayah:journal-drafts', /^[\da-f-]{36}$/, ['day', 'text', 'base'])
+const keptJournal = keepDrafts<JournalDraft>('ayah:journal-drafts', /^[\da-f-]{36}$/, ['day', 'text', 'base'])
+export const journalDrafts = keptJournal.drafts
 export const unsavedJournalDrafts = computed(() =>
-  [...journalDrafts].filter(([id, { day, text }]) => {
-    const saved = journal.get(id)
-    return saved ? text.trim() !== saved.text || day !== saved.day : text.trim() !== ''
-  }),
+  [...journalDrafts].filter(([id, draft]) => isUnsavedInJournal(id, draft)),
 )
+function isUnsavedInJournal(id: string, { day, text }: JournalDraft) {
+  const saved = journal.get(id)
+  return saved ? text.trim() !== saved.text || day !== saved.day : text.trim() !== ''
+}
 
 window.addEventListener('beforeunload', (event) => {
   if (unsavedDrafts.value.length + unsavedJournalDrafts.value.length > 0) event.preventDefault()
@@ -131,7 +134,17 @@ export function startNotebook() {
       loadNotebook()
     }
   }
-  loadNotebook()
+  loadNotebook().then(recoverDrafts)
+}
+
+/** Brings back what was being written when the browser was closed. */
+async function recoverDrafts() {
+  // The reader keeps the ayah in place when a form appears above it.
+  const before = () => outsideChanges.value++
+  const isLost = (key: string, draft: Draft) => isUnsaved(draft) && draft.text.trim() !== (entries.get(key)?.note ?? '')
+  // Storage can be blocked. Then there is nothing to bring back.
+  await keptNotes.recover(isLost, before).catch(() => {})
+  await keptJournal.recover(isUnsavedInJournal, before).catch(() => {})
 }
 
 /** Whether the browser promised not to delete the notebook on its own. Null if it does not say. */
@@ -273,8 +286,8 @@ export async function deleteNotebook() {
   await deleteAll()
   entries.clear()
   journal.clear()
-  drafts.clear()
-  journalDrafts.clear()
+  keptNotes.clear()
+  keptJournal.clear()
   setCopy(NO_COPY)
   channel?.postMessage(null)
 }

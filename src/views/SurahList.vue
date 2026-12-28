@@ -7,7 +7,7 @@ import PageForm from '../components/PageForm.vue'
 import { partOf } from '../services/parts.ts'
 import { loadMetadata, loadPages } from '../services/quran-data.ts'
 import { filterSurahs } from '../services/surah-text.ts'
-import { isExportDue, notebookStatus } from '../stores/notebook.ts'
+import { isExportDue, notebookStatus, unsavedDrafts, unsavedJournalDrafts } from '../stores/notebook.ts'
 import { position } from '../stores/preferences.ts'
 import type { AyahRef, SurahInfo } from '../types/quran.ts'
 
@@ -53,6 +53,9 @@ load()
       >
     </RouterLink>
     <p><RouterLink to="/history">Reading history</RouterLink></p>
+    <p v-if="unsavedDrafts.length + unsavedJournalDrafts.length > 0" class="message">
+      You have started to write something that is not saved yet. <RouterLink to="/notebook">Show it</RouterLink>
+    </p>
     <p v-if="notebookStatus === 'ready' && isExportDue()" class="message">
       Some of your bookmarks, notes, collections or journal entries have no copy yet. <RouterLink to="/notebook">Export them to a file</RouterLink>, because
       browsers can delete what they save.

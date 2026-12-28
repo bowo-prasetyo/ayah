@@ -8,7 +8,7 @@
 **Deployment:** Static website / Progressive Web Application (PWA)  
 **Proposed frontend:** Vue 3 + TypeScript  
 **Application license:** MIT  
-**Version:** 1.3.1  
+**Version:** 1.3.2  
 **Date:** December 2026
 
 ---
@@ -371,7 +371,7 @@ No personal notes may be transmitted to external services.
 
 - Each ayah has at most one bookmark and one note. A note is plain text and is always shown as text, never as HTML. A frame and a label keep it apart from the text of the Qur'an and its translation.
 - A bookmark or note is shown as saved only after the browser has completed the transaction. If saving fails, the text stays in its field.
-- A note that is being written is kept until it is saved or cancelled, also when the reader opens another page or reloads.
+- A note that is being written is kept until it is saved or cancelled, also when the reader opens another page or reloads, or when a phone closes the browser in the background. It is stored on the device, but it is not part of the notebook or an export until it is saved. After a new start, the start page says that something is not saved yet. A tab that is still open keeps its own unfinished texts.
 - Two tabs never overwrite each other unseen. Every change starts from what is saved at that moment, and the reader is asked when a note has changed in the meantime.
 - An ayah can be in any number of collections, with or without a bookmark or a note. Collections also serve as tags (Appendix B, decision 35). A collection exists as long as an ayah is in it. Names that differ only in capital letters mean the same collection.
 - Deleting a collection keeps the bookmarks and notes of its ayahs.
@@ -1475,6 +1475,8 @@ This corresponds to Phases 1 to 4 of the roadmap. Word Explorer, comparative tra
 - Navigation by manzil and ruku (Section 4.1). Navigation by juz and hizb was added in version 1.1.0. The P1 parts of the notebook followed: collections, which also serve as tags, in 1.2.0, and the study journal in 1.3.0.
 - Indonesian and Japanese translations, which need permission.
 - A measurement of search on a low-end phone, and a test on a real iPhone.
+
+Version 1.3.1 was tried on a real Android phone with Chrome: reading, text size, search, notebook, export and import, installation, and offline use worked. An unfinished note was lost when the reader switched to another app, which version 1.3.2 corrects. Saving for offline reading took about a minute there, much longer than in the tests.
 
 The [changelog](../../CHANGELOG.md) states the known limits for readers. The number of a version is in `package.json`, and the page "About Ayah" shows it.
 
