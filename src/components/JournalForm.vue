@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, useTemplateRef } from 'vue'
-import type { JournalEntry } from '../services/notebook.ts'
-import { journal, JournalChangedError, journalDrafts, setJournalEntry } from '../stores/notebook.ts'
+import { journal, JournalChangedError, journalConflicts, journalDrafts, setJournalEntry } from '../stores/notebook.ts'
 
 const props = defineProps<{
   id: string
@@ -15,19 +14,19 @@ const input = useTemplateRef('input')
 const error = ref('')
 const confirming = ref(false)
 /** What another tab saved while this one was writing. Null if nothing. */
-const other = ref<{ entry: JournalEntry | undefined } | null>(null)
+const other = computed(() => journalConflicts.get(props.id) ?? null)
 
 async function save(text: string, message: string) {
   error.value = ''
   try {
-    await setJournalEntry(props.id, { ...draft.value, text })
+    // Saving after the warning is a decision, because the reader has seen the other text.
+    const base = other.value ? (other.value.entry?.updatedAt ?? '') : draft.value.base
+    await setJournalEntry(props.id, { ...draft.value, text, base })
     props.close(message)
   } catch (reason) {
     if (reason instanceof JournalChangedError) {
-      other.value = { entry: reason.current }
+      journalConflicts.set(props.id, { entry: reason.current })
       confirming.value = false
-      // Saving again is now a decision, because the reader has seen the other text.
-      draft.value.base = reason.current?.updatedAt ?? ''
     } else error.value = 'The entry could not be saved on this device. The storage may be full or blocked.'
   }
 }

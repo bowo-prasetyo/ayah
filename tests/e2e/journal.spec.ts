@@ -96,12 +96,59 @@ test('does not overwrite or bring back an entry unseen when another tab changed 
   await other.getByRole('button', { name: 'Delete entry' }).click()
   await other.getByRole('button', { name: 'Delete it' }).click()
   await expect(entries(other)).toHaveCount(0)
+  // This tab has heard of it.
+  await expect(page.getByRole('button', { name: 'Delete entry' })).toHaveCount(0)
   await expect(text(page)).toHaveValue('again')
   await save(page)
   await expect(page.getByRole('alert')).toContainText('deleted in another tab')
   await save(page)
   await expect(entries(other)).toHaveText(/again/)
 })
+
+for (const change of ['deleted', 'changed'] as const) {
+  test(`keeps the warning when the news from the other tab arrives after it: ${change}`, async ({ page, context }) => {
+    // News from other tabs waits until the test calls hear().
+    await page.addInitScript(() => {
+      const heard = new Promise<void>((resolve) => Object.assign(window, { hear: resolve }))
+      const { set } = Object.getOwnPropertyDescriptor(BroadcastChannel.prototype, 'onmessage')!
+      Object.defineProperty(BroadcastChannel.prototype, 'onmessage', {
+        set(listener: (event: MessageEvent) => void) {
+          set!.call(this, (event: MessageEvent) => heard.then(() => listener(event)))
+        },
+      })
+    })
+    await page.goto('./#/journal')
+    await write(page, 'first', '2026-03-01')
+    const other = await context.newPage()
+    await other.goto('./#/journal')
+    await page.getByRole('button', { name: /^Edit entry/ }).click()
+    await text(page).fill('here')
+    await other.getByRole('button', { name: /^Edit entry/ }).click()
+    if (change === 'deleted') {
+      await other.getByRole('button', { name: 'Delete entry' }).click()
+      await other.getByRole('button', { name: 'Delete it' }).click()
+      await expect(entries(other)).toHaveCount(0)
+    } else {
+      await other.getByLabel('Day', { exact: true }).fill('2026-03-02')
+      await save(other)
+      await expect(entries(other)).toHaveCount(1)
+    }
+    await save(page)
+    const warning = page.getByRole('alert')
+    await expect(warning).toContainText(`${change} in another tab`)
+
+    // The form moves to another place on the page.
+    await page.evaluate(() => (window as unknown as { hear: () => void }).hear())
+    if (change === 'deleted') await expect(page.getByRole('button', { name: 'Delete entry' })).toHaveCount(0)
+    else await expect(page.getByRole('heading', { name: 'March 2, 2026' })).toBeVisible()
+    await expect(warning).toContainText(`${change} in another tab`)
+    await expect(text(page)).toHaveValue('here')
+    await save(page)
+    await expect(entries(other)).toHaveText(/here/)
+    await page.getByRole('button', { name: /^Edit entry/ }).click()
+    await expect(warning).toHaveCount(0)
+  })
+}
 
 test('is part of the export, and of what is deleted', async ({ page, browser, baseURL }) => {
   await page.goto('./#/journal')

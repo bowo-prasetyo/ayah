@@ -8,7 +8,7 @@ import { dayOf } from '../services/history.ts'
 import { newestFirst, type JournalEntry } from '../services/notebook.ts'
 import { loadMetadata } from '../services/quran-data.ts'
 import { splitReferences } from '../services/references.ts'
-import { journal, journalDrafts, loadNotebook, notebookStatus } from '../stores/notebook.ts'
+import { journal, journalConflicts, journalDrafts, loadNotebook, notebookStatus } from '../stores/notebook.ts'
 import type { SurahInfo } from '../types/quran.ts'
 
 const surahs = shallowRef<SurahInfo[]>([])
@@ -53,6 +53,7 @@ function edit({ id, day, text, updatedAt }: JournalEntry) {
 
 async function close(id: string, result: string) {
   journalDrafts.delete(id)
+  journalConflicts.delete(id)
   message.value = result
   await nextTick()
   document.getElementById(journal.has(id) ? `edit-${id}` : 'new-entry')?.focus()

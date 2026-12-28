@@ -53,6 +53,11 @@ export interface JournalDraft {
 }
 const keptJournal = keepDrafts<JournalDraft>('ayah:journal-drafts', /^[\da-f-]{36}$/, ['day', 'text', 'base'])
 export const journalDrafts = keptJournal.drafts
+/**
+ * What another tab saved while an entry was being written here, once the reader has been told. By the
+ * ID of the entry, and not in its form, because the form moves when the entry is deleted or gets another day.
+ */
+export const journalConflicts = shallowReactive(new Map<string, { entry: JournalEntry | undefined }>())
 export const unsavedJournalDrafts = computed(() =>
   [...journalDrafts].filter(([id, draft]) => isUnsavedInJournal(id, draft)),
 )
@@ -288,6 +293,7 @@ export async function deleteNotebook() {
   journal.clear()
   keptNotes.clear()
   keptJournal.clear()
+  journalConflicts.clear()
   setCopy(NO_COPY)
   channel?.postMessage(null)
 }
