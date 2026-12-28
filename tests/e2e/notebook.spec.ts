@@ -88,6 +88,59 @@ test('does not lose a note that is being written', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Note on ayah 112:3', exact: true })).toBeFocused()
 })
 
+test('brings back what was being written when the phone closed the browser', async ({ page, context }) => {
+  await page.goto('./#/112')
+  await page.getByRole('button', { name: 'Note on ayah 112:3', exact: true }).click()
+  await page.getByLabel('My note on 112:3').fill('unfinished note')
+  await page.goto('./#/journal')
+  await page.getByRole('button', { name: 'New entry' }).click()
+  await page.getByLabel('My entry').fill('unfinished entry')
+
+  // Another tab does not take over what this one is still writing.
+  const beside = await context.newPage()
+  await beside.goto('./#/112')
+  await expect(beside.locator('.ayahs > li')).toHaveCount(4)
+  await beside.waitForTimeout(500)
+  await expect(beside.getByLabel('My note on 112:3')).toHaveCount(0)
+  await beside.close()
+
+  // A new page has a new session, as after a new start.
+  await page.close()
+  const later = await context.newPage()
+  await later.goto('./#/')
+  await expect(later.getByText('something that is not saved yet')).toBeVisible()
+  await later.getByRole('link', { name: 'Show it' }).click()
+  await later.getByRole('link', { name: /My note on .* 112:3/ }).click()
+  await expect(later.getByLabel('My note on 112:3')).toHaveValue('unfinished note')
+  await later.getByRole('button', { name: 'Cancel' }).click()
+  await later.goto('./#/journal')
+  await expect(later.getByLabel('My entry')).toHaveValue('unfinished entry')
+  await later.getByRole('button', { name: 'Save', exact: true }).click()
+  await expect(later.locator('[data-entry]')).toHaveText(/unfinished entry/)
+
+  // Finished, so it does not come back.
+  await later.close()
+  const last = await context.newPage()
+  await last.goto('./#/notebook')
+  await expect(last.getByRole('heading', { name: 'Keep a copy' })).toBeVisible()
+  await last.waitForTimeout(500)
+  await expect(last.getByText('Not saved yet:')).toHaveCount(0)
+  expect(await last.evaluate(() => Object.keys(localStorage).filter((key) => key.includes('drafts')))).toEqual([])
+})
+
+test('keeps a word that the keyboard of a phone has not finished', async ({ page, context, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Only Chromium can imitate such a keyboard')
+  await page.goto('./#/112')
+  await page.getByRole('button', { name: 'Note on ayah 112:3', exact: true }).click()
+  await expect(page.getByLabel('My note on 112:3')).toBeFocused()
+  const devtools = await context.newCDPSession(page)
+  await devtools.send('Input.imeSetComposition', { text: 'half a wo', selectionStart: 9, selectionEnd: 9 })
+  await expect.poll(() => page.evaluate(() => sessionStorage.getItem('ayah:drafts'))).toContain('half a wo')
+  await devtools.send('Input.imeSetComposition', { text: 'half a word', selectionStart: 11, selectionEnd: 11 })
+  await devtools.send('Input.insertText', { text: 'half a word' })
+  await expect(page.getByLabel('My note on 112:3')).toHaveValue('half a word')
+})
+
 test('restores an exported notebook in a new browser profile', async ({ page, browser, baseURL }) => {
   await page.goto('./#/112')
   await bookmark(page, '112:1').click()

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.2 (December 2026)
+
+- Fixed: a note or journal entry that you had not saved yet was lost when the phone closed the browser in the background, for example while you used another app. It is now kept on the device until you save or cancel it, and the start page reminds you of it.
+- Fixed: on phones, the last word could be missing from such an unfinished text.
+
 ## 1.3.1 (December 2026)
 
 - Fixed: when the start page stayed open while you read in another tab, "Continue reading" still led to the earlier place.

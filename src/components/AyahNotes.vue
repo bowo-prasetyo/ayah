@@ -102,7 +102,8 @@ async function save(text = draft.value!.text) {
   </p>
   <form v-if="draft" class="note" @submit.prevent="save()">
     <label :for="`note-${key}`">My note on {{ key }}</label>
-    <textarea :id="`note-${key}`" ref="input" v-model="draft.text" dir="auto" rows="4"></textarea>
+    <!-- Not v-model, which waits until a phone's keyboard has finished a word. -->
+    <textarea :id="`note-${key}`" ref="input" :value="draft.text" dir="auto" rows="4" @input="draft.text = ($event.target as HTMLTextAreaElement).value"></textarea>
     <div v-if="otherText !== null" role="alert">
       <p>
         This note was {{ otherText ? 'changed' : 'deleted' }} in another tab in the meantime. If you save, your text replaces

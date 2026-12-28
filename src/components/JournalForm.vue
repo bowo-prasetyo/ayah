@@ -46,7 +46,8 @@ onMounted(() => input.value?.focus())
     <label :for="`day-${id}`">Day</label>
     <input :id="`day-${id}`" v-model="draft.day" type="date" required max="9999-12-31" />
     <label :for="`text-${id}`">My entry</label>
-    <textarea :id="`text-${id}`" ref="input" v-model="draft.text" dir="auto" rows="8"></textarea>
+    <!-- Not v-model, which waits until a phone's keyboard has finished a word. -->
+    <textarea :id="`text-${id}`" ref="input" :value="draft.text" dir="auto" rows="8" @input="draft.text = ($event.target as HTMLTextAreaElement).value"></textarea>
     <div v-if="other" role="alert">
       <p>
         This entry was {{ other.entry ? 'changed' : 'deleted' }} in another tab in the meantime. If you save, your text
