@@ -8,7 +8,7 @@
 **Deployment:** Static website / Progressive Web Application (PWA)  
 **Proposed frontend:** Vue 3 + TypeScript  
 **Application license:** MIT  
-**Version:** 1.1.0  
+**Version:** 1.2.0  
 **Date:** December 2026
 
 ---
@@ -373,7 +373,9 @@ No personal notes may be transmitted to external services.
 - A bookmark or note is shown as saved only after the browser has completed the transaction. If saving fails, the text stays in its field.
 - A note that is being written is kept until it is saved or cancelled, also when the reader opens another page or reloads.
 - Two tabs never overwrite each other unseen. Every change starts from what is saved at that moment, and the reader is asked when a note has changed in the meantime.
-- An export is one readable JSON file with a format name, a version and the ayah numbering it uses. It contains only bookmarks and notes, not the text of the Qur'an, the settings or the reading position.
+- An ayah can be in any number of collections, with or without a bookmark or a note. Collections also serve as tags (Appendix B, decision 35). A collection exists as long as an ayah is in it. Names that differ only in capital letters mean the same collection.
+- Deleting a collection keeps the bookmarks and notes of its ayahs.
+- An export is one readable JSON file with a format name, a version and the ayah numbering it uses. It contains only bookmarks, notes and collections, not the text of the Qur'an, the settings or the reading position.
 - An import is refused as a whole, with the reason, if any part of the file is not understood: an unknown version, field, ayah or date. It is saved completely or not at all.
 - An import only adds. Before anything changes, the reader sees what is new. If notes differ, the reader chooses between both texts (the default), the notes on the device, and the notes in the file. Importing the same file twice changes nothing.
 - The start page reminds the reader to export when a bookmark or note has had no copy for a week.
@@ -1470,7 +1472,7 @@ This corresponds to Phases 1 to 4 of the roadmap. Word Explorer, comparative tra
 
 - Navigation by manzil and ruku (Section 4.1). Navigation by juz and hizb was added in version 1.1.0.
 - Indonesian and Japanese translations, which need permission.
-- Collections, tags, and the journal, which are P1 (Section 4.6).
+- The journal, which is P1 (Section 4.6). Collections, which also serve as tags, came with version 1.2.0.
 - A measurement of search on a low-end phone, and a test on a real iPhone.
 
 The [changelog](../../CHANGELOG.md) states the known limits for readers. The number of a version is in `package.json`, and the page "About Ayah" shows it.
@@ -1554,6 +1556,8 @@ The following decisions should be established before implementation:
 32. Scheherazade New replaced Amiri Quran, because marks overlap far less in it: clearly in 11 ayahs instead of 1,688 (measured in all 6,236, see `docs/data-sources/textual-verification.md`). Two settings belong to it. Word spaces are 0.2 em wider, to give the pause signs room. A kasra with a shadda is drawn below its letter, as in the Medina Mushaf, because above it, it can be misread as a fatha. In 245 words this setting is off, because a kasra would touch the tail of the next letter. The accepted costs are longer lines, a font file that is about 73 kB larger, and a more crowded word in 17:7.
 33. A pause or sajdah sign stays on the line of the word before it. Tanzil writes these signs after a space, where a browser may begin a new line. The space is kept, and only the layout prevents the break.
 34. Juz, hizb and quarters follow Tanzil's table, except where the text has the sign of a quarter at another ayah. That is so once: the second quarter of hizb 27 begins at 15:49 instead of 15:50, as in the texts of both Tanzil and the King Fahd Complex. The generator stops if the list and the signs differ. Only a juz and a hizb get a line in the reader, because the text itself marks the quarters.
+
+35. Collections and tags are one feature, not two. Both are names that the reader gives to ayahs, and an ayah can have several. Two lists that work the same way would only make the reader choose between them. The names are saved with each ayah, so a change of name changes all ayahs of the collection in one transaction. Export files now have version 2. Files of version 1 can still be imported, and copies made before still count, because the fingerprint of an ayah without collections is unchanged.
 
 The following questions are still open:
 

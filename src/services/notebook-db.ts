@@ -1,5 +1,5 @@
 import type { AyahRef } from '../types/quran.ts'
-import { isEmpty, type Entry } from './notebook.ts'
+import { complete, isEmpty, type Entry, type SavedEntry } from './notebook.ts'
 
 /** Every website of the same GitHub account shares this storage, so the name says whose it is. */
 const NAME = 'ayah-notebook'
@@ -48,8 +48,8 @@ async function transact<T>(mode: IDBTransactionMode, work: (store: IDBObjectStor
 
 export const readAll = () =>
   transact('readonly', (store) => {
-    const request = store.getAll() as IDBRequest<Entry[]>
-    return () => request.result
+    const request = store.getAll() as IDBRequest<SavedEntry[]>
+    return () => request.result.map(complete)
   })
 
 /**
@@ -63,10 +63,10 @@ export async function changeEntries(changes: { ref: AyahRef; change: (saved: Ent
     return await transact('readwrite', (store) => {
       for (const { ref, change } of changes) {
         const key = [ref.surah, ref.ayah]
-        const request = store.get(key) as IDBRequest<Entry | undefined>
+        const request = store.get(key) as IDBRequest<SavedEntry | undefined>
         request.onsuccess = () => {
           try {
-            const entry = change(request.result)
+            const entry = change(request.result && complete(request.result))
             changed.push(entry)
             if (isEmpty(entry)) store.delete(key)
             else store.put(entry)

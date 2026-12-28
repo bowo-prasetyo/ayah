@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0 (December 2026)
+
+- Collections: under every ayah, "Collections" puts it into one or more collections of your own, such as "Patience" or "To memorize". They also serve as tags. "Bookmarks and notes" shows one collection or everything, and there you can rename or delete a collection.
+- Collections are part of an export. Files from earlier versions can still be imported. Earlier versions of Ayah cannot import the new files, and say so.
+
 ## 1.1.0 (December 2026)
 
 - **Read by juz and hizb.** The start page has a new list of the 30 juz, with links to their 60 hizb and to every quarter of a hizb. It shows the ayah and the page where each juz begins.

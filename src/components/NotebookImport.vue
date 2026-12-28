@@ -61,6 +61,10 @@ async function add() {
       The file has {{ count(effect.bookmarks, 'bookmark') }} and {{ count(effect.notes, 'note') }}. New here:
       {{ count(effect.newBookmarks, 'bookmark') }} and {{ count(effect.newNotes, 'note') }}. Nothing in your notebook is
       removed.
+      <template v-if="effect.collections > 0">
+        The file also has {{ count(effect.collections, 'collection') }}.
+        {{ count(effect.newInCollections, 'ayah') }} will be added to a collection.
+      </template>
     </p>
     <fieldset v-if="effect.differentNotes > 0">
       <legend>

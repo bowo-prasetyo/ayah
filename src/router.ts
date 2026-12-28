@@ -29,7 +29,7 @@ export const router = createRouter({
       props: ({ query }) => ({ query: [query.q].flat()[0] ?? '', within: [query.in].flat()[0] ?? '' }),
     },
     { path: '/history', name: 'history', component: HistoryView },
-    { path: '/notebook', name: 'notebook', component: NotebookView },
+    { path: '/notebook', name: 'notebook', component: NotebookView, props: ({ query }) => ({ collection: [query.in].flat()[0] ?? '' }) },
     { path: '/about', name: 'about', component: AboutAyah },
     { path: '/:path(.*)*', name: 'not-found', component: NotFound },
   ],

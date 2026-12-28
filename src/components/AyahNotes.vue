@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, useTemplateRef } from 'vue'
+import CollectionForm from './CollectionForm.vue'
+import CollectionLink from './CollectionLink.vue'
 import { keyOf } from '../services/notebook.ts'
 import { drafts, entries, NoteChangedError, setBookmark, setNote } from '../stores/notebook.ts'
 
@@ -14,6 +16,8 @@ const error = ref('')
 const otherText = ref<string | null>(null)
 const input = useTemplateRef('input')
 const noteButton = useTemplateRef('noteButton')
+const collecting = ref(false)
+const collectButton = useTemplateRef('collectButton')
 
 const FAILED = 'could not be saved on this device. The storage may be full or blocked.'
 
@@ -39,6 +43,11 @@ async function close() {
   otherText.value = null
   await nextTick()
   noteButton.value?.focus()
+}
+
+function closeCollections() {
+  collecting.value = false
+  collectButton.value?.focus()
 }
 
 async function save(text = draft.value!.text) {
@@ -77,7 +86,20 @@ async function save(text = draft.value!.text) {
     >
       {{ entry?.note ? 'Edit note' : 'Note' }}
     </button>
+    <button
+      ref="collectButton"
+      type="button"
+      :aria-expanded="collecting"
+      :aria-label="`Collections of ayah ${key}`"
+      @click="collecting = !collecting"
+    >
+      Collections
+    </button>
   </div>
+  <CollectionForm v-if="collecting" :surah="surah" :ayah="ayah" @close="closeCollections" />
+  <p v-else-if="entry && entry.collections.length > 0" class="in-collections" data-collections>
+    In: <CollectionLink v-for="name in entry.collections" :key="name" :name="name" />
+  </p>
   <form v-if="draft" class="note" @submit.prevent="save()">
     <label :for="`note-${key}`">My note on {{ key }}</label>
     <textarea :id="`note-${key}`" ref="input" v-model="draft.text" dir="auto" rows="4"></textarea>

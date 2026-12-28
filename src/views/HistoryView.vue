@@ -89,7 +89,7 @@ load()
       </section>
       <button v-if="!confirming" type="button" @click="confirming = true">Stop and delete the history</button>
       <div v-else class="message" role="alert">
-        <p>Delete the whole reading history and stop recording? Your bookmarks and notes stay.</p>
+        <p>Delete the whole reading history and stop recording? Your bookmarks, notes and collections stay.</p>
         <div class="choices">
           <button type="button" @click="confirming = false">Keep it</button>
           <button type="button" @click="remove">Delete the history</button>
