@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.3 (December 2026)
+
+- A pause sign or sajdah sign now always stays on the line of the word before it. Until now, it could begin the next line: on a phone, this happened to 22 of the 471 pause signs in surah 2. The text itself is unchanged.
+
 ## 1.0.2 (December 2026)
 
 A new font for the Qur'an text, in which the marks are easier to tell apart. The text itself is unchanged.

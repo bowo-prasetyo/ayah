@@ -20,18 +20,29 @@ export const arabicNumber = (number: number) =>
  */
 const BESIDE_TAIL = /^(?!.*\u0651[\u0650\u064D]).*\u0650[\u062C\u062D\u062E\u0639\u063A]\P{L}*$/u
 
+/** A word with the pause or sajdah signs after it, which Tanzil's text writes after a space. Or a word, or a space. */
+const PARTS = /[^ ]+(?: [\u06D6-\u06DC\u06E9](?![^ ]))+|[^ ]+| /g
+
+export interface TextRun {
+  text: string
+  besideTail: boolean
+  /** A word and its signs, which must stay on one line. */
+  together: boolean
+}
+
 /**
- * Divides the text at spaces into runs that need the same setting of the font: `.quran` in styles.css puts
- * every kasra below its letter, but in `besideTail` words it would then touch the tail of the next letter.
+ * Divides the text at spaces into runs that are drawn differently. `.quran` in styles.css puts every kasra
+ * below its letter, but in `besideTail` words it would then touch the tail of the next letter.
  * Joining the runs gives the text again.
  */
-export function kasraRuns(text: string): { text: string; besideTail: boolean }[] {
-  const runs: { text: string; besideTail: boolean }[] = []
-  for (const part of text.split(/( )/)) {
-    const besideTail = BESIDE_TAIL.test(part)
+export function textRuns(text: string): TextRun[] {
+  const runs: TextRun[] = []
+  for (const part of text.match(PARTS) ?? []) {
+    const run = { text: part, besideTail: BESIDE_TAIL.test(part), together: part.length > 1 && part.includes(' ') }
     const last = runs.at(-1)
-    if (last && last.besideTail === besideTail) last.text += part
-    else runs.push({ text: part, besideTail })
+    const plain = !run.besideTail && !run.together
+    if (last && plain && !last.besideTail && !last.together) last.text += part
+    else runs.push(run)
   }
   return runs
 }

@@ -8,7 +8,7 @@
 **Deployment:** Static website / Progressive Web Application (PWA)  
 **Proposed frontend:** Vue 3 + TypeScript  
 **Application license:** MIT  
-**Version:** 1.0.2  
+**Version:** 1.0.3  
 **Date:** December 2026
 
 ---
@@ -1551,6 +1551,7 @@ The following decisions should be established before implementation:
 30. The notebook uses IndexedDB directly, without Dexie.js. It has one table and four operations, about 100 lines, and one dependency less can break or lose personal data.
 31. Page numbers follow the King Fahd Complex's Hafs text 3.0, not Tanzil's metadata (Section 4.1). A page that begins with a new surah opens at the title of the surah.
 32. Scheherazade New replaced Amiri Quran, because marks overlap far less in it: clearly in 11 ayahs instead of 1,688 (measured in all 6,236, see `docs/data-sources/textual-verification.md`). Two settings belong to it. Word spaces are 0.2 em wider, to give the pause signs room. A kasra with a shadda is drawn below its letter, as in the Medina Mushaf, because above it, it can be misread as a fatha. In 245 words this setting is off, because a kasra would touch the tail of the next letter. The accepted costs are longer lines, a font file that is about 73 kB larger, and a more crowded word in 17:7.
+33. A pause or sajdah sign stays on the line of the word before it. Tanzil writes these signs after a space, where a browser may begin a new line. The space is kept, and only the layout prevents the break.
 
 The following questions are still open:
 

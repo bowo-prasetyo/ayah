@@ -611,13 +611,18 @@ main :is(li, a, button, input, select) {
   font-feature-settings: 'cv62' 1;
   /* Room for the pause signs, which stand on the space after a word. */
   word-spacing: 0.2em;
-  /* The widest word is 5.73 em, so the limit keeps every word whole on narrow screens. */
-  font-size: min(clamp(1.6rem, 1.3rem + 1.4vw, 2.1rem) * var(--text-size), (100vw - 4.5rem) / 5.75);
+  /* The widest word, with its signs, is 5.84 em, so the limit keeps every word whole on narrow screens. */
+  font-size: min(clamp(1.6rem, 1.3rem + 1.4vw, 2.1rem) * var(--text-size), (100vw - 4.5rem) / 5.88);
   line-height: var(--line-spacing);
 }
 
 .quran .beside-tail {
   font-feature-settings: normal;
+}
+
+/* A pause sign belongs to the word before it, and must not begin a line. */
+.quran .together {
+  white-space: nowrap;
 }
 
 .basmalah {
