@@ -227,14 +227,15 @@ test('stays at the same ayah when the text changes size', async ({ page }) => {
   const moved = Math.abs((await page.evaluate(() => window.scrollY)) - before)
   expect(moved, 'opening the settings must not move the text').toBeLessThanOrEqual(1)
   // Repeated, because small differences must not add up.
-  const positions: Record<string, Set<number>> = { End: new Set(), Home: new Set() }
-  for (const key of ['End', 'Home', 'End', 'Home', 'End', 'Home']) {
+  const positions: Record<string, number[]> = { End: [], Home: [] }
+  for (const key of Array.from({ length: 12 }, (_, index) => (index % 2 ? 'Home' : 'End'))) {
     await page.getByLabel('Arabic text size').press(key)
     await page.waitForTimeout(300)
     expect(await topAyah(page), key).toBe(150)
-    positions[key]!.add(await page.evaluate(() => window.scrollY))
+    positions[key]!.push(await page.evaluate(() => window.scrollY))
   }
-  expect([positions.End!.size, positions.Home!.size]).toEqual([1, 1])
+  // Firefox has scroll positions with fractions, which vary by less than one pixel.
+  for (const [key, all] of Object.entries(positions)) expect(Math.max(...all) - Math.min(...all), key).toBeLessThan(1)
   await page.getByLabel('Wider').check()
   await page.waitForTimeout(300)
   expect(await topAyah(page)).toBe(150)
@@ -321,7 +322,9 @@ test('has room for every mark between lines, and for every word on a narrow scre
     return { ...largest, lineSpacing: parseFloat(lineHeight) / em, available: paragraph.clientWidth / em }
   }), [...words])
 
-  expect(measured.above).toBeGreaterThan(1.5) // the marks were really measured
+  // The marks were really measured. The WebKit of these tests runs on Linux, where it draws marks that stand on other
+  // marks too low, in every font. Safari does not (checked in Safari 27.2), and has the same heights as Chromium.
+  expect(measured.above).toBeGreaterThan(project.name === 'webkit-phone' ? 1.2 : 1.5)
   expect(measured.above + measured.below).toBeLessThanOrEqual(measured.lineSpacing)
   expect(measured.width).toBeLessThanOrEqual(measured.available)
 })
