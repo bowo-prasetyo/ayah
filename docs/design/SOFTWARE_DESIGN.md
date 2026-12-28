@@ -227,6 +227,8 @@ This is the highest-risk feature in the project. Implementation must not begin u
 
 If no source is found for a field, that field must be omitted.
 
+The search in December 2026 is recorded in [Sources for word data](../data-sources/word-data.md). Roots, dictionary forms and grammar can come from the Quranic Arabic Corpus, if its maintainers confirm the terms. No usable source was found for word meanings or transliteration, so the first version leaves them out.
+
 ## 4.3 Qur'an Search Engine
 
 **Priority: P0 — Essential**
@@ -763,6 +765,8 @@ Before bundling this resource:
 4. Preserve the original annotations.
 5. Keep this resource optional until permissions are established.
 6. Determine how the GPL terms would affect distribution alongside the MIT-licensed application.
+
+The current terms were reviewed in December 2026, see [Sources for word data](../data-sources/word-data.md). The confirmation by the maintainers is still missing.
 
 ### Q-RAN Quran Dataset
 
@@ -1516,6 +1520,7 @@ The original Qur'an text will remain protected from accidental modification, whi
 | Tanzil metadata | Surah, division, and page metadata | Declared as `cc-by` in the file |
 | Tanzil translations | Not used | Non-commercial use only |
 | Quranic Arabic Corpus | Morphology and syntax | GPL-labelled; additional restrictions require clarification |
+| MASAQ | Not used: no roots or dictionary forms | CC BY-NC 3.0 |
 | Q-RAN | Linguistic data and research | CC BY 4.0 for its identified data; upstream restrictions apply |
 | Pickthall 1930 | English translation | Public domain in the United States and where copyright ends 70 years or less after the author's death; transcribed from the first edition |
 | Qur'an Kemenag | Indonesian translation | Obtain redistribution clarification |
