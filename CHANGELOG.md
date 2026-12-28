@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.1 (December 2026)
+
+- Fixed: when the start page stayed open while you read in another tab, "Continue reading" still led to the earlier place.
+
 ## 1.3.0 (December 2026)
 
 - **Study journal.** Write down what you learn, day by day: open "Notes", then "Journal". The number of an ayah in your text, such as 2:255, becomes a link. A number that is a time, such as 12:30, can become one too.

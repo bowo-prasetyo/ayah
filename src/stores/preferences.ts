@@ -28,6 +28,11 @@ export const preferences = reactive(parsePreferences(read(PREFERENCES_KEY)))
 /** Where the reader last was. */
 export const position = shallowRef<AyahRef | null>(parsePosition(read(POSITION_KEY)))
 
+// Another tab has read on, or forgotten the place. The key is null when everything is deleted.
+window.addEventListener('storage', ({ key, newValue }) => {
+  if (key === POSITION_KEY || key === null) position.value = parsePosition(newValue)
+})
+
 const [navigation] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[]
 let reloadedAddress = navigation?.type === 'reload' ? location.hash : null
 
