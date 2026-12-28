@@ -8,7 +8,7 @@
 **Deployment:** Static website / Progressive Web Application (PWA)  
 **Proposed frontend:** Vue 3 + TypeScript  
 **Application license:** MIT  
-**Version:** 1.3.0  
+**Version:** 1.3.1  
 **Date:** December 2026
 
 ---

@@ -217,6 +217,22 @@ test('keeps the place in the last ayahs, which cannot reach the top', async ({ p
   await expect(page.getByRole('link', { name: 'Continue reading Al-Baqara, ayah 286' })).toBeVisible()
 })
 
+test('an open start page follows the place in another tab', async ({ page, context }) => {
+  await page.goto('./#/')
+  await expect(page.locator('.surahs li')).toHaveCount(114)
+  const link = page.getByRole('link', { name: 'Continue reading' })
+  await expect(link).toHaveCount(0)
+  const other = await context.newPage()
+  await other.goto('./#/112/2')
+  await expect(link).toHaveText(/Al-Ikhlaas, ayah 2, page 604$/)
+  await other.goto('./#/36/40')
+  await expect(link).toHaveText(/Yaseen, ayah 40, page 442$/)
+
+  await openSettings(other)
+  await other.getByRole('button', { name: 'Reset and forget my places' }).click()
+  await expect(link).toHaveCount(0)
+})
+
 test('stays at the same ayah when the text changes size', async ({ page }) => {
   await page.goto('./#/2/150')
   await expect(page.locator('#ayah-150')).toBeFocused()
