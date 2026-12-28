@@ -1,17 +1,21 @@
 <script setup lang="ts">
 import { computed, ref, shallowRef } from 'vue'
 import { RouterLink } from 'vue-router'
+import CollectionHeader from '../components/CollectionHeader.vue'
+import CollectionLink from '../components/CollectionLink.vue'
 import LoadError from '../components/LoadError.vue'
 import NotebookImport from '../components/NotebookImport.vue'
-import { inQuranOrder } from '../services/notebook.ts'
+import { inQuranOrder, nameKey } from '../services/notebook.ts'
 import { loadMetadata } from '../services/quran-data.ts'
 import {
   checkStorage,
+  collections,
   confirmCopy,
   copy,
   deleteNotebook,
   entries,
   exportNotebook,
+  findCollection,
   loadNotebook,
   notebookStatus,
   notCopiedCount,
@@ -19,6 +23,9 @@ import {
   unsavedDrafts,
 } from '../stores/notebook.ts'
 import type { SurahInfo } from '../types/quran.ts'
+
+/** The collection to show, or empty for everything. */
+const props = defineProps<{ collection: string }>()
 
 const surahs = shallowRef<SurahInfo[]>([])
 const failed = ref(false)
@@ -30,6 +37,12 @@ const offered = shallowRef<Awaited<ReturnType<typeof exportNotebook>> | null>(nu
 const host = location.host
 
 const sorted = computed(() => [...entries.values()].sort(inQuranOrder))
+const selected = computed(() => (props.collection ? findCollection(props.collection) : undefined))
+const shown = computed(() => {
+  const { value } = selected
+  if (!value) return props.collection ? [] : sorted.value
+  return sorted.value.filter((entry) => entry.collections.some((name) => nameKey(name) === nameKey(value.name)))
+})
 const bookmarkCount = computed(() => sorted.value.filter((entry) => entry.bookmarkedAt).length)
 const noteCount = computed(() => sorted.value.filter((entry) => entry.note).length)
 const date = (time: string) => new Date(time).toLocaleDateString('en', { dateStyle: 'medium' })
@@ -74,7 +87,7 @@ async function deleteAll() {
   confirming.value = false
   try {
     await deleteNotebook()
-    message.value = 'All bookmarks and notes were deleted.'
+    message.value = 'All bookmarks, notes and collections were deleted.'
   } catch {
     error.value = 'The notebook could not be deleted.'
   }
@@ -89,13 +102,13 @@ checkStorage()
   <h1>Bookmarks and notes</h1>
   <LoadError v-if="failed" @retry="load" />
   <div v-else-if="notebookStatus === 'unavailable'" class="message" role="alert">
-    <p>This browser does not let Ayah read its storage, for example in a private window. Bookmarks and notes cannot be used.</p>
+    <p>This browser does not let Ayah read its storage, for example in a private window. Bookmarks, notes and collections cannot be used.</p>
     <button type="button" @click="loadNotebook">Try again</button>
   </div>
   <p v-else-if="notebookStatus === 'loading' || surahs.length === 0" class="message">Loading…</p>
   <template v-else>
     <p>
-      Your bookmarks and notes are saved in this browser, on this device. Ayah never sends them anywhere. They are not
+      Your bookmarks, notes and collections are saved in this browser, on this device. Ayah never sends them anywhere. They are not
       encrypted: anyone who can use this browser can read them, and so can other websites published under the same address,
       {{ host }}.
     </p>
@@ -110,19 +123,34 @@ checkStorage()
       </ul>
     </div>
 
-    <p v-if="entries.size === 0">Nothing is saved yet. Below every ayah, you can add a bookmark or write a note.</p>
+    <p v-if="entries.size === 0">Nothing is saved yet. Below every ayah, you can add a bookmark, write a note, or put the ayah into a collection.</p>
     <template v-else>
-      <p class="notebook-count">
+      <nav v-if="collections.length > 0" class="collections" aria-label="Collections">
+        <CollectionLink :current="!collection" />
+        <CollectionLink
+          v-for="item in collections"
+          :key="item.name"
+          :name="item.name"
+          :count="item.count"
+          :current="item === selected"
+        />
+      </nav>
+      <CollectionHeader v-if="selected" :name="selected.name" :count="selected.count" :done="(text) => (message = text)" />
+      <p v-else-if="collection" class="message">There is no collection with the name “<bdi>{{ collection }}</bdi>”.</p>
+      <p v-else class="notebook-count">
         {{ bookmarkCount }} {{ bookmarkCount === 1 ? 'bookmark' : 'bookmarks' }}, {{ noteCount }}
         {{ noteCount === 1 ? 'note' : 'notes' }}
       </p>
       <ol class="notebook">
-        <li v-for="entry in sorted" :key="`${entry.surah}:${entry.ayah}`">
+        <li v-for="entry in shown" :key="`${entry.surah}:${entry.ayah}`">
           <RouterLink :to="linkTo(entry.surah, entry.ayah)">{{ name(entry.surah) }} {{ entry.surah }}:{{ entry.ayah }}</RouterLink>
           <span v-if="entry.bookmarkedAt" class="bookmarked"><span aria-hidden="true">★</span> Bookmarked</span>
           <div v-if="entry.note" class="note">
             <p class="note-text" dir="auto">{{ entry.note }}</p>
           </div>
+          <p v-if="!selected && entry.collections.length > 0" class="in-collections">
+            In: <CollectionLink v-for="item in entry.collections" :key="item" :name="item" />
+          </p>
         </li>
       </ol>
     </template>
@@ -135,7 +163,7 @@ checkStorage()
     </p>
     <p v-if="entries.size > 0">
       <strong v-if="notCopiedCount > 0">
-        {{ notCopiedCount === 1 ? '1 ayah has' : `${notCopiedCount} ayahs have` }} bookmarks or notes that are not in an
+        {{ notCopiedCount === 1 ? '1 ayah has' : `${notCopiedCount} ayahs have` }} bookmarks, notes or collections that are not in an
         exported file.
       </strong>
       <template v-if="copy.exportedAt"> Last export: {{ date(copy.exportedAt) }}.</template>
@@ -148,10 +176,10 @@ checkStorage()
       <button v-if="entries.size > 0 && !confirming" type="button" @click="confirming = true">Delete everything</button>
     </div>
     <div v-if="confirming" class="message" role="alert">
-      <p>Delete all bookmarks and notes on this device? This cannot be undone. Exported files are not deleted.</p>
+      <p>Delete all bookmarks, notes and collections on this device? This cannot be undone. Exported files are not deleted.</p>
       <div class="choices">
         <button type="button" @click="confirming = false">Keep them</button>
-        <button type="button" @click="deleteAll">Delete all bookmarks and notes</button>
+        <button type="button" @click="deleteAll">Delete all bookmarks, notes and collections</button>
       </div>
     </div>
     <div v-if="offered" class="message">

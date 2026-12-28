@@ -542,6 +542,92 @@ main :is(li, a, button, input, select) {
   margin-inline-start: 1rem;
 }
 
+.collections {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block: 1.25rem;
+}
+
+.collection {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.collections .collection {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.75rem;
+  padding: 0.25rem 1rem;
+  border: 1px solid var(--accent);
+  border-radius: 0.375rem;
+  text-decoration: none;
+}
+
+.collections [aria-current] {
+  color: var(--background);
+  background: var(--accent);
+}
+
+.in-collections {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+  margin: 0.25rem 0 0;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.in-collections .collection {
+  padding-block: 0.25rem;
+}
+
+.collections bdi,
+.collection-form bdi,
+.collections + h2 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.collection-form fieldset {
+  min-width: 0;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  border: 0;
+}
+
+.collection-form fieldset label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: inherit;
+  color: inherit;
+}
+
+.collection-form [type='checkbox'] {
+  flex: none;
+  width: 1.2rem;
+  height: 1.2rem;
+  min-height: 0;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.collection-form [type='text'],
+#new-name {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+.choices + .notebook {
+  margin-top: 1rem;
+}
+
 .notebook-count {
   margin-bottom: 0;
   font-weight: 600;

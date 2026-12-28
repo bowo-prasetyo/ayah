@@ -1,6 +1,21 @@
 import { computed, reactive, ref, shallowReactive, shallowRef, watch } from 'vue'
 import { changeEntries, deleteAll, readAll } from '../services/notebook-db.ts'
-import { copyOf, isCopied, keyOf, mergeEntry, writeNotebook, type Copy, type Entry, type NoteChoice } from '../services/notebook.ts'
+import {
+  complete,
+  copyOf,
+  isCopied,
+  isEmpty,
+  keyOf,
+  listCollections,
+  mergeEntry,
+  nameKey,
+  withCollection,
+  withRenamed,
+  writeNotebook,
+  type Copy,
+  type Entry,
+  type NoteChoice,
+} from '../services/notebook.ts'
 import type { AyahRef } from '../types/quran.ts'
 
 const COPY_KEY = 'ayah:notebook-copy'
@@ -73,16 +88,16 @@ const notCopied = computed(() => [...entries.values()].filter((entry) => !isCopi
 export const notCopiedCount = computed(() => notCopied.value.length)
 /** Whether something has been without a copy for a week. Checked when a page opens. */
 export const isExportDue = () =>
-  notCopied.value.some(({ bookmarkedAt, noteUpdatedAt }) =>
+  notCopied.value.some(({ bookmarkedAt, noteUpdatedAt, collectionsUpdatedAt }) =>
     // Also if the date is in the future, because the clock was wrong then or is wrong now.
-    [bookmarkedAt, noteUpdatedAt].some((time) => time && Math.abs(Date.now() - Date.parse(time)) > WEEK),
+    [bookmarkedAt, noteUpdatedAt, collectionsUpdatedAt].some((time) => time && Math.abs(Date.now() - Date.parse(time)) > WEEK),
   )
 
 const channel = 'BroadcastChannel' in window ? new BroadcastChannel('ayah-notebook') : null
 
 function show(changed: Entry[]) {
   for (const entry of changed) {
-    if (entry.bookmarkedAt === null && entry.note === '') entries.delete(keyOf(entry))
+    if (isEmpty(entry)) entries.delete(keyOf(entry))
     else entries.set(keyOf(entry), entry)
   }
 }
@@ -126,7 +141,7 @@ async function save(changes: Parameters<typeof changeEntries>[0]) {
   if (entries.size > 0) navigator.storage?.persist?.().then(checkStorage, () => {})
 }
 
-const emptyEntry = ({ surah, ayah }: AyahRef): Entry => ({ surah, ayah, bookmarkedAt: null, note: '', noteUpdatedAt: null })
+const emptyEntry = ({ surah, ayah }: AyahRef) => complete({ surah, ayah, bookmarkedAt: null, note: '', noteUpdatedAt: null })
 
 export const setBookmark = (at: AyahRef, bookmarked: boolean) =>
   save([
@@ -162,15 +177,37 @@ export const setNote = (at: AyahRef, text: string, base: string) =>
     },
   ])
 
+export const collections = computed(() => listCollections(entries.values()))
+/** The collection with this name, also if it is written with other capital letters. */
+export const findCollection = (name: string) => collections.value.find((known) => nameKey(known.name) === nameKey(name))
+
+export const setCollection = (at: AyahRef, name: string, included: boolean) =>
+  save([{ ref: at, change: (saved = emptyEntry(at)) => withCollection(saved, findCollection(name)?.name ?? name, included, new Date()) }])
+
+/** Changes every ayah of a collection, all or none. */
+function changeCollection(name: string, change: (entry: Entry) => Entry) {
+  const inside = [...entries.values()].filter((entry) => entry.collections.some((other) => nameKey(other) === nameKey(name)))
+  return save(inside.map((at) => ({ ref: at, change: (saved = emptyEntry(at)) => change(saved) })))
+}
+export const renameCollection = (from: string, to: string) =>
+  changeCollection(from, (entry) => withRenamed(entry, from, to, new Date()))
+export const deleteCollection = (name: string) =>
+  changeCollection(name, (entry) => withCollection(entry, name, false, new Date()))
+
 /** Adds the entries of a file, all or none. */
-export async function importEntries({ exportedAt, entries: imported }: { exportedAt: string; entries: Entry[] }, choice: NoteChoice) {
+export async function importEntries(file: { exportedAt: string; entries: Entry[] }, choice: NoteChoice) {
   const now = new Date()
+  const { exportedAt } = file
+  // A collection has one spelling: the one on this device, or else the first in the file.
+  const known = listCollections([...entries.values(), ...file.entries])
+  const spelling = (name: string) => known.find((other) => nameKey(other.name) === nameKey(name))!.name
+  const imported = file.entries.map((entry) => ({ ...entry, collections: entry.collections.map(spelling) }))
   const wasEmpty = entries.size === 0
-  const file = copyOf(imported, wasEmpty ? exportedAt : copy.value.exportedAt)
+  const inFile = copyOf(imported, wasEmpty ? exportedAt : copy.value.exportedAt)
   await save(imported.map((theirs) => ({ ref: theirs, change: (mine) => mergeEntry(mine, theirs, choice, now) })))
   // The reader has this file, so it is a copy of the entries that are now the same as in it.
-  const same = imported.map((theirs) => entries.get(keyOf(theirs))).filter((entry) => entry && isCopied(entry, file)) as Entry[]
-  setCopy({ ...file, entries: { ...copy.value.entries, ...copyOf(same, null).entries } })
+  const same = imported.map((theirs) => entries.get(keyOf(theirs))).filter((entry) => entry && isCopied(entry, inFile)) as Entry[]
+  setCopy({ ...inFile, entries: { ...copy.value.entries, ...copyOf(same, null).entries } })
 }
 
 /**
