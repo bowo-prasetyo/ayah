@@ -1,6 +1,7 @@
 import { createRouter, createWebHashHistory } from 'vue-router'
 import AboutAyah from './views/AboutAyah.vue'
 import HistoryView from './views/HistoryView.vue'
+import JuzList from './views/JuzList.vue'
 import NotebookView from './views/NotebookView.vue'
 import NotFound from './views/NotFound.vue'
 import SearchView from './views/SearchView.vue'
@@ -13,6 +14,7 @@ export const router = createRouter({
   // Not loaded on demand: after an update, an open tab could no longer find the files of its version.
   routes: [
     { path: '/', name: 'surahs', component: SurahList },
+    { path: '/juz', name: 'juz', component: JuzList },
     {
       path: '/:surah(\\d+)/:ayah(\\d+)?',
       name: 'reader',

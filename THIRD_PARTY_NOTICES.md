@@ -56,7 +56,7 @@ If you reuse this text, and especially if you plan to change it or use it commer
 ## Tanzil Qur'an Metadata
 
 - **Source:** [Tanzil Project](https://tanzil.net/docs/quran_metadata), version 1.0
-- **Files:** `public/data/quran/source/tanzil-quran-data.xml` and `public/data/quran/metadata.json`, which is a conversion of it to JSON. `public/data/quran/pages.json` is made from its page starts, with 25 of 604 changed to follow the King Fahd Complex's Hafs text 3.0
+- **Files:** `public/data/quran/source/tanzil-quran-data.xml` and `public/data/quran/metadata.json`, which is a conversion of it to JSON. `public/data/quran/pages.json` is made from its page starts, with 25 of 604 changed to follow the King Fahd Complex's Hafs text 3.0. `public/data/quran/divisions.json` is made from its quarters of the hizbs, with 1 of 240 changed to follow the signs in the text
 - **Copyright:** (C) 2008-2009 Tanzil.info
 - **License:** Declared in the file as `cc-by`, without a version. The second question above also applies to this file.
 

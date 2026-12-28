@@ -103,6 +103,13 @@ load()
         error in either of them. Ayah shows where each page begins, but not its lines as they are printed.
       </p>
 
+      <h3>Juz and hizb</h3>
+      <p>
+        The starts of the juz, the hizb and their quarters come from Tanzil's list. They were compared with the sign ۞ in the texts of
+        Tanzil and of the King Fahd Complex, which marks the quarters. One start was corrected: 15:49 instead of 15:50. Those that
+        begin with a new surah have no sign, so they could not be confirmed. Printed Mushafs can differ.
+      </p>
+
       <h3>How the text was checked</h3>
       <p>
         The text was compared with the official Hafs text of the King Fahd Complex. Letters, vowels and word boundaries

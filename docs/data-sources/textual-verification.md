@@ -15,7 +15,7 @@ The archive contains a Word document with the complete text. It is not included 
 
 ## Method
 
-`npm test` compares the committed text, page starts and pause marks with the recorded digests. To repeat the full comparison, download the archive and run:
+`npm test` compares the committed text, page starts, quarters of the hizbs and pause marks with the recorded digests. To repeat the full comparison, download the archive and run:
 
 ```bash
 npm run data:verify-reference -- path/to/hafs-3.0.zip
@@ -38,7 +38,7 @@ The two sources use different conventions for writing the text in Unicode, so bo
 
 Two of these rules are not about encoding. The line above the words of a sajdah is a sign that Tanzil's text does not contain, so Ayah does not show it. The space before the saktah sign is a difference in spacing, but not between two words.
 
-Pause marks, rub-el-hizb signs and sajdah signs are left out of the canonical text. Pause marks are compared separately.
+Pause marks, rub-el-hizb signs and sajdah signs are left out of the canonical text. Pause marks and rub-el-hizb signs are compared separately.
 
 ## Results for Tanzil 1.1
 
@@ -49,6 +49,7 @@ Pause marks, rub-el-hizb signs and sajdah signs are left out of the canonical te
 | Individually recorded differences | 5 ayahs: 3 in code points, 1 in word spacing, 1 in font rendering |
 | Unresolved | None |
 | Page starts | 25 of 604 differ |
+| Quarters of a hizb | 199 of 240 have a sign to compare; 1 of these differs |
 | Pause marks | 326 ayahs differ |
 
 ### Text differences
@@ -113,6 +114,16 @@ Sources of the picture: rows 1 and 4 use Amiri Quran, the font of Ayah until ver
 These differences do not affect the wording. They are consistent with the two sources following different printings of the Medina Mushaf, but neither source states its printing, so this has not been confirmed. One pattern is that Tanzil marks 68 places with the sign لا (U+06D9), which the reference does not use at all. The marks of both sources are recorded for each of the 326 ayahs.
 
 The page numbers in Ayah follow the reference, not Tanzil. `pages.json` is Tanzil's list with the 25 recorded differences applied, and a test compares it with the reference's digest. Two page starts were also read in a printed Mushaf: 15:1 on page 262, which both sources share, and 80:41 on page 586, which only the reference has. The other page starts have not been compared with a printed copy.
+
+### Juz and hizb
+
+A juz has two hizb, and a hizb has four quarters, so there are 240 quarters. Tanzil lists them in a table. The reference has no table, but its text has the sign ۞ (U+06DE) where a quarter begins, and so does Tanzil's text. Both have it at the same 199 ayahs.
+
+- **198 quarters** begin in Tanzil's table where both texts have the sign.
+- **1 quarter differs:** the second of hizb 27 begins at 15:50 in the table, but both texts have the sign at 15:49. The table is probably wrong, because it disagrees with Tanzil's own text. Ayah uses 15:49.
+- **41 quarters** begin with a new surah, where neither text writes the sign. The comparison cannot confirm them. They include the starts of 9 juz and 16 hizb.
+
+`divisions.json` is Tanzil's list with this one change. The difference affects no start of a juz or hizb. The list has not been compared with a printed copy.
 
 ### How Ayah draws the text
 

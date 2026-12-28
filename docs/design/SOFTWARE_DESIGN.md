@@ -8,7 +8,7 @@
 **Deployment:** Static website / Progressive Web Application (PWA)  
 **Proposed frontend:** Vue 3 + TypeScript  
 **Application license:** MIT  
-**Version:** 1.0.3  
+**Version:** 1.1.0  
 **Date:** December 2026
 
 ---
@@ -121,7 +121,7 @@ The Qur'an Reader is the primary application interface.
 - Display all 114 surahs and 6,236 ayahs.
 - Display the original Arabic Uthmani text.
 - Support surah and ayah navigation.
-- Navigate by Juz, Hizb, and other established divisions. (Not implemented yet. Search can be limited to a juz.)
+- Navigate by juz, hizb, and quarter of a hizb, and display the current juz and hizb. (Other divisions, such as manzil and ruku, are not implemented.)
 - Navigate by page of the 604-page Medina Mushaf, and display the current page number.
 - Display surah information.
 - Display ayah numbering.
@@ -612,6 +612,7 @@ public/data/
 │   ├── search/          # Tanzil Simple Clean text
 │   ├── metadata.json
 │   ├── pages.json       # First ayah of each page
+│   ├── divisions.json   # First ayah of each quarter of a hizb
 │   ├── surahs/
 │   │   ├── 001.json
 │   │   ├── 002.json
@@ -1467,7 +1468,7 @@ This corresponds to Phases 1 to 4 of the roadmap. Word Explorer, comparative tra
 
 **Status:** Implemented as version 1.0.0. The items above were checked on the published website in Chromium. These parts of Phases 1 to 4 are not in it:
 
-- Navigation by juz, hizb, and other divisions (Section 4.1).
+- Navigation by manzil and ruku (Section 4.1). Navigation by juz and hizb was added in version 1.1.0.
 - Indonesian and Japanese translations, which need permission.
 - Collections, tags, and the journal, which are P1 (Section 4.6).
 - A measurement of search on a low-end phone, and a test on a real iPhone.
@@ -1552,6 +1553,7 @@ The following decisions should be established before implementation:
 31. Page numbers follow the King Fahd Complex's Hafs text 3.0, not Tanzil's metadata (Section 4.1). A page that begins with a new surah opens at the title of the surah.
 32. Scheherazade New replaced Amiri Quran, because marks overlap far less in it: clearly in 11 ayahs instead of 1,688 (measured in all 6,236, see `docs/data-sources/textual-verification.md`). Two settings belong to it. Word spaces are 0.2 em wider, to give the pause signs room. A kasra with a shadda is drawn below its letter, as in the Medina Mushaf, because above it, it can be misread as a fatha. In 245 words this setting is off, because a kasra would touch the tail of the next letter. The accepted costs are longer lines, a font file that is about 73 kB larger, and a more crowded word in 17:7.
 33. A pause or sajdah sign stays on the line of the word before it. Tanzil writes these signs after a space, where a browser may begin a new line. The space is kept, and only the layout prevents the break.
+34. Juz, hizb and quarters follow Tanzil's table, except where the text has the sign of a quarter at another ayah. That is so once: the second quarter of hizb 27 begins at 15:49 instead of 15:50, as in the texts of both Tanzil and the King Fahd Complex. The generator stops if the list and the signs differ. Only a juz and a hizb get a line in the reader, because the text itself marks the quarters.
 
 The following questions are still open:
 

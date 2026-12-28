@@ -2,10 +2,12 @@ import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import {
+  type AyahRef,
   CLASSIFIED,
   type Classification,
   type GeneratedMetadata,
   type GeneratedSurah,
+  type MushafDivisions,
   type MushafPages,
   type QuranMetadata,
 } from '../../src/types/quran.ts'
@@ -105,13 +107,20 @@ function describe(metadata: QuranMetadata, dataset: Dataset, text: Dataset): Gen
   }
 }
 
+const toName = ({ surah, ayah }: AyahRef) => `${surah}:${ayah}`
+
+function toRef(name: string): AyahRef {
+  const [surah, ayah] = name.split(':').map(Number)
+  return { surah: surah!, ayah: ayah! }
+}
+
 /**
  * The page starts of the King Fahd Complex's text: Tanzil's, with the recorded differences applied.
  * The result must have the digest that was taken from the Complex's own file.
  */
 async function mushafPages(metadata: QuranMetadata): Promise<MushafPages> {
   const { pageDifferences, pageStartsDigest } = await readRecord()
-  const starts = metadata.pages.map(({ surah, ayah }) => `${surah}:${ayah}`)
+  const starts = metadata.pages.map(toName)
   for (const { page, tanzil, reference } of pageDifferences) {
     if (starts[page - 1] !== tanzil) throw new Error(`Page ${page} does not start at ${tanzil} in Tanzil's metadata`)
     starts[page - 1] = reference
@@ -121,10 +130,28 @@ async function mushafPages(metadata: QuranMetadata): Promise<MushafPages> {
   return {
     notice: `${metadata.notice} Changed for Ayah: ${pageDifferences.length} of ${starts.length} page starts follow the ${source}.`,
     layout: `Medina Mushaf, ${starts.length} pages, as in the ${source}`,
-    starts: starts.map((start) => {
-      const [surah, ayah] = start.split(':').map(Number)
-      return { surah: surah!, ayah: ayah! }
-    }),
+    starts: starts.map(toRef),
+  }
+}
+
+/**
+ * The quarters of the hizbs: Tanzil's table, with the recorded differences applied. Every quarter that does
+ * not begin with a surah must then be where the King Fahd Complex's text has its sign.
+ */
+async function mushafDivisions(metadata: QuranMetadata): Promise<MushafDivisions> {
+  const { quarterDifferences, quarterSignsDigest } = await readRecord()
+  const starts = metadata.hizbQuarters.map(toName)
+  for (const { quarter, tanzil, reference } of quarterDifferences) {
+    if (starts[quarter - 1] !== tanzil) throw new Error(`Quarter ${quarter} does not start at ${tanzil} in Tanzil's metadata`)
+    starts[quarter - 1] = reference
+  }
+  if (digest(starts.filter((start) => !start.endsWith(':1'))) !== quarterSignsDigest) {
+    throw new Error('The quarters differ from the signs in the King Fahd Complex text')
+  }
+  if (metadata.juzs.some((start, i) => toName(start) !== starts[i * 8])) throw new Error('A juz does not begin with a hizb')
+  return {
+    notice: `${metadata.notice} Changed for Ayah: ${quarterDifferences.length} of ${starts.length} quarters of a hizb begins where the text has its sign.`,
+    quarters: starts.map(toRef),
   }
 }
 
@@ -163,6 +190,7 @@ export async function buildData(): Promise<Map<string, string>> {
 
   add(metadataDataset, 'metadata.json', describe(metadata, metadataDataset, uthmaniDataset))
   add(metadataDataset, 'pages.json', await mushafPages(metadata))
+  add(metadataDataset, 'divisions.json', await mushafDivisions(metadata))
   add(
     simpleDataset,
     'search/simple-clean.json',

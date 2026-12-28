@@ -13,6 +13,10 @@ const PAUSE_MARK = /[\u06D6-\u06DB]/g
 /** Tanzil writes a space before the small seen of a saktah, the Complex does not. */
 const SPACE_BEFORE_SAKTAH = / (?=\u06DC)/g
 
+/** The ayahs, as "surah:ayah", that begin with the sign of a quarter of a hizb. A quarter that begins with a surah has no sign. */
+export const quarterSigns = (surahs: { ayahs: string[] }[]) =>
+  surahs.flatMap(({ ayahs }, s) => ayahs.flatMap((text, a) => (text.startsWith('\u06DE') ? [`${s + 1}:${a + 1}`] : [])))
+
 /** Pause marks, and the rub-el-hizb and sajdah signs. They stand between words. */
 const SIGNS = /[\u06D6-\u06DB\u06DE\u06E9]/g
 /** Only a seat for marks. */

@@ -199,6 +199,10 @@
     { "page": 599, "tanzil": "98:8", "reference": "98:6" },
     { "page": 600, "tanzil": "100:10", "reference": "100:6" }
   ],
+  "quarterSignsDigest": "f5a9fceaa258d58a994426c1b5164444fffe96ceeee37cc444af25c10aee7aab",
+  "quarterDifferences": [
+    { "quarter": 106, "tanzil": "15:50", "reference": "15:49" }
+  ],
   "pauseMarksDigest": "2c762d4fbbb373c446f6ebcc7234a13462976a5a1f5a78fa4ad8ffb0ab445669",
   "pauseMarkDifferences": [
     { "ayah": "2:25", "tanzil": "12:06D6 18:06D9 24:06D6 27:06D6 31:06D6", "reference": "12:06D6 24:06D6 27:06D6 31:06D6" },

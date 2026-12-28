@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { isNavigationFailure, NavigationFailureType, useRouter } from 'vue-router'
+import { startOf } from '../services/parts.ts'
 import type { AyahRef } from '../types/quran.ts'
 
 const props = defineProps<{ starts: AyahRef[] }>()
@@ -13,9 +14,7 @@ const page = ref<number | ''>('')
 async function open() {
   const start = props.starts[Number(page.value) - 1]
   if (!start) return
-  // A page that begins with a new surah opens at its title, not below it.
-  const params = { surah: start.surah, ayah: start.ayah === 1 ? undefined : start.ayah }
-  const failure = await router.push({ name: 'reader', params })
+  const failure = await router.push(startOf(start))
   if (isNavigationFailure(failure, NavigationFailureType.duplicated)) emit('again')
 }
 </script>
