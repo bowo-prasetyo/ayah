@@ -113,7 +113,7 @@ load()
         ayahs.
       </p>
       <p>
-        In 2:72 and 12:11, the font draws some marks too close together or on top of each other.
+        In 11 ayahs, the font draws two signs so close together that they overlap, most of all in 34:23.
         <a href="https://github.com/bowo-prasetyo/ayah/blob/main/docs/data-sources/textual-verification.md"
           >Read the full comparison</a
         >

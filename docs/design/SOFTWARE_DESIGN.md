@@ -8,7 +8,7 @@
 **Deployment:** Static website / Progressive Web Application (PWA)  
 **Proposed frontend:** Vue 3 + TypeScript  
 **Application license:** MIT  
-**Version:** 1.0.1  
+**Version:** 1.0.2  
 **Date:** December 2026
 
 ---
@@ -856,21 +856,23 @@ Before bundling any Japanese translation:
 
 ## 7.7 Arabic Fonts
 
+### Scheherazade New
+
+Repository: https://github.com/silnrsi/font-scheherazade
+
+Website: https://software.sil.org/scheherazade/
+
+**The typeface of the Qur'an text** (decision 32).
+
+Scheherazade New is an Arabic Naskh typeface by SIL Global. It has every character of the Uthmani text.
+
+License: SIL Open Font License (OFL), with "Scheherazade" as a reserved name. The font is bundled complete and unmodified, because a modified font may not keep that name.
+
 ### Amiri
 
 Repository: https://github.com/aliftype/amiri
 
-Website: https://aliftype.com/amiri/
-
-**Recommended primary Arabic typeface.**
-
-Amiri is a classical Arabic Naskh typeface designed for high-quality Arabic typography.
-
-It supports Arabic Unicode characters and Quranic notation.
-
-License: SIL Open Font License (OFL).
-
-The font can be bundled with the application, subject to the OFL conditions.
+Amiri Quran was the typeface of the text until version 1.0.1. The lettering of the logo is still drawn from Amiri Bold.
 
 ### Additional Fonts
 
@@ -1505,7 +1507,8 @@ The original Qur'an text will remain protected from accidental modification, whi
 | Qur'an Kemenag | Indonesian translation | Obtain redistribution clarification |
 | QuranEnc | Japanese and possibly Indonesian translation | Republishing allowed under conditions; confirm for each translation |
 | Tokyo Camii Publishing | Japanese translation | Permission required unless otherwise licensed |
-| Amiri | Arabic typography | SIL Open Font License |
+| Scheherazade New | Typeface of the Qur'an text | SIL Open Font License |
+| Amiri | Lettering of the logo | SIL Open Font License |
 | Vue 3 | Frontend framework | MIT |
 | Vite | Build tooling | MIT |
 | Workbox | Offline caching | Verify selected package version and license |
@@ -1533,11 +1536,11 @@ The following decisions should be established before implementation:
 15. The text follows Hafs 'an Asim with Kufan ayah numbering, and the application will say so.
 16. Tanzil's text will never be modified.
 17. Ayah will have no advertising, paid features, or sponsorship.
-18. The Qur'an text will be set in Amiri Quran, bundled with the application. It covers every character in the Uthmani text.
+18. The Qur'an text is set in a font bundled with the application: Scheherazade New since version 1.0.2 (decision 32), before that Amiri Quran. It covers every character in the Uthmani text.
 19. Addresses use the part after `#` (for example `#/2/255`), so links to an ayah work offline and on static hosting.
 20. Display settings, the last reading position and the record of what was exported are kept in localStorage, because they are small, must be available before the first drawing, and can be lost without harm. Notes and bookmarks use IndexedDB. The reading history is in localStorage too: it is short, and the last place must be saved at the moment the page closes, which IndexedDB does not guarantee.
-21. The Arabic line spacing is never below 2.8 times the text size. Marks in Amiri Quran reach 1.82 em above and 0.95 em below the baseline, so tighter lines could touch.
-22. The Qur'an text is not shown until Amiri Quran has loaded, because other fonts can draw its marks incorrectly. If the font fails or takes longer than 10 seconds, the reader sees an explanation and can try again. Showing the text in a font of the device is possible only as an explicit choice, with a warning, because some browsers block web fonts (for example in Lockdown Mode on iPhone).
+21. The Arabic line spacing is never below 2.85 times the text size. Marks in Scheherazade New reach 1.59 em above and 1.23 em below the baseline, so tighter lines could touch.
+22. The Qur'an text is not shown until its font has loaded, because other fonts can draw its marks incorrectly. If the font fails or takes longer than 10 seconds, the reader sees an explanation and can try again. Showing the text in a font of the device is possible only as an explicit choice, with a warning, because some browsers block web fonts (for example in Lockdown Mode on iPhone).
 23. The service worker uses Workbox through the Vite PWA plugin, and downloads all surahs in one file before saving each on its own. Workbox alone downloads files one by one, and Chromium allows a service worker only three requests at a time. On a simulated 3G connection, this reduced the time to save everything from 45 to 6 seconds. If the combined file fails, the surahs are downloaded separately. Every file has a SHA-256 hash in the list, so that a service worker never saves a file of another version. It saves only what the application uses, so not the original datasets or data for features that do not exist yet.
 24. The logo and colours follow the [brand guide](BRAND.md): ink, paper, and gold, with gold reserved for a place in the text.
 25. The English translation is a new transcription of the 1930 first edition, not a copy of a digital revision. The reader sees the translator and the year, and a note in the 8 surahs that the book numbers differently.
@@ -1547,10 +1550,11 @@ The following decisions should be established before implementation:
 29. Search shows the ayah in Uthmani script, highlights matches only in the translation, and names the text in which it searched. An English query shows the translation in the results, also when the reader has not turned it on, because the reader asked for it. The search text adds about 190 kB to the first visit.
 30. The notebook uses IndexedDB directly, without Dexie.js. It has one table and four operations, about 100 lines, and one dependency less can break or lose personal data.
 31. Page numbers follow the King Fahd Complex's Hafs text 3.0, not Tanzil's metadata (Section 4.1). A page that begins with a new surah opens at the title of the surah.
+32. Scheherazade New replaced Amiri Quran, because marks overlap far less in it: clearly in 11 ayahs instead of 1,688 (measured in all 6,236, see `docs/data-sources/textual-verification.md`). Two settings belong to it. Word spaces are 0.2 em wider, to give the pause signs room. A kasra with a shadda is drawn below its letter, as in the Medina Mushaf, because above it, it can be misread as a fatha. In 245 words this setting is off, because a kasra would touch the tail of the next letter. The accepted costs are longer lines, a font file that is about 73 kB larger, and a more crowded word in 17:7.
 
 The following questions are still open:
 
-1. Review of the five recorded differences (three in code points, 15:7 in word spacing, 17:7 in font rendering), the comparison rules, and the drawing of the text in Amiri Quran by someone qualified in Qur'anic orthography.
+1. Review of the five recorded differences (three in code points, 15:7 in word spacing, 17:7 in font rendering), the comparison rules, and the drawing of the text in Scheherazade New by someone qualified in Qur'anic orthography.
 2. Review of a sample of the transcribed translation, against the 1930 book, by someone who knows Pickthall's translation.
 
 **End of Design Document**
