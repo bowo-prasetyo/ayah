@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.0 (December 2026)
+
+- **Memorizing.** Choose some ayahs, let Ayah hide words, and show them again one by one, ayah by ayah, or by tapping. Open "Memorize" on the start page or at the top of a surah.
+- Keep a passage in your list, and choose when you want to revise it again. The start page tells you how many passages are ready.
+- The list is saved only in your browser. It is not part of an exported notebook.
+
 ## 1.4.0 (December 2026)
 
 - **Reading plans.** Choose how much you want to read every day: juz, hizb, pages or surahs, from any place. One juz a day completes the Qur'an in 30 days. Open "Reading plan" on the start page.

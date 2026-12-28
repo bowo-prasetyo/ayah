@@ -8,7 +8,7 @@
 **Deployment:** Static website / Progressive Web Application (PWA)  
 **Proposed frontend:** Vue 3 + TypeScript  
 **Application license:** MIT  
-**Version:** 1.4.0  
+**Version:** 1.5.0  
 **Date:** December 2026
 
 ---
@@ -227,6 +227,8 @@ This is the highest-risk feature in the project. Implementation must not begin u
 
 If no source is found for a field, that field must be omitted.
 
+The search in December 2026 is recorded in [Sources for word data](../data-sources/word-data.md). Roots, dictionary forms and grammar can come from the Quranic Arabic Corpus, if its maintainers confirm the terms. No usable source was found for word meanings or transliteration, so the first version leaves them out.
+
 ## 4.3 Qur'an Search Engine
 
 **Priority: P0 — Essential**
@@ -431,6 +433,16 @@ Provide tools to assist Qur'an memorization.
 - Maintain revision schedules.
 
 The memorization system should be configurable rather than enforcing a particular learning methodology.
+
+### How memorizing works
+
+- The reader chooses some ayahs of one surah. They have a page of their own, so that the normal reader stays simple. It shows only the Arabic text.
+- Words can be hidden by rule (every third, every second, all but the first word of each ayah, or all) or one by one, by tapping. A hidden word keeps its place, so the text does not move. Tanzil's text is not changed, only not drawn. A word keeps its pause signs, and the sign of a quarter is never hidden.
+- Hidden words come back one at a time, ayah by ayah, or by tapping, as often as the reader likes.
+- A passage can be kept in a list for revision. The reader decides each time when to revise it again, and Ayah neither calculates a schedule nor judges how well a passage is known.
+- The list is saved only on the device. Like the reading plan, it is not part of an export. Practising does not change "Continue reading".
+
+Not built: several passages in one collection, and repetition by a counter or by sound.
 
 ## 4.9 Reading Plans
 
@@ -763,6 +775,8 @@ Before bundling this resource:
 4. Preserve the original annotations.
 5. Keep this resource optional until permissions are established.
 6. Determine how the GPL terms would affect distribution alongside the MIT-licensed application.
+
+The current terms were reviewed in December 2026, see [Sources for word data](../data-sources/word-data.md). The confirmation by the maintainers is still missing.
 
 ### Q-RAN Quran Dataset
 
@@ -1476,7 +1490,7 @@ The recommended MVP includes:
 - Offline PWA support.
 - Dataset attribution and validation.
 
-This corresponds to Phases 1 to 4 of the roadmap. Word Explorer, comparative translation, themes, statistics, Hifz, and reading plans are not part of it. Reading plans were added in version 1.4.0.
+This corresponds to Phases 1 to 4 of the roadmap. Word Explorer, comparative translation, themes, statistics, Hifz, and reading plans are not part of it. Reading plans were added in version 1.4.0, and memorizing in version 1.5.0.
 
 **Status:** Implemented as version 1.0.0. The items above were checked on the published website in Chromium. These parts of Phases 1 to 4 are not in it:
 
@@ -1516,6 +1530,7 @@ The original Qur'an text will remain protected from accidental modification, whi
 | Tanzil metadata | Surah, division, and page metadata | Declared as `cc-by` in the file |
 | Tanzil translations | Not used | Non-commercial use only |
 | Quranic Arabic Corpus | Morphology and syntax | GPL-labelled; additional restrictions require clarification |
+| MASAQ | Not used: no roots or dictionary forms | CC BY-NC 3.0 |
 | Q-RAN | Linguistic data and research | CC BY 4.0 for its identified data; upstream restrictions apply |
 | Pickthall 1930 | English translation | Public domain in the United States and where copyright ends 70 years or less after the author's death; transcribed from the first edition |
 | Qur'an Kemenag | Indonesian translation | Obtain redistribution clarification |
@@ -1573,6 +1588,8 @@ The following decisions should be established before implementation:
 36. The journal is in the same database and the same export file as the rest of the notebook, so that one file is a complete copy and an import is saved completely or not at all. The database now has version 2 and the export file version 3. A tab that still runs an earlier version cannot save to the notebook until it is reloaded, and says that saving failed. Unlike the reading history, the journal is part of an export although it has dates, because the reader wrote it to keep it.
 
 37. A reading plan is an order of portions, not a calendar with dates. Whoever misses a day continues where they stopped, instead of having to catch up. It is stored like the reading history, in localStorage, because it is small.
+
+38. Memorizing has no scoring and no automatic schedule. Known methods differ, and the project should not choose one for the reader. The list of passages is in localStorage, because it is small.
 
 The following questions are still open:
 

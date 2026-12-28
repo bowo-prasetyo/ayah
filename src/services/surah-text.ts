@@ -30,6 +30,17 @@ export interface TextRun {
   together: boolean
 }
 
+/** Every word, with its signs, and every space between them. Joining the parts gives the text again. */
+export const textParts = (text: string): TextRun[] =>
+  (text.match(PARTS) ?? []).map((part) => ({
+    text: part,
+    besideTail: BESIDE_TAIL.test(part),
+    together: part.length > 1 && part.includes(' '),
+  }))
+
+/** Not a space, and not a sign that stands alone, such as the one where a quarter of a hizb begins. */
+export const isWord = ({ text }: TextRun) => /\p{L}/u.test(text)
+
 /**
  * Divides the text at spaces into runs that are drawn differently. `.quran` in styles.css puts every kasra
  * below its letter, but in `besideTail` words it would then touch the tail of the next letter.
@@ -37,11 +48,10 @@ export interface TextRun {
  */
 export function textRuns(text: string): TextRun[] {
   const runs: TextRun[] = []
-  for (const part of text.match(PARTS) ?? []) {
-    const run = { text: part, besideTail: BESIDE_TAIL.test(part), together: part.length > 1 && part.includes(' ') }
+  for (const run of textParts(text)) {
     const last = runs.at(-1)
     const plain = !run.besideTail && !run.together
-    if (last && plain && !last.besideTail && !last.together) last.text += part
+    if (last && plain && !last.besideTail && !last.together) last.text += run.text
     else runs.push(run)
   }
   return runs
