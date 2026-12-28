@@ -3,9 +3,11 @@ import AboutAyah from './views/AboutAyah.vue'
 import HistoryView from './views/HistoryView.vue'
 import JournalView from './views/JournalView.vue'
 import JuzList from './views/JuzList.vue'
+import MemorizeView from './views/MemorizeView.vue'
 import NotebookView from './views/NotebookView.vue'
 import NotFound from './views/NotFound.vue'
 import PlanView from './views/PlanView.vue'
+import PracticeView from './views/PracticeView.vue'
 import SearchView from './views/SearchView.vue'
 import SurahList from './views/SurahList.vue'
 import SurahReader from './views/SurahReader.vue'
@@ -29,6 +31,18 @@ export const router = createRouter({
       component: SearchView,
       // An address can repeat a parameter. Only its first value counts.
       props: ({ query }) => ({ query: [query.q].flat()[0] ?? '', within: [query.in].flat()[0] ?? '' }),
+    },
+    {
+      path: '/memorize',
+      name: 'memorize',
+      component: MemorizeView,
+      props: ({ query }) => ({ surah: Number([query.surah].flat()[0]) || 1, ayah: Number([query.ayah].flat()[0]) || 1 }),
+    },
+    {
+      path: '/memorize/:surah(\\d+)/:from(\\d+)/:to(\\d+)',
+      name: 'practice',
+      component: PracticeView,
+      props: ({ params }) => ({ surah: Number(params.surah), from: Number(params.from), to: Number(params.to) }),
     },
     { path: '/plan', name: 'plan', component: PlanView },
     { path: '/history', name: 'history', component: HistoryView },

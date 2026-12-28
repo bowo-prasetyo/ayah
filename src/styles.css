@@ -739,6 +739,78 @@ progress {
   align-items: center;
 }
 
+/* Memorizing */
+
+.plan-form button {
+  margin-block: 1rem;
+}
+
+.plan-form .wide {
+  width: 100%;
+  max-width: 16rem;
+}
+
+.word {
+  /* The bars at the top and the bottom cover the text. */
+  scroll-margin-block: calc(var(--header) + 1rem) 5rem;
+  cursor: pointer;
+}
+
+/* An outline would be cut where a line ends. The word keeps its place, and stays unknown to screen readers. */
+.word.hidden {
+  background: linear-gradient(var(--muted), var(--muted)) center 72% / 100% 2px no-repeat;
+}
+
+.word.hidden > span {
+  visibility: hidden;
+}
+
+.ayah-number {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.hiding > span,
+.revision label > span {
+  display: block;
+}
+
+.hiding select {
+  max-width: 100%;
+}
+
+/* Stays at the bottom of the screen while the text is scrolled. */
+.practice-bar {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding-block: 0.5rem;
+  border-top: 1px solid var(--line);
+  background: var(--background);
+}
+
+.practice-bar button {
+  flex: 1 1 auto;
+  padding-inline: 0.5rem;
+}
+
+/* Not disabled, because the button would lose the focus with the last word. */
+.practice-bar [aria-disabled='true'] {
+  border-color: var(--line);
+  color: var(--muted);
+}
+
+.revision {
+  margin-top: 1.5rem;
+}
+
+.revision .choices {
+  margin-top: 1rem;
+}
+
 /* Reading history */
 
 .history h2 {

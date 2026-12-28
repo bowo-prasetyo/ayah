@@ -5,10 +5,12 @@ import BrowseBy from '../components/BrowseBy.vue'
 import LoadError from '../components/LoadError.vue'
 import PageForm from '../components/PageForm.vue'
 import { partOf } from '../services/parts.ts'
+import { isReady } from '../services/memorize.ts'
 import { portionCount, portionName } from '../services/plan.ts'
 import { loadMetadata, loadPages } from '../services/quran-data.ts'
 import { filterSurahs } from '../services/surah-text.ts'
 import { isExportDue, notebookStatus, unsavedDrafts, unsavedJournalDrafts } from '../stores/notebook.ts'
+import { passages } from '../stores/memorize.ts'
 import { plan } from '../stores/plan.ts'
 import { position } from '../stores/preferences.ts'
 import type { AyahRef, SurahInfo } from '../types/quran.ts'
@@ -25,6 +27,8 @@ const lastRead = computed(() => {
   const ayah = position.value?.ayah ?? 0
   return surah && ayah >= 1 && ayah <= surah.ayahCount ? { surah, ayah } : null
 })
+
+const readyCount = computed(() => passages.value.filter((passage) => isReady(passage, new Date())).length)
 
 async function load() {
   failed.value = false
@@ -60,6 +64,7 @@ load()
     <p class="reading-links">
       <RouterLink v-if="!plan || plan.days.length === portionCount(plan)" to="/plan">Reading plan</RouterLink>
       <RouterLink to="/history">Reading history</RouterLink>
+      <RouterLink to="/memorize">Memorize<template v-if="readyCount > 0">, {{ readyCount }} to revise</template></RouterLink>
     </p>
     <p v-if="unsavedDrafts.length + unsavedJournalDrafts.length > 0" class="message">
       You have started to write something that is not saved yet. <RouterLink to="/notebook">Show it</RouterLink>

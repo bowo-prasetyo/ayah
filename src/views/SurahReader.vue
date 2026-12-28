@@ -199,6 +199,7 @@ watch([() => props.ayah, status], showAyah)
         <span>{{ loaded.info.transliteration }}</span>
       </h1>
       <p>{{ loaded.info.englishName }} · {{ loaded.info.ayahCount }} ayahs<template v-if="named.length > 0">{{ separator }}{{ placeAt(1) }}</template></p>
+      <p><RouterLink :to="{ name: 'memorize', query: { surah, ayah: (ayahExists && ayah) || 1 } }">Memorize</RouterLink></p>
     </header>
     <p v-if="!ayahExists" class="message" role="alert">
       {{ loaded.info.transliteration }} has {{ loaded.info.ayahCount }} ayahs, so there is no ayah {{ ayah }}. The surah is

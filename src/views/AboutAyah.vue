@@ -47,7 +47,7 @@ load()
 
     <h2>Your privacy</h2>
     <p>
-      Ayah has no accounts, ads or tracking. Your settings, last place, bookmarks, notes, collections, journal, and reading history and plan (if
+      Ayah has no accounts, ads or tracking. Your settings, last place, bookmarks, notes, collections, journal, passages to memorize, and reading history and plan (if
       you start them) are saved only on this device.
       They are not encrypted: anyone who can use this browser can read them, and so can other websites published under the same
       address, {{ host }}. Browsers can delete them, so export your
