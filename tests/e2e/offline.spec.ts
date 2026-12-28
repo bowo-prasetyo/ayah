@@ -286,6 +286,30 @@ for (const base of ['/', '/ayah/']) {
       await expect(status(page)).toHaveText(READY)
     })
 
+    test('does not take the first version for an update, also when it controls the page early', async ({ page }) => {
+      // WebKit can show the new controller to a busy page before it reports that the worker is installed.
+      await page.addInitScript(() => {
+        const { get } = Object.getOwnPropertyDescriptor(ServiceWorkerContainer.prototype, 'controller')!
+        let early: ServiceWorker | null = null
+        Object.defineProperty(ServiceWorkerContainer.prototype, 'controller', {
+          get() {
+            return get!.call(this) ?? early
+          },
+        })
+        const { register } = ServiceWorkerContainer.prototype
+        ServiceWorkerContainer.prototype.register = async function (...args) {
+          const registration = await register.apply(this, args)
+          early = registration.installing
+          return registration
+        }
+      })
+      const site = await serveSite(base)
+      await page.goto(site.url)
+      await expect(status(page)).toHaveText(READY)
+      await expect(notice(page)).toHaveCount(0)
+      await site.stop()
+    })
+
     test('loads a new version only when the reader asks for it, and keeps the place', async ({ page, context }) => {
       const changed = new Map<string, string | null>()
       const site = await serveSite(base, 0, changed)

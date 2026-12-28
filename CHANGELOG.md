@@ -5,6 +5,7 @@
 - **Study journal.** Write down what you learn, day by day: open "Notes", then "Journal". The number of an ayah in your text, such as 2:255, becomes a link. A number that is a time, such as 12:30, can become one too.
 - The journal is saved only in your browser, like your notes, and is part of an export. Files from earlier versions can still be imported. Earlier versions of Ayah cannot import the new files, and say so.
 - If Ayah is open in several tabs while it is updated, reload the other tabs. Until then, they cannot save bookmarks or notes.
+- Fixed: on a first visit, Ayah could say that a new version was ready although there was none. This was seen in a test with Safari's engine, on a busy machine.
 
 ## 1.2.0 (December 2026)
 

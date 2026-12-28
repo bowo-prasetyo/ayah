@@ -12,6 +12,13 @@ export const offlineStatus = shallowRef<'saving' | 'ready' | 'failed' | 'unsuppo
 /** Whether a new version has been saved, and waits until the reader loads it. */
 export const updateReady = shallowRef(false)
 
+/**
+ * Whether a saved version of Ayah was already in use, so that another one is an update. It changes only
+ * with the event: on a busy first visit, WebKit can set `navigator.serviceWorker.controller` to the first
+ * version before it reports that this version is installed.
+ */
+let controlled = false
+
 let registration: ServiceWorkerRegistration | undefined
 let lastCheck = 0
 let loadingUpdate = false
@@ -60,7 +67,7 @@ async function verify() {
 
 function follow(worker: ServiceWorker | null) {
   worker?.addEventListener('statechange', () => {
-    if (worker.state === 'installed' && navigator.serviceWorker.controller) updateReady.value = true
+    if (worker.state === 'installed' && controlled) updateReady.value = true
     if (worker.state === 'redundant' && offlineStatus.value === 'saving') offlineStatus.value = 'failed'
   })
 }
@@ -74,7 +81,7 @@ async function register() {
     return
   }
   verify()
-  if (registration.waiting && navigator.serviceWorker.controller) updateReady.value = true
+  if (registration.waiting && controlled) updateReady.value = true
   follow(registration.installing)
   const current = registration
   current.addEventListener('updatefound', () => follow(current.installing))
@@ -104,7 +111,7 @@ export function startOffline() {
     return
   }
 
-  let controlled = navigator.serviceWorker.controller !== null
+  controlled = navigator.serviceWorker.controller !== null
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (loadingUpdate) return location.reload()
     verify()
