@@ -4,6 +4,7 @@ import { RouterLink } from 'vue-router'
 import AyahNotes from '../components/AyahNotes.vue'
 import FontError from '../components/FontError.vue'
 import LoadError from '../components/LoadError.vue'
+import QuranText from '../components/QuranText.ts'
 import SurahNavigation from '../components/SurahNavigation.vue'
 import { loadMetadata, loadPages, loadSurah, loadTranslation } from '../services/quran-data.ts'
 import { useReadingPlace } from '../composables/useReadingPlace.ts'
@@ -172,7 +173,7 @@ watch([() => props.ayah, status], showAyah)
       <p v-if="translation.numberingNote">{{ translation.numberingNote }}</p>
     </div>
     <LoadError v-else-if="translationFailed" @retry="showTranslation">The translation</LoadError>
-    <p v-if="loaded.basmalah" class="quran basmalah" lang="ar" dir="rtl" data-basmalah>{{ loaded.basmalah }}</p>
+    <p v-if="loaded.basmalah" class="quran basmalah" lang="ar" dir="rtl" data-basmalah><QuranText :text="loaded.basmalah" /></p>
     <ol class="ayahs">
       <li
         v-for="(text, index) in loaded.ayahs"
@@ -185,7 +186,7 @@ watch([() => props.ayah, status], showAyah)
         <!-- The page of ayah 1 is in the header of the surah. -->
         <p v-if="index > 0 && pageMarks?.has(index + 1)" class="page-mark">Page {{ pageMarks.get(index + 1) }}</p>
         <p class="quran" lang="ar" dir="rtl">
-          <span data-ayah-text>{{ text }}</span>
+          <span data-ayah-text><QuranText :text="text" /></span>
           <span class="ayah-end" aria-hidden="true">&nbsp;{{ `\u06DD${arabicNumber(index + 1)}` }}</span>
         </p>
         <p v-if="translation" class="translation" lang="en" data-translation-text>{{ translation.ayahs[index] }}</p>

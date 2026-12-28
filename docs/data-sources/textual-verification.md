@@ -76,7 +76,7 @@ The status is recorded separately from the kind:
 
 Ayah displays Tanzil's text unchanged in all of them. Tests fail if the form in either source changes, or if the list of unresolved ayahs changes.
 
-In 11:41 and 12:11 the sign also looks different. Unicode defines Tanzil's characters with an empty centre, and Amiri Quran draws a hollow diamond. The reference's characters are a dot and a sign with a filled centre, and the Complex's font draws a filled dot. That both forms mark the same pronunciation is a judgement that a qualified reader should confirm.
+In 11:41 and 12:11 the sign also looks different. Unicode defines Tanzil's characters with an empty centre, and Scheherazade New draws a hollow diamond. The reference's characters are a dot and a sign with a filled centre, and the Complex's font draws a filled dot. That both forms mark the same pronunciation is a judgement that a qualified reader should confirm.
 
 Until version 1.0.0, this document called all five "encoding" differences, counted them as matches, and said that word boundaries match in all ayahs. That was too broad: 15:7 differs in spacing, and the characters of the reference lack two signs in 17:7.
 
@@ -97,7 +97,7 @@ The difference is in one word, the 12th of the ayah: لِيَسُـۥٓـُٔو�
 What was found:
 
 - **The printed word is the same.** The Complex's font has a rule for exactly this word. It replaces the letters لِيَسُـُٔو with one drawing (glyph `gly030`) that contains the small waw and the madda. They are visible on the page, but missing when only characters are compared or copied.
-- **Only the position differs.** The Complex places the small waw above the line that joins the letters. Tanzil's text, drawn in Amiri Quran, places it on the line. This is a difference in the style of writing.
+- **Only the position differs.** The Complex places the small waw above the line that joins the letters. Tanzil's text, drawn in Amiri Quran (as in the picture) or in Scheherazade New, places it on the line. This is a difference in the style of writing.
 - **Ayah shows Tanzil's text, with both signs.** Nothing is missing for readers.
 
 So no difference between the printed forms was found. An earlier version of this document said that the reference does not write the small waw. That is true only of its characters.
@@ -106,7 +106,7 @@ To check this in a printed Mushaf from Medina, look at page 282, line 14: a smal
 
 Because of this evidence, the difference no longer has the status "needs review". Its kind is font rendering. As with the other four, no qualified reader has confirmed it yet, so `reviewedBy` is empty.
 
-Sources of the picture: rows 1 and 4 use Amiri Quran. Row 2 uses the font in the archive named above. Row 3 uses the Complex's page font QCF4, as packaged in [`quran-qcf4`](https://www.npmjs.com/package/quran-qcf4), which describes it as based on the Medina Mushaf of 1441 AH. The Complex's fonts are not part of this repository.
+Sources of the picture: rows 1 and 4 use Amiri Quran, the font of Ayah until version 1.0.1. Row 2 uses the font in the archive named above. Row 3 uses the Complex's page font QCF4, as packaged in [`quran-qcf4`](https://www.npmjs.com/package/quran-qcf4), which describes it as based on the Medina Mushaf of 1441 AH. The Complex's fonts are not part of this repository.
 
 ### Page starts and pause marks
 
@@ -114,14 +114,24 @@ These differences do not affect the wording. They are consistent with the two so
 
 The page numbers in Ayah follow the reference, not Tanzil. `pages.json` is Tanzil's list with the 25 recorded differences applied, and a test compares it with the reference's digest. Two page starts were also read in a printed Mushaf: 15:1 on page 262, which both sources share, and 80:41 on page 586, which only the reference has. The other page starts have not been compared with a printed copy.
 
-### How Ayah draws these words
+### How Ayah draws the text
 
-The characters are Tanzil's in every ayah, but the font places some marks badly:
+The characters are Tanzil's in every ayah, but a font can place marks too close together. Until version 1.0.1, Ayah used Amiri Quran, which drew several marks on top of each other in 2:72 and 12:11, among others. Since version 1.0.2 it uses Scheherazade New, which draws both words clearly.
 
-- **2:72:** in فَٱدَّٰرَٰٔتُمْ, the marks above the reh (fatha, small alif, hamza and sukun) are drawn on top of each other and are hard to read.
-- **12:11:** in تَأْمَ۫نَّا, the sign above the meem touches its fatha.
+The overlap of neighbouring signs was measured in all 6,236 ayahs, with HarfBuzz, the library that places the signs in Chromium and Firefox:
 
-This was found by looking at the five ayahs in this list. The other ayahs have not been checked for it.
+| Ayahs in which a sign covers part of another | Amiri Quran | Scheherazade New, as set in Ayah |
+|---|---|---|
+| Clearly (more than 5% of the smaller sign) | 1,688 | 11 |
+| Heavily (more than 20%) | 744 | 1 |
+
+What remains:
+
+- **34:23:** in فُزِّعَ, the kasra touches the tail of the ayn. This is the one heavy case.
+- **3:146, 17:7, 17:83, 28:4, 30:10, 41:44, 41:51, 42:11, 48:6 and 53:31:** two signs overlap slightly.
+- **17:7:** the small waw, the madda and the hamza of لِيَسُـۥٓـُٔوا۟ are more crowded than in Amiri Quran.
+
+The measurement is about overlap only. It does not show that every mark is at its correct place, which a qualified reader should confirm. Safari places signs with its own software. Six difficult words were looked at in Safari 27.2 on a Mac, and their marks were apart.
 
 ## Limits
 

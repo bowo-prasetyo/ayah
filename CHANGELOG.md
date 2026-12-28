@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.0.2 (December 2026)
+
+A new font for the Qur'an text, in which the marks are easier to tell apart. The text itself is unchanged.
+
+- The text is now set in Scheherazade New instead of Amiri Quran. **Marks clearly overlap in 11 of the 6,236 ayahs, instead of 1,688.** The words in 2:72 and 12:11, listed under 1.0.1, are now drawn clearly.
+- Pause signs stand beside the end of the word, no longer high above it. The sign at the end of an ayah has a different shape.
+- Lines hold fewer words, so some ayahs take one line more.
+- Known limits: in 34:23, a kasra touches the tail of the next letter. In 17:7, the marks of one word are more crowded than before. See [what was measured](docs/data-sources/textual-verification.md#how-ayah-draws-the-text).
+
+The other limits listed under 1.0.0 still apply.
+
 ## 1.0.1 (December 2026)
 
 Corrects how the comparison of the Arabic text is described. The text itself is unchanged.

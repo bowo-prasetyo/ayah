@@ -52,6 +52,6 @@ The Qur'an text itself always has the plain text colour. Tests require a contras
 
 ## Type
 
-- **Qur'an text:** Amiri Quran.
+- **Qur'an text:** Scheherazade New.
 - **Interface:** the font of the device, so that nothing extra is downloaded and every language is covered.
-- **Logo:** outlines of Amiri Bold, related to the typeface of the text. Do not set other text in it.
+- **Logo:** outlines of Amiri Bold, a Naskh typeface like that of the text. Do not set other text in it.

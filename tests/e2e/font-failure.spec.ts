@@ -5,7 +5,7 @@ const FONT = '**/*.woff2*'
 const text = (page: Page) => page.locator('[data-ayah-text], [data-basmalah]')
 const message = (page: Page) => page.getByRole('alert').filter({ hasText: "The Qur'an font could not be loaded" })
 const fontLoaded = (page: Page) =>
-  page.evaluate(() => [...document.fonts].some((font) => font.family.includes('Amiri Quran') && font.status === 'loaded'))
+  page.evaluate(() => [...document.fonts].some((font) => font.family.includes('Scheherazade New') && font.status === 'loaded'))
 
 test('shows no text when the font fails, and can try again', async ({ page }) => {
   await page.route(FONT, (route) => route.abort())

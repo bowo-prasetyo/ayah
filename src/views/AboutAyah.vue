@@ -113,7 +113,7 @@ load()
         ayahs.
       </p>
       <p>
-        In 2:72 and 12:11, the font draws some marks too close together or on top of each other.
+        In 11 ayahs, the font draws two signs so close together that they overlap, most of all in 34:23.
         <a href="https://github.com/bowo-prasetyo/ayah/blob/main/docs/data-sources/textual-verification.md"
           >Read the full comparison</a
         >
@@ -147,8 +147,8 @@ load()
         an author's right to be named, and to object to changes, after copyright has ended.
       </p>
       <p>
-        The Arabic text is set in Amiri Quran, under the
-        <a :href="`${base}fonts/amiri-quran/OFL.txt`">SIL Open Font License</a>. Ayah's own code is
+        The Arabic text is set in Scheherazade New, a font by SIL, under the
+        <a :href="`${base}fonts/scheherazade-new/OFL.txt`">SIL Open Font License</a>. Ayah's own code is
         <a href="https://github.com/bowo-prasetyo/ayah">open source</a> under the MIT License, which does not cover the
         Qur'an text. <a :href="`${base}licenses.md`">Licenses of the libraries used</a> and
         <a :href="`${base}workbox-license.txt`">of Workbox</a>

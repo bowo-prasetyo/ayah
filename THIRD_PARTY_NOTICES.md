@@ -66,12 +66,12 @@ If you reuse this text, and especially if you plan to change it or use it commer
 - **Files:** `public/data/translations/en/pickthall-1930/`, transcribed for Ayah from [scans of the book](https://archive.org/details/dli.ministry.16944). The method and the changes are described in the README of that folder
 - **Rights:** Public domain in the United States, and where copyright ends 70 years or less after the author's death (1936). Other countries may differ, and some protect an author's right to be named after copyright has ended. Please name the translator and the edition everywhere. This is not legal advice
 
-## Amiri Quran
+## Scheherazade New
 
-- **Source:** [The Amiri Project](https://github.com/aliftype/amiri), version 1.003, as packaged in `@fontsource/amiri-quran` 6.0.0 (Arabic subset)
-- **File:** `public/fonts/amiri-quran/amiri-quran-arabic.woff2`, unchanged from that package
-- **Copyright:** 2010-2022 The Amiri Quran Project Authors
-- **License:** SIL Open Font License 1.1, included as `public/fonts/amiri-quran/OFL.txt`
+- **Source:** [Scheherazade New](https://software.sil.org/scheherazade/) by SIL Global, version 4.500, Regular, as packaged in `@expo-google-fonts/scheherazade-new` 0.4.3
+- **File:** `public/fonts/scheherazade-new/scheherazade-new-regular.woff2`, the complete font from that package, only compressed to WOFF2. No characters or features were removed: "Scheherazade" is a reserved name, which a modified font may not use
+- **Copyright:** 1994-2026, SIL Global, with Reserved Font Names "Scheherazade" and "SIL"
+- **License:** SIL Open Font License 1.1, included as `public/fonts/scheherazade-new/OFL.txt`
 
 ## Amiri (logo lettering)
 
