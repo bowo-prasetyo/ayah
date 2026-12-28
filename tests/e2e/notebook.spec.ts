@@ -384,7 +384,8 @@ test('reminds the reader to export after a week', async ({ page }) => {
 
 test('still shows the Qur\'an when the browser blocks its storage', async ({ page }) => {
   await page.addInitScript(() => {
-    indexedDB.open = () => {
+    // On the prototype, because WebKit can forget a property of the object "indexedDB" itself.
+    IDBFactory.prototype.open = () => {
       throw new DOMException('blocked', 'SecurityError')
     }
   })

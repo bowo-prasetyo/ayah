@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.0 (December 2026)
+
+- **Reading plans.** Choose how much you want to read every day: juz, hizb, pages or surahs, from any place. One juz a day completes the Qur'an in 30 days. Open "Reading plan" on the start page.
+- You mark each portion as read, on the plan's page or at its end in the text. Ayah shows your progress, and remembers where you stopped inside a portion. A missed day only moves the last day.
+- The plan is saved only in your browser. It is not part of an exported notebook.
+- Fixed: the warning that a journal entry was changed or deleted in another tab could disappear at once.
+
 ## 1.3.2 (December 2026)
 
 - Fixed: a note or journal entry that you had not saved yet was lost when the phone closed the browser in the background, for example while you used another app. It is now kept on the device until you save or cancel it, and the start page reminds you of it.

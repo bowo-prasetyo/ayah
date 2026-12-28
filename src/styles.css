@@ -680,6 +680,65 @@ main :is(li, a, button, input, select) {
   margin-top: 1rem;
 }
 
+/* Reading plan */
+
+.reading-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+}
+
+.plan-form .fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.plan-form label > span {
+  display: block;
+}
+
+.plan-form input,
+.plan-form select {
+  width: 8rem;
+}
+
+.portion {
+  margin-block: 1rem;
+  padding: 1rem;
+  border-radius: 0.4rem;
+  background: var(--highlight);
+}
+
+.portion h2 {
+  margin: 0;
+}
+
+details + .choices {
+  margin-top: 1rem;
+}
+
+progress {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+.plan-step {
+  margin-top: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  background: var(--surface);
+}
+
+.plan-step p {
+  margin: 0 0 0.5rem;
+}
+
+.plan-step .choices {
+  align-items: center;
+}
+
 /* Reading history */
 
 .history h2 {
