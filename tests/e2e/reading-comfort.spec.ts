@@ -46,12 +46,12 @@ test('keeps text size and line spacing after a reload, and can reset everything'
   const style = () =>
     page.locator('.quran').first().evaluate((element) => {
       const { fontSize, lineHeight } = getComputedStyle(element)
-      return { size: parseFloat(fontSize), spacing: Math.round((parseFloat(lineHeight) / parseFloat(fontSize)) * 10) / 10 }
+      return { size: parseFloat(fontSize), spacing: Math.round((parseFloat(lineHeight) / parseFloat(fontSize)) * 100) / 100 }
     })
   await page.goto('./#/1')
   await expect(page.locator('[data-ayah-text]')).toHaveCount(7)
   const standard = await style()
-  expect(standard.spacing).toBe(2.8)
+  expect(standard.spacing).toBe(2.85)
 
   await openSettings(page)
   await page.getByLabel('Arabic text size').press('ArrowRight')
@@ -306,7 +306,7 @@ test('has room for every mark between lines, and for every word on a narrow scre
   await expect(page.locator('[data-ayah-text]')).toHaveCount(286)
   const measured = await page.evaluate((list) => document.fonts.ready.then(() => {
     const context = document.createElement('canvas').getContext('2d')!
-    context.font = '1000px "Amiri Quran"'
+    context.font = '1000px "Scheherazade New"'
     const largest = { above: 0, below: 0, width: 0 }
     for (const word of list) {
       const size = context.measureText(word)
@@ -315,14 +315,41 @@ test('has room for every mark between lines, and for every word on a narrow scre
       largest.width = Math.max(largest.width, size.width / 1000)
     }
     const paragraph = document.querySelector('.ayahs .quran')!
-    const { fontSize, lineHeight } = getComputedStyle(paragraph)
+    const { fontSize, lineHeight, wordSpacing } = getComputedStyle(paragraph)
     const em = parseFloat(fontSize)
+    largest.width += parseFloat(wordSpacing) / em // of the space before the end-of-ayah sign
     return { ...largest, lineSpacing: parseFloat(lineHeight) / em, available: paragraph.clientWidth / em }
   }), [...words])
 
   expect(measured.above).toBeGreaterThan(1.5) // the marks were really measured
   expect(measured.above + measured.below).toBeLessThanOrEqual(measured.lineSpacing)
   expect(measured.width).toBeLessThanOrEqual(measured.available)
+})
+
+test('puts a kasra below a doubled letter, but not onto the tail of the next letter', async ({ page }) => {
+  await page.goto('./#/2/120')
+  await expect(page.locator('#ayah-120 .beside-tail')).toHaveCount(1)
+  /** A picture of a word, drawn with a setting of the font. */
+  const draw = async (word: string, features: string) => {
+    await page.evaluate(([text, value]) => {
+      document.querySelector('#sample')?.remove()
+      const sample = document.createElement('p')
+      Object.assign(sample, { id: 'sample', className: 'quran', dir: 'rtl', textContent: text })
+      // Not an inline style, which the security policy of the page forbids in markup but allows for scripts.
+      if (value) sample.style.fontFeatureSettings = value
+      sample.style.cssText += 'position:fixed;z-index:9;inset:0 0 auto;padding:2rem;background:white;color:black;text-align:center'
+      document.body.append(sample)
+    }, [word, features] as const)
+    return (await page.locator('#sample').screenshot()).toString('base64')
+  }
+  const RABBI = '\u0631\u064E\u0628\u0651\u0650'
+  const RABBA = '\u0631\u064E\u0628\u0651\u064E'
+  const asInReader = await draw(RABBI, '')
+  expect(asInReader).toBe(await draw(RABBI, '"cv62" 1'))
+  expect(asInReader).not.toBe(await draw(RABBI, 'normal')) // the browser really applies the setting
+  expect(asInReader).not.toBe(await draw(RABBA, ''))
+  const settings = await page.locator('#ayah-120 .beside-tail').evaluate((word) => getComputedStyle(word).fontFeatureSettings)
+  expect(settings).toBe('normal')
 })
 
 for (const theme of ['light', 'dark']) {

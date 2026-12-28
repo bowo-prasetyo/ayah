@@ -15,8 +15,8 @@
   --logo-alef: #fcfbf8;
   --width: 50rem;
   --header: 3.75rem;
-  /* Marks reach 1.82 em above and 0.95 em below the baseline: with less, two lines could touch. */
-  --line-spacing: 2.8;
+  /* Marks reach 1.59 em above and 1.23 em below the baseline: with less, two lines could touch. */
+  --line-spacing: 2.85;
   /* Set by the script. */
   --text-size: 1;
   font-family: system-ui, sans-serif;
@@ -606,10 +606,18 @@ main :is(li, a, button, input, select) {
 .quran {
   margin: 0;
   /* Loaded by services/quran-font.ts, before any text is shown. */
-  font-family: 'Amiri Quran';
-  /* The widest word is 5.31 em, so the limit keeps every word whole on narrow screens. */
-  font-size: min(clamp(1.6rem, 1.3rem + 1.4vw, 2.1rem) * var(--text-size), (100vw - 4.5rem) / 5.35);
+  font-family: 'Scheherazade New';
+  /* Puts the kasra of a doubled letter below the letter, as in the Medina Mushaf. Above it, it looks like a fatha. */
+  font-feature-settings: 'cv62' 1;
+  /* Room for the pause signs, which stand on the space after a word. */
+  word-spacing: 0.2em;
+  /* The widest word is 5.73 em, so the limit keeps every word whole on narrow screens. */
+  font-size: min(clamp(1.6rem, 1.3rem + 1.4vw, 2.1rem) * var(--text-size), (100vw - 4.5rem) / 5.75);
   line-height: var(--line-spacing);
+}
+
+.quran .beside-tail {
+  font-feature-settings: normal;
 }
 
 .basmalah {

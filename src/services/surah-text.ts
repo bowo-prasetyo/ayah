@@ -14,6 +14,28 @@ export function splitBasmalah({ basmalahLength, ayahs }: GeneratedSurah): { basm
 export const arabicNumber = (number: number) =>
   String(number).replace(/\d/g, (digit) => String.fromCharCode(0x660 + Number(digit)))
 
+/**
+ * A kasra before a final ayn, hah or similar letter, whose tail reaches below it, as in \u062A\u064E\u0628\u0650\u0639\u064E.
+ * Not in a word that also has a kasra or its tanwin with a shadda: there, the place below the letter matters more.
+ */
+const BESIDE_TAIL = /^(?!.*\u0651[\u0650\u064D]).*\u0650[\u062C\u062D\u062E\u0639\u063A]\P{L}*$/u
+
+/**
+ * Divides the text at spaces into runs that need the same setting of the font: `.quran` in styles.css puts
+ * every kasra below its letter, but in `besideTail` words it would then touch the tail of the next letter.
+ * Joining the runs gives the text again.
+ */
+export function kasraRuns(text: string): { text: string; besideTail: boolean }[] {
+  const runs: { text: string; besideTail: boolean }[] = []
+  for (const part of text.split(/( )/)) {
+    const besideTail = BESIDE_TAIL.test(part)
+    const last = runs.at(-1)
+    if (last && last.besideTail === besideTail) last.text += part
+    else runs.push({ text: part, besideTail })
+  }
+  return runs
+}
+
 /** Ignores case, spaces and punctuation, so "al baqara" finds "Al-Baqara". */
 const simplify = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')
 

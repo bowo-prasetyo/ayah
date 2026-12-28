@@ -34,7 +34,7 @@ test('shows every ayah exactly as in the original file, in the bundled font', as
     await expect(page).toHaveTitle(new RegExp(`^${surah}\\. `))
     const shown = await textOnScreen(page)
     expect(shown, `surah ${surah}`).toEqual(original.get(surah))
-    if (devtools) expect(await fontsOnScreen(page, devtools), `fonts of surah ${surah}`).toEqual(new Set(['Amiri Quran']))
+    if (devtools) expect(await fontsOnScreen(page, devtools), `fonts of surah ${surah}`).toEqual(new Set(['Scheherazade New']))
     ayahs += shown.length
     // Safari refuses more than 100 changes of the history in 10 seconds. No reader opens surahs that fast.
     if (project.name === 'webkit') await page.waitForTimeout(350)

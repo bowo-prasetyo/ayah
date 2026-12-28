@@ -10,7 +10,7 @@ import type { SurahFile } from '../../src/types/quran.ts'
  * Checks which characters the bundled font has. This does not show that marks are positioned
  * correctly: that needs a person who knows Qur'anic script.
  */
-const font = openSync(join(import.meta.dirname, '../../public/fonts/amiri-quran/amiri-quran-arabic.woff2'))
+const font = openSync(join(import.meta.dirname, '../../public/fonts/scheherazade-new/scheherazade-new-regular.woff2'))
 if (!('characterSet' in font)) throw new Error('Expected a single font, not a collection')
 const available = new Set(font.characterSet)
 
@@ -36,5 +36,5 @@ it('has the end-of-ayah sign, its digits and the space before it', () => {
 })
 
 it('reports a character that the font does not have', () => {
-  expect(missing('\u0628\u08D6')).toEqual(['U+08D6'])
+  expect(missing('\u0628\u65E5')).toEqual(['U+65E5'])
 })

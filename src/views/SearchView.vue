@@ -3,6 +3,7 @@ import { computed, nextTick, onActivated, ref, shallowRef, useTemplateRef, watch
 import { RouterLink, useRouter } from 'vue-router'
 import FontError from '../components/FontError.vue'
 import LoadError from '../components/LoadError.vue'
+import QuranText from '../components/QuranText.ts'
 import { loadMetadata, loadSurah, loadTranslation } from '../services/quran-data.ts'
 import { deviceFontChosen, loadQuranFont } from '../services/quran-font.ts'
 import { loadLines, SEARCHED_TRANSLATION } from '../services/search-text.ts'
@@ -215,7 +216,7 @@ watch(showEnglish, (show) => {
           <RouterLink :to="{ name: 'reader', params: { surah: result.surah, ayah: result.ayah } }">
             {{ surahName(result.surah) }} {{ result.surah }}:{{ result.ayah }}
           </RouterLink>
-          <p class="quran" lang="ar" dir="rtl" data-result-arabic>{{ result.arabic }}</p>
+          <p class="quran" lang="ar" dir="rtl" data-result-arabic><QuranText :text="result.arabic" /></p>
           <p v-if="showEnglish && result.english" class="translation" lang="en" data-result-english>
             <template v-for="(piece, index) in result.english" :key="index"
               ><mark v-if="piece.match">{{ piece.text }}</mark

@@ -1,6 +1,6 @@
 import { shallowRef } from 'vue'
 
-const FAMILY = 'Amiri Quran'
+const FAMILY = 'Scheherazade New'
 const TIMEOUT = 10_000
 
 /** Whether the reader chose to see the Qur'an text in a font of the device. Asked again on every visit. */
@@ -20,7 +20,7 @@ export async function loadQuranFont(): Promise<boolean> {
   // A new object for every attempt, because a failed one cannot be loaded again. A new address too, because
   // Safari does not ask again for one that failed. The first address is the one that index.html preloads.
   const again = attempts++ > 0 ? `?attempt=${attempts}` : ''
-  const font = new FontFace(FAMILY, `url("${import.meta.env.BASE_URL}fonts/amiri-quran/amiri-quran-arabic.woff2${again}")`)
+  const font = new FontFace(FAMILY, `url("${import.meta.env.BASE_URL}fonts/scheherazade-new/scheherazade-new-regular.woff2${again}")`)
   let timer: ReturnType<typeof setTimeout> | undefined
   const timeout = new Promise<never>((_, reject) => {
     timer = setTimeout(() => reject(new Error('The font took too long to load')), TIMEOUT)
