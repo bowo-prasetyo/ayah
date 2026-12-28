@@ -11,6 +11,7 @@ test.beforeEach(async ({ page }) => {
 
 test('hides words, and shows them again one after the other', async ({ page }) => {
   await page.goto('./#/112')
+  await expect(page.locator('[data-ayah-text]')).toHaveCount(4)
   const original = await page.locator('[data-ayah-text]').allTextContents()
   await page.getByRole('link', { name: 'Memorize' }).click()
   await expect(page.getByRole('combobox', { name: 'Surah' })).toHaveValue('112')
