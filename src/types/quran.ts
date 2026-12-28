@@ -31,6 +31,7 @@ export interface QuranMetadata {
   surahs: SurahInfo[]
   /** Each entry is the first ayah of that division; the index is its number minus one. */
   juzs: AyahRef[]
+  /** As given by Tanzil. Ayah shows those of divisions.json. */
   hizbQuarters: AyahRef[]
   manzils: AyahRef[]
   rukus: AyahRef[]
@@ -50,6 +51,16 @@ export interface MushafPages {
   layout: string
   /** The first ayah of each page. Every page starts with a new ayah. */
   starts: AyahRef[]
+}
+
+/** The content of divisions.json. */
+export interface MushafDivisions {
+  notice: string
+  /**
+   * The first ayah of each quarter of a hizb. A hizb has 4 quarters and a juz has 2 hizb, so every
+   * 4th entry also begins a hizb, and every 8th a juz.
+   */
+  quarters: AyahRef[]
 }
 
 /** The content of metadata.json. */

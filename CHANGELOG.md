@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0 (December 2026)
+
+- **Read by juz and hizb.** The start page has a new list of the 30 juz, with links to their 60 hizb and to every quarter of a hizb. It shows the ayah and the page where each juz begins.
+- While reading, the line at the bottom shows the juz and hizb beside the page number, and a line in the text shows where a new juz or hizb begins.
+- The divisions come from Tanzil's table, with one correction: the second quarter of hizb 27 begins at 15:49, not 15:50. Both Tanzil's text and the King Fahd Complex's text have the sign ۞ at 15:49. See [what was compared](docs/data-sources/textual-verification.md#juz-and-hizb).
+- Known limit: a juz, hizb or quarter that begins with a new surah has no sign in the text, so its start could not be confirmed in this way. Printed Mushafs can differ.
+
 ## 1.0.3 (December 2026)
 
 - A pause sign or sajdah sign now always stays on the line of the word before it. Until now, it could begin the next line: on a phone, this happened to 22 of the 471 pause signs in surah 2. The text itself is unchanged.

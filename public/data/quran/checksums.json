@@ -2,8 +2,9 @@
  "quran-metadata": {
   "sourceChecksum": "sha256:8867c1d88191472adec9db694b3cd9f135b1a2ef580574d32cf888dcb22c5c7a",
   "files": {
-   "metadata.json": "sha256:41f0c85187ac358dc1ff33eca4d811b6a3ad27bde52af122f08657339389f9db",
-   "pages.json": "sha256:bc0d3e60f112b8b4878a4be182a495235333846f7a6034770d2b7513144fc796"
+   "metadata.json": "sha256:8b7dae977d5602be7615e4bd6b20f76d3708aee854339e44bfc83fcecada68d0",
+   "pages.json": "sha256:bc0d3e60f112b8b4878a4be182a495235333846f7a6034770d2b7513144fc796",
+   "divisions.json": "sha256:ee4196887867256f74fad37bcc225b6cc737ff04e0072607258eda57da9c2adb"
   }
  },
  "quran-arabic-simple-clean": {

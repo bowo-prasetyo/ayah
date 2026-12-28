@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed, ref, shallowRef } from 'vue'
 import { RouterLink } from 'vue-router'
+import BrowseBy from '../components/BrowseBy.vue'
 import LoadError from '../components/LoadError.vue'
 import PageForm from '../components/PageForm.vue'
-import { pageOf } from '../services/pages.ts'
+import { partOf } from '../services/parts.ts'
 import { loadMetadata, loadPages } from '../services/quran-data.ts'
 import { filterSurahs } from '../services/surah-text.ts'
 import { isExportDue, notebookStatus } from '../stores/notebook.ts'
@@ -39,6 +40,7 @@ load()
 
 <template>
   <h1>Surahs</h1>
+  <BrowseBy />
   <LoadError v-if="failed" @retry="load" />
   <template v-else-if="surahs.length > 0">
     <RouterLink
@@ -47,7 +49,7 @@ load()
       :to="{ name: 'reader', params: { surah: lastRead.surah.number, ayah: lastRead.ayah } }"
     >
       <span>Continue reading</span> {{ lastRead.surah.transliteration }}, ayah {{ lastRead.ayah }}<template v-if="pageStarts"
-        >, page {{ pageOf(pageStarts, { surah: lastRead.surah.number, ayah: lastRead.ayah }) }}</template
+        >, page {{ partOf(pageStarts, { surah: lastRead.surah.number, ayah: lastRead.ayah }) }}</template
       >
     </RouterLink>
     <p><RouterLink to="/history">Reading history</RouterLink></p>

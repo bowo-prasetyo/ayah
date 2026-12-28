@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { DATA_DIR } from '../generate-data/build.ts'
-import type { GeneratedSurah, QuranMetadata } from '../../src/types/quran.ts'
+import type { AyahRef, GeneratedSurah, QuranMetadata } from '../../src/types/quran.ts'
 import type { KING_FAHD_HAFS } from './king-fahd.ts'
 
 /** A difference in the text itself, in canonical code points. */
@@ -38,6 +38,10 @@ export interface ReferenceRecord {
   pageStartsDigest: string
   textDifferences: TextDifference[]
   pageDifferences: { page: number; tanzil: string; reference: string }[]
+  /** Of the ayahs with the sign \u06DE in the reference. Its text is the only place where it marks the quarters of a hizb. */
+  quarterSignsDigest: string
+  /** Quarters, from 1 to 240, that begin elsewhere in Tanzil's table than at the sign in the reference. */
+  quarterDifferences: { quarter: number; tanzil: string; reference: string }[]
   pauseMarksDigest: string
   pauseMarkDifferences: { ayah: string; tanzil: string; reference: string }[]
 }
@@ -49,6 +53,8 @@ export const readRecord = async (): Promise<ReferenceRecord> => JSON.parse(await
 export interface TanzilText {
   surahs: { basmalah: string | null; ayahs: string[] }[]
   pageStarts: string[]
+  /** The first ayah of each quarter of a hizb, in Tanzil's table. */
+  quarterStarts: string[]
 }
 
 /** Reads the committed files, with the basmalah separated from ayah 1. */
@@ -63,7 +69,8 @@ export async function readTanzil(): Promise<TanzilText> {
       return { basmalah: first!.slice(0, basmalahLength), ayahs: [first!.slice(basmalahLength + 1), ...rest] }
     }),
   )
-  return { surahs, pageStarts: metadata.pages.map(({ surah, ayah }) => `${surah}:${ayah}`) }
+  const names = (starts: AyahRef[]) => starts.map(({ surah, ayah }) => `${surah}:${ayah}`)
+  return { surahs, pageStarts: names(metadata.pages), quarterStarts: names(metadata.hizbQuarters) }
 }
 
 const fromCodePoints = (codes: string) =>

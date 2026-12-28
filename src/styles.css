@@ -355,6 +355,73 @@ main :is(li, a, button, input, select) {
   max-width: 24rem;
 }
 
+.browse-by {
+  display: flex;
+  gap: 0.5rem;
+  margin-block: 1rem;
+}
+
+.browse-by a {
+  display: grid;
+  place-items: center;
+  min-width: 5.5rem;
+  min-height: 2.75rem;
+  padding-inline: 1rem;
+  border: 1px solid var(--accent);
+  border-radius: 0.375rem;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.browse-by .router-link-exact-active {
+  color: var(--background);
+  background: var(--accent);
+}
+
+.juzs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
+  column-gap: 2rem;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.juzs > li {
+  padding-block: 0.75rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.juzs h2 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.juzs h2 a {
+  display: block;
+  padding-top: 0.25rem;
+}
+
+.juzs p {
+  margin: 0;
+}
+
+.juzs ul {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1rem;
+  margin: 0;
+  padding: 0;
+  font-variant-numeric: tabular-nums;
+  list-style: none;
+}
+
+.juzs ul a {
+  display: inline-block;
+  min-width: 3.5rem;
+  padding-block: 0.6rem;
+}
+
 .surahs {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
@@ -644,7 +711,7 @@ main :is(li, a, button, input, select) {
   background: var(--highlight);
 }
 
-.page-mark {
+.part-mark {
   display: flex;
   align-items: center;
   gap: 0.75rem;
@@ -653,15 +720,15 @@ main :is(li, a, button, input, select) {
   color: var(--muted);
 }
 
-.page-mark::before,
-.page-mark::after {
+.part-mark::before,
+.part-mark::after {
   content: '';
   flex: 1;
   border-top: 1px solid var(--line);
 }
 
 /* Stays at the bottom of the screen while the text is read. */
-.current-page {
+.current-place {
   position: sticky;
   bottom: 0;
   margin: 0;

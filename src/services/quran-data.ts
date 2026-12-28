@@ -1,4 +1,4 @@
-import type { GeneratedMetadata, GeneratedSurah, MushafPages, SurahFile } from '../types/quran.ts'
+import type { GeneratedMetadata, GeneratedSurah, MushafDivisions, MushafPages, SurahFile } from '../types/quran.ts'
 import type { GeneratedTranslationSurah } from '../types/translation.ts'
 import type { Preferences } from './preferences.ts'
 
@@ -26,6 +26,8 @@ const surahFile = (number: number) => `surahs/${String(number).padStart(3, '0')}
 export const loadMetadata = () => load<GeneratedMetadata>('quran/metadata.json')
 
 export const loadPages = () => load<MushafPages>('quran/pages.json')
+
+export const loadDivisions = () => load<MushafDivisions>('quran/divisions.json')
 
 export const loadSurah = (number: number) => load<SurahFile>(`quran/${surahFile(number)}`)
 

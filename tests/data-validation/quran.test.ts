@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { buildData, DATA_DIR, type GeneratedChecksums } from '../../scripts/generate-data/build.ts'
 import { parseTanzilText } from '../../scripts/generate-data/parse.ts'
-import { CLASSIFIED, type AyahRef, type GeneratedMetadata, type GeneratedSurah, type MushafPages } from '../../src/types/quran.ts'
+import { CLASSIFIED, type AyahRef, type GeneratedMetadata, type GeneratedSurah, type MushafDivisions, MushafPages } from '../../src/types/quran.ts'
 
 const read = (path: string) => readFileSync(join(DATA_DIR, path), 'utf8')
 const json = <T>(path: string): T => JSON.parse(read(path)) as T
@@ -12,6 +12,7 @@ const json = <T>(path: string): T => JSON.parse(read(path)) as T
 // These tests read the committed files, not the output of the generator.
 const metadata = json<GeneratedMetadata>('metadata.json')
 const pages = json<MushafPages>('pages.json')
+const { quarters } = json<MushafDivisions>('divisions.json')
 const search = json<{ notice: string; surahs: GeneratedSurah[] }>('search/simple-clean.json')
 const surahs = Array.from({ length: 114 }, (_, i) =>
   json<GeneratedSurah & { notice: string; number: number }>(`surahs/${String(i + 1).padStart(3, '0')}.json`),
@@ -74,7 +75,7 @@ describe('generated checksums', () => {
   it('match every generated file', () => {
     const checksums = json<GeneratedChecksums>('checksums.json')
     const files = Object.values(checksums).flatMap((d) => Object.entries(d.files))
-    expect(files).toHaveLength(117)
+    expect(files).toHaveLength(118)
     for (const [path, checksum] of files) {
       expect(`sha256:${createHash('sha256').update(read(path)).digest('hex')}`, path).toBe(checksum)
     }
@@ -161,6 +162,7 @@ describe('metadata', () => {
     ['rukus', metadata.rukus, 556],
     ['pages', metadata.pages, 604],
     ['pages that are shown', pages.starts, 604],
+    ['quarters that are shown', quarters, 240],
   ]
   const position = ({ surah, ayah }: AyahRef) => surah * 1000 + ayah
   const exists = ({ surah, ayah }: AyahRef) => surahs[surah - 1]?.ayahs[ayah - 1] !== undefined
@@ -170,6 +172,22 @@ describe('metadata', () => {
     expect(starts[0]).toEqual({ surah: 1, ayah: 1 })
     expect(starts.every(exists)).toBe(true)
     expect(starts.every((ref, i) => i === 0 || position(ref) > position(starts[i - 1]!))).toBe(true)
+  })
+
+  it('has the sign of a quarter in the text at each quarter that does not begin with a surah', () => {
+    const signed = surahs.flatMap((s) =>
+      s.ayahs.flatMap((text, a) => (text.includes('\u06DE') ? [{ surah: s.number, ayah: a + 1 }] : [])),
+    )
+    expect(signed).toHaveLength(199)
+    expect(quarters.filter(({ ayah }) => ayah > 1)).toEqual(signed)
+  })
+
+  it('shows Tanzil\'s juzs, and its quarters except one', () => {
+    expect(quarters.filter((_, i) => i % 8 === 0)).toEqual(metadata.juzs)
+    const different = quarters.flatMap((start, i) => (position(start) === position(metadata.hizbQuarters[i]!) ? [] : [i + 1]))
+    expect(different).toEqual([106])
+    expect(metadata.hizbQuarters[105]).toEqual({ surah: 15, ayah: 50 })
+    expect(quarters[105]).toEqual({ surah: 15, ayah: 49 })
   })
 
   it('has a sajdah sign in the text at each of the 15 sajdahs', () => {

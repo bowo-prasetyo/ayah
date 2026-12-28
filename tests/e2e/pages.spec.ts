@@ -2,7 +2,7 @@ import { AxeBuilder } from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import { goToAyah, goToPage } from './go-to.ts'
 
-const current = (page: Page) => page.locator('.current-page')
+const current = (page: Page) => page.locator('.current-place')
 /** How far the element is below the header of the site. */
 const belowHeader = (page: Page, selector: string) =>
   page.locator(selector).evaluate((element) => {
@@ -17,24 +17,24 @@ test('opens the page that is typed, from the list and in the reader', async ({ p
   await expect(page).toHaveURL(/#\/80\/41$/)
   await expect(page.locator('#ayah-41')).toBeFocused()
   await expect(page.locator('#ayah-41')).toBeInViewport({ ratio: 1 })
-  await expect(page.locator('#ayah-41 .page-mark')).toHaveText('Page 586')
-  await expect(current(page)).toHaveText('Page 586')
+  await expect(page.locator('#ayah-41 .part-mark')).toHaveText('Page 586')
+  await expect(current(page)).toHaveText(/^Page 586 · /)
 
   // A page that begins with a surah opens at its title.
   await goToPage(page, 262)
   await expect(page).toHaveURL(/#\/15$/)
   await expect(page.getByRole('heading', { level: 1, name: 'Al-Hijr' })).toBeInViewport()
   await expect(page.locator('.surah-header')).toContainText('99 ayahs · Page 262')
-  await expect(current(page)).toHaveText('Page 262')
-  await expect(page.locator('.page-mark')).toHaveText(['Page 263', 'Page 264', 'Page 265', 'Page 266', 'Page 267'])
+  await expect(current(page)).toHaveText(/^Page 262 · /)
+  await expect(page.locator('.part-mark')).toHaveText(['Page 263', 'Page 264', 'Page 265', 'Page 266', 'Page 267'])
 })
 
 test('shows the current page while reading, and where to continue', async ({ page }) => {
   await page.goto('./#/2')
-  await expect(current(page)).toHaveText('Page 2')
+  await expect(current(page)).toHaveText(/^Page 2 · /)
   await expect(current(page)).toBeInViewport()
   await page.locator('#ayah-255').evaluate((ayah) => ayah.scrollIntoView())
-  await expect(current(page)).toHaveText('Page 42')
+  await expect(current(page)).toHaveText(/^Page 42 · /)
   await expect(current(page)).toBeInViewport()
   await expect.poll(() => page.evaluate(() => localStorage.getItem('ayah:position'))).toBe('{"surah":2,"ayah":255}')
   await page.goto('./#/')
@@ -44,9 +44,9 @@ test('shows the current page while reading, and where to continue', async ({ pag
 test('shows the page of the last ayah at the end of a surah, although an earlier page is at the top', async ({ page }) => {
   await page.goto('./#/80')
   await expect(page.locator('[data-ayah-text]')).toHaveCount(42)
-  await expect(current(page)).toHaveText('Page 585')
+  await expect(current(page)).toHaveText(/^Page 585 · /)
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
-  await expect(current(page)).toHaveText('Page 586')
+  await expect(current(page)).toHaveText(/^Page 586 · /)
 })
 
 test('returns to a place that is already the address', async ({ page }) => {
@@ -56,10 +56,10 @@ test('returns to a place that is already the address', async ({ page }) => {
   await expect(page.locator('#ayah-78')).toBeFocused()
   for (const again of [() => goToPage(page, 121), () => goToAyah(page, 78)]) {
     await page.evaluate(() => window.scrollTo(0, 0))
-    await expect(current(page)).toHaveText('Page 106')
+    await expect(current(page)).toHaveText(/^Page 106 · /)
     await again()
     await expect.poll(() => belowHeader(page, '#ayah-78')).toBeLessThanOrEqual(1)
-    await expect(current(page)).toHaveText('Page 121')
+    await expect(current(page)).toHaveText(/^Page 121 · /)
   }
 })
 

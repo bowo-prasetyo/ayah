@@ -8,7 +8,7 @@
  * Text differences and their status are always edited by hand.
  */
 import { readFile, writeFile } from 'node:fs/promises'
-import { canonicalKingFahd, canonicalTanzil, digest, pauseMarks } from './canonical.ts'
+import { canonicalKingFahd, canonicalTanzil, digest, pauseMarks, quarterSigns } from './canonical.ts'
 import { KING_FAHD_HAFS, readKingFahdHafs } from './king-fahd.ts'
 import { readRecord, readTanzil, RECORD_PATH, resolveDifferences, unresolvedAyahs, type ReferenceRecord } from './record.ts'
 
@@ -56,6 +56,11 @@ for (const [s, surah] of reference.surahs.entries()) {
   }
 }
 
+// Quarters that begin with a surah have no sign in the text, so only the others can be compared.
+const signs = quarterSigns(reference.surahs)
+const signed = tanzil.quarterStarts.filter((start) => !start.endsWith(':1'))
+if (signs.length !== signed.length) problems.push(`${signs.length} quarter signs, but Tanzil has ${signed.length} such quarters`)
+
 const current: ReferenceRecord = {
   source: KING_FAHD_HAFS,
   ayahCounts: reference.surahs.map((surah) => surah.ayahs.length),
@@ -65,6 +70,10 @@ const current: ReferenceRecord = {
   pageDifferences: tanzil.pageStarts.flatMap((start, i) =>
     start === reference.pageStarts[i] ? [] : [{ page: i + 1, tanzil: start, reference: reference.pageStarts[i]! }],
   ),
+  quarterSignsDigest: digest(signs),
+  quarterDifferences: signed.flatMap((start, i) =>
+    start === signs[i] ? [] : [{ quarter: tanzil.quarterStarts.indexOf(start) + 1, tanzil: start, reference: signs[i]! }],
+  ),
   pauseMarksDigest: digest(referencePauseMarks),
   pauseMarkDifferences,
 }
@@ -73,10 +82,10 @@ if (process.argv.includes('--write')) {
   // Number lists and page and pause mark entries are easier to review on one line.
   const json = JSON.stringify(current, null, 2)
     .replace(/\[\s+(\d+(?:,\s+\d+)*)\s+\]/g, (_, items: string) => `[${items.replace(/,\s+/g, ', ')}]`)
-    .replace(/\{\s+("(?:page|ayah)": [^{}]*"reference": "[^"]*")\s+\}/g, (_, items: string) => `{ ${items.replace(/,\s+/g, ', ')} }`)
+    .replace(/\{\s+("(?:page|ayah|quarter)": [^{}]*"reference": "[^"]*")\s+\}/g, (_, items: string) => `{ ${items.replace(/,\s+/g, ', ')} }`)
   await writeFile(RECORD_PATH, `${json}\n`)
 } else {
-  for (const key of ['source', 'ayahCounts', 'surahDigests', 'pageStartsDigest', 'pageDifferences', 'pauseMarksDigest', 'pauseMarkDifferences'] as const) {
+  for (const key of ['source', 'ayahCounts', 'surahDigests', 'pageStartsDigest', 'pageDifferences', 'quarterSignsDigest', 'quarterDifferences', 'pauseMarksDigest', 'pauseMarkDifferences'] as const) {
     if (JSON.stringify(current[key]) !== JSON.stringify(record[key])) problems.push(`The recorded ${key} are out of date`)
   }
 }
@@ -91,6 +100,7 @@ for (const kind of ['code-point', 'word-spacing', 'font-rendering'] as const) {
 }
 console.log(`Not yet confirmed by a qualified reader: ${record.textDifferences.filter((d) => !d.reviewedBy).length}`)
 console.log(`Different page starts: ${current.pageDifferences.length} of ${reference.pageStarts.length}`)
+console.log(`Quarter signs: ${signs.length}. Quarters that begin elsewhere: ${current.quarterDifferences.length}`)
 console.log(`Ayahs with different pause marks: ${pauseMarkDifferences.length}`)
 if (problems.length > 0) {
   console.error(`\n${problems.join('\n')}`)
