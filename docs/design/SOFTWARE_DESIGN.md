@@ -8,7 +8,7 @@
 **Deployment:** Static website / Progressive Web Application (PWA)  
 **Proposed frontend:** Vue 3 + TypeScript  
 **Application license:** MIT  
-**Version:** 1.2.0  
+**Version:** 1.3.0  
 **Date:** December 2026
 
 ---
@@ -375,7 +375,9 @@ No personal notes may be transmitted to external services.
 - Two tabs never overwrite each other unseen. Every change starts from what is saved at that moment, and the reader is asked when a note has changed in the meantime.
 - An ayah can be in any number of collections, with or without a bookmark or a note. Collections also serve as tags (Appendix B, decision 35). A collection exists as long as an ayah is in it. Names that differ only in capital letters mean the same collection.
 - Deleting a collection keeps the bookmarks and notes of its ayahs.
-- An export is one readable JSON file with a format name, a version and the ayah numbering it uses. It contains only bookmarks, notes and collections, not the text of the Qur'an, the settings or the reading position.
+- The study journal holds texts by day. They belong to no ayah, and a day can have several. The reader can change the day. The number of an ayah in a text, such as 2:255, is shown as a link, and the saved text stays as it was written. A number that is really a time, such as 12:30, can also become a link.
+- What is said here about saving, drafts, other tabs, export, import and copies also applies to the journal. A random ID tells an import which entries are the same.
+- An export is one readable JSON file with a format name, a version and the ayah numbering it uses. It contains only bookmarks, notes, collections and the journal, not the text of the Qur'an, the settings or the reading position.
 - An import is refused as a whole, with the reason, if any part of the file is not understood: an unknown version, field, ayah or date. It is saved completely or not at all.
 - An import only adds. Before anything changes, the reader sees what is new. If notes differ, the reader chooses between both texts (the default), the notes on the device, and the notes in the file. Importing the same file twice changes nothing.
 - The start page reminds the reader to export when a bookmark or note has had no copy for a week.
@@ -1470,9 +1472,8 @@ This corresponds to Phases 1 to 4 of the roadmap. Word Explorer, comparative tra
 
 **Status:** Implemented as version 1.0.0. The items above were checked on the published website in Chromium. These parts of Phases 1 to 4 are not in it:
 
-- Navigation by manzil and ruku (Section 4.1). Navigation by juz and hizb was added in version 1.1.0.
+- Navigation by manzil and ruku (Section 4.1). Navigation by juz and hizb was added in version 1.1.0. The P1 parts of the notebook followed: collections, which also serve as tags, in 1.2.0, and the study journal in 1.3.0.
 - Indonesian and Japanese translations, which need permission.
-- The journal, which is P1 (Section 4.6). Collections, which also serve as tags, came with version 1.2.0.
 - A measurement of search on a low-end phone, and a test on a real iPhone.
 
 The [changelog](../../CHANGELOG.md) states the known limits for readers. The number of a version is in `package.json`, and the page "About Ayah" shows it.
@@ -1558,6 +1559,8 @@ The following decisions should be established before implementation:
 34. Juz, hizb and quarters follow Tanzil's table, except where the text has the sign of a quarter at another ayah. That is so once: the second quarter of hizb 27 begins at 15:49 instead of 15:50, as in the texts of both Tanzil and the King Fahd Complex. The generator stops if the list and the signs differ. Only a juz and a hizb get a line in the reader, because the text itself marks the quarters.
 
 35. Collections and tags are one feature, not two. Both are names that the reader gives to ayahs, and an ayah can have several. Two lists that work the same way would only make the reader choose between them. The names are saved with each ayah, so a change of name changes all ayahs of the collection in one transaction. Export files now have version 2. Files of version 1 can still be imported, and copies made before still count, because the fingerprint of an ayah without collections is unchanged.
+
+36. The journal is in the same database and the same export file as the rest of the notebook, so that one file is a complete copy and an import is saved completely or not at all. The database now has version 2 and the export file version 3. A tab that still runs an earlier version cannot save to the notebook until it is reloaded, and says that saving failed. Unlike the reading history, the journal is part of an export although it has dates, because the reader wrote it to keep it.
 
 The following questions are still open:
 

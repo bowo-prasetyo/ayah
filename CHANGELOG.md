@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0 (December 2026)
+
+- **Study journal.** Write down what you learn, day by day: open "Notes", then "Journal". The number of an ayah in your text, such as 2:255, becomes a link. A number that is a time, such as 12:30, can become one too.
+- The journal is saved only in your browser, like your notes, and is part of an export. Files from earlier versions can still be imported. Earlier versions of Ayah cannot import the new files, and say so.
+- If Ayah is open in several tabs while it is updated, reload the other tabs. Until then, they cannot save bookmarks or notes.
+
 ## 1.2.0 (December 2026)
 
 - Collections: under every ayah, "Collections" puts it into one or more collections of your own, such as "Patience" or "To memorize". They also serve as tags. "Bookmarks and notes" shows one collection or everything, and there you can rename or delete a collection.

@@ -38,7 +38,7 @@ load()
     </p>
     <p>
       You can read the complete Arabic text by surah, ayah or page, with an English translation if you choose one under
-      “Display”, and search both, online or offline. You can also bookmark ayahs and write private notes.
+      “Display”, and search both, online or offline. You can also bookmark ayahs, and write private notes and a study journal.
     </p>
     <p>
       Version {{ version }}.
@@ -47,11 +47,11 @@ load()
 
     <h2>Your privacy</h2>
     <p>
-      Ayah has no accounts, ads or tracking. Your settings, last place, bookmarks, notes, collections and reading history (if
+      Ayah has no accounts, ads or tracking. Your settings, last place, bookmarks, notes, collections, journal and reading history (if
       you start one) are saved only on this device.
       They are not encrypted: anyone who can use this browser can read them, and so can other websites published under the same
       address, {{ host }}. Browsers can delete them, so export your
-      <RouterLink to="/notebook">bookmarks and notes</RouterLink> regularly. The website is hosted by GitHub, which may record visits as any web host does.
+      <RouterLink to="/notebook">notebook</RouterLink> regularly. The website is hosted by GitHub, which may record visits as any web host does.
     </p>
 
     <h2>Offline reading and installation</h2>

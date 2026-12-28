@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { nextTick, useTemplateRef } from 'vue'
-import { RouterLink, RouterView, useRouter } from 'vue-router'
+import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
 import BrandLogo from './components/BrandLogo.vue'
 import DisplaySettings from './components/DisplaySettings.vue'
 import OfflineStatus from './components/OfflineStatus.vue'
 import UpdateNotice from './components/UpdateNotice.vue'
 
+const route = useRoute()
 const main = useTemplateRef('main')
 
 // Screen readers do not notice a change of view, so focus moves to the new content.
@@ -26,7 +27,7 @@ useRouter().afterEach(async (to, from) => {
       <nav aria-label="Main">
         <RouterLink to="/">Surahs</RouterLink>
         <RouterLink to="/search">Search</RouterLink>
-        <RouterLink to="/notebook">Notes</RouterLink>
+        <RouterLink to="/notebook" :class="{ 'router-link-exact-active': route.name === 'journal' }">Notes</RouterLink>
         <RouterLink class="nav-about" to="/about">About</RouterLink>
       </nav>
       <DisplaySettings />

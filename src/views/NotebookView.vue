@@ -4,6 +4,7 @@ import { RouterLink } from 'vue-router'
 import CollectionHeader from '../components/CollectionHeader.vue'
 import CollectionLink from '../components/CollectionLink.vue'
 import LoadError from '../components/LoadError.vue'
+import NotebookNav from '../components/NotebookNav.vue'
 import NotebookImport from '../components/NotebookImport.vue'
 import { inQuranOrder, nameKey } from '../services/notebook.ts'
 import { loadMetadata } from '../services/quran-data.ts'
@@ -16,11 +17,14 @@ import {
   entries,
   exportNotebook,
   findCollection,
+  journal,
+  journalNotCopiedCount,
   loadNotebook,
   notebookStatus,
   notCopiedCount,
   storageIsPersistent,
   unsavedDrafts,
+  unsavedJournalDrafts,
 } from '../stores/notebook.ts'
 import type { SurahInfo } from '../types/quran.ts'
 
@@ -45,6 +49,15 @@ const shown = computed(() => {
 })
 const bookmarkCount = computed(() => sorted.value.filter((entry) => entry.bookmarkedAt).length)
 const noteCount = computed(() => sorted.value.filter((entry) => entry.note).length)
+const isAnythingSaved = computed(() => entries.size + journal.size > 0)
+const notCopied = computed(() =>
+  [
+    ...(notCopiedCount.value > 0 ? [notCopiedCount.value === 1 ? '1 ayah' : `${notCopiedCount.value} ayahs`] : []),
+    ...(journalNotCopiedCount.value > 0
+      ? [journalNotCopiedCount.value === 1 ? '1 journal entry' : `${journalNotCopiedCount.value} journal entries`]
+      : []),
+  ].join(' and '),
+)
 const date = (time: string) => new Date(time).toLocaleDateString('en', { dateStyle: 'medium' })
 const linkTo = (surah: number | string, ayah: number | string) => ({ name: 'reader', params: { surah, ayah } })
 const name = (surah: number | string) => surahs.value[Number(surah) - 1]!.transliteration
@@ -87,7 +100,7 @@ async function deleteAll() {
   confirming.value = false
   try {
     await deleteNotebook()
-    message.value = 'All bookmarks, notes and collections were deleted.'
+    message.value = 'The whole notebook was deleted.'
   } catch {
     error.value = 'The notebook could not be deleted.'
   }
@@ -99,20 +112,21 @@ checkStorage()
 </script>
 
 <template>
+  <NotebookNav />
   <h1>Bookmarks and notes</h1>
   <LoadError v-if="failed" @retry="load" />
   <div v-else-if="notebookStatus === 'unavailable'" class="message" role="alert">
-    <p>This browser does not let Ayah read its storage, for example in a private window. Bookmarks, notes and collections cannot be used.</p>
+    <p>This browser does not let Ayah read its storage, for example in a private window. Bookmarks, notes, collections and the journal cannot be used.</p>
     <button type="button" @click="loadNotebook">Try again</button>
   </div>
   <p v-else-if="notebookStatus === 'loading' || surahs.length === 0" class="message">Loading…</p>
   <template v-else>
     <p>
-      Your bookmarks, notes and collections are saved in this browser, on this device. Ayah never sends them anywhere. They are not
+      Your bookmarks, notes, collections and journal are saved in this browser, on this device. Ayah never sends them anywhere. They are not
       encrypted: anyone who can use this browser can read them, and so can other websites published under the same address,
       {{ host }}.
     </p>
-    <div v-if="unsavedDrafts.length > 0" class="message">
+    <div v-if="unsavedDrafts.length + unsavedJournalDrafts.length > 0" class="message">
       <p>Not saved yet:</p>
       <ul>
         <li v-for="key in unsavedDrafts" :key="key">
@@ -120,10 +134,11 @@ checkStorage()
             My note on {{ name(key.split(':')[0]!) }} {{ key }}
           </RouterLink>
         </li>
+        <li v-if="unsavedJournalDrafts.length > 0"><RouterLink to="/journal">My journal</RouterLink></li>
       </ul>
     </div>
 
-    <p v-if="entries.size === 0">Nothing is saved yet. Below every ayah, you can add a bookmark, write a note, or put the ayah into a collection.</p>
+    <p v-if="entries.size === 0">There are no bookmarks or notes yet. Below every ayah, you can add a bookmark, write a note, or put the ayah into a collection.</p>
     <template v-else>
       <nav v-if="collections.length > 0" class="collections" aria-label="Collections">
         <CollectionLink :current="!collection" />
@@ -159,27 +174,24 @@ checkStorage()
     <p>
       Browsers can delete what a website has saved, for example when the device is full or after a long time without a visit.
       Export your notebook regularly. You can import the file here again, or on another device. Anyone who has the file can
-      read your notes.
+      read your notes and your journal.
     </p>
-    <p v-if="entries.size > 0">
-      <strong v-if="notCopiedCount > 0">
-        {{ notCopiedCount === 1 ? '1 ayah has' : `${notCopiedCount} ayahs have` }} bookmarks, notes or collections that are not in an
-        exported file.
-      </strong>
+    <p v-if="isAnythingSaved">
+      <strong v-if="notCopied">Not in an exported file yet: {{ notCopied }}.</strong>
       <template v-if="copy.exportedAt"> Last export: {{ date(copy.exportedAt) }}.</template>
       <template v-if="storageIsPersistent === true"> This browser has agreed not to delete your notebook on its own.</template>
       <template v-else-if="storageIsPersistent === false"> This browser has not agreed to keep your notebook permanently.</template>
     </p>
     <div class="choices">
-      <button v-if="entries.size > 0" type="button" @click="save">Export to a file</button>
+      <button v-if="isAnythingSaved" type="button" @click="save">Export to a file</button>
       <NotebookImport @imported="onImported" />
-      <button v-if="entries.size > 0 && !confirming" type="button" @click="confirming = true">Delete everything</button>
+      <button v-if="isAnythingSaved && !confirming" type="button" @click="confirming = true">Delete everything</button>
     </div>
     <div v-if="confirming" class="message" role="alert">
-      <p>Delete all bookmarks, notes and collections on this device? This cannot be undone. Exported files are not deleted.</p>
+      <p>Delete all bookmarks, notes, collections and journal entries on this device? This cannot be undone. Exported files are not deleted.</p>
       <div class="choices">
         <button type="button" @click="confirming = false">Keep them</button>
-        <button type="button" @click="deleteAll">Delete all bookmarks, notes and collections</button>
+        <button type="button" @click="deleteAll">Delete the whole notebook</button>
       </div>
     </div>
     <div v-if="offered" class="message">

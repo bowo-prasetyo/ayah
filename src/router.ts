@@ -1,6 +1,7 @@
 import { createRouter, createWebHashHistory } from 'vue-router'
 import AboutAyah from './views/AboutAyah.vue'
 import HistoryView from './views/HistoryView.vue'
+import JournalView from './views/JournalView.vue'
 import JuzList from './views/JuzList.vue'
 import NotebookView from './views/NotebookView.vue'
 import NotFound from './views/NotFound.vue'
@@ -30,6 +31,7 @@ export const router = createRouter({
     },
     { path: '/history', name: 'history', component: HistoryView },
     { path: '/notebook', name: 'notebook', component: NotebookView, props: ({ query }) => ({ collection: [query.in].flat()[0] ?? '' }) },
+    { path: '/journal', name: 'journal', component: JournalView },
     { path: '/about', name: 'about', component: AboutAyah },
     { path: '/:path(.*)*', name: 'not-found', component: NotFound },
   ],
