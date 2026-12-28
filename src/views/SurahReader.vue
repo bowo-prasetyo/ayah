@@ -4,13 +4,17 @@ import { RouterLink } from 'vue-router'
 import AyahNotes from '../components/AyahNotes.vue'
 import FontError from '../components/FontError.vue'
 import LoadError from '../components/LoadError.vue'
+import PlanStep from '../components/PlanStep.vue'
 import QuranText from '../components/QuranText.ts'
 import SurahNavigation from '../components/SurahNavigation.vue'
+import { dayOf } from '../services/history.ts'
 import { loadDivisions, loadMetadata, loadPages, loadSurah, loadTranslation } from '../services/quran-data.ts'
 import { useReadingPlace } from '../composables/useReadingPlace.ts'
 import { divisionsFrom, partOf, partsIn, type Divisions } from '../services/parts.ts'
+import { portionCount, portionName, portionRange, startsOf } from '../services/plan.ts'
 import { deviceFontChosen, loadQuranFont } from '../services/quran-font.ts'
 import { arabicNumber, splitBasmalah } from '../services/surah-text.ts'
+import { plan } from '../stores/plan.ts'
 import { preferences } from '../stores/preferences.ts'
 import type { AyahRef, SurahInfo } from '../types/quran.ts'
 import type { GeneratedTranslationSurah } from '../types/translation.ts'
@@ -66,6 +70,22 @@ const marks = computed(() => {
 })
 const placeAt = (ayah: number) =>
   named.value.map(({ name, starts }) => `${name} ${partOf(starts, { surah: props.surah, ayah })}`).join(separator)
+
+/** Where the next portion of the reading plan ends, and the one that was read today, by ayah. */
+const planSteps = computed(() => {
+  const found = new Map<number, { name: string; isRead: boolean }>()
+  if (!plan.value || !loaded.value) return found
+  const { surahs, pageStarts, divisions } = loaded.value
+  const starts = startsOf(plan.value.unit, surahs, pageStarts, divisions)
+  if (!starts) return found
+  const next = plan.value.days.length
+  const isReadToday = plan.value.days.at(-1) === dayOf(new Date())
+  for (const portion of [...(isReadToday ? [next - 1] : []), ...(next < portionCount(plan.value) ? [next] : [])]) {
+    const { to } = portionRange(plan.value, portion, starts, surahs)
+    if (to.surah === props.surah) found.set(to.ayah, { name: portionName(plan.value, portion), isRead: portion < next })
+  }
+  return found
+})
 
 async function load() {
   const { surah } = props
@@ -221,6 +241,7 @@ watch([() => props.ayah, status], showAyah)
             {{ surah }}:{{ index + 1 }}
           </RouterLink>
         </AyahNotes>
+        <PlanStep v-if="planSteps.has(index + 1)" v-bind="planSteps.get(index + 1)!" />
       </li>
     </ol>
     <p v-if="named.length > 0" class="current-place">{{ placeAt(current) }}</p>

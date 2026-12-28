@@ -5,9 +5,11 @@ import BrowseBy from '../components/BrowseBy.vue'
 import LoadError from '../components/LoadError.vue'
 import PageForm from '../components/PageForm.vue'
 import { partOf } from '../services/parts.ts'
+import { portionCount, portionName } from '../services/plan.ts'
 import { loadMetadata, loadPages } from '../services/quran-data.ts'
 import { filterSurahs } from '../services/surah-text.ts'
 import { isExportDue, notebookStatus, unsavedDrafts, unsavedJournalDrafts } from '../stores/notebook.ts'
+import { plan } from '../stores/plan.ts'
 import { position } from '../stores/preferences.ts'
 import type { AyahRef, SurahInfo } from '../types/quran.ts'
 
@@ -52,7 +54,13 @@ load()
         >, page {{ partOf(pageStarts, { surah: lastRead.surah.number, ayah: lastRead.ayah }) }}</template
       >
     </RouterLink>
-    <p><RouterLink to="/history">Reading history</RouterLink></p>
+    <RouterLink v-if="plan && plan.days.length < portionCount(plan)" class="continue" to="/plan">
+      <span>Reading plan, {{ plan.days.length }} of {{ portionCount(plan) }} read</span> Next: {{ portionName(plan, plan.days.length) }}
+    </RouterLink>
+    <p class="reading-links">
+      <RouterLink v-if="!plan || plan.days.length === portionCount(plan)" to="/plan">Reading plan</RouterLink>
+      <RouterLink to="/history">Reading history</RouterLink>
+    </p>
     <p v-if="unsavedDrafts.length + unsavedJournalDrafts.length > 0" class="message">
       You have started to write something that is not saved yet. <RouterLink to="/notebook">Show it</RouterLink>
     </p>

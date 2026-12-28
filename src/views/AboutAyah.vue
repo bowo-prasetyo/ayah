@@ -47,8 +47,8 @@ load()
 
     <h2>Your privacy</h2>
     <p>
-      Ayah has no accounts, ads or tracking. Your settings, last place, bookmarks, notes, collections, journal and reading history (if
-      you start one) are saved only on this device.
+      Ayah has no accounts, ads or tracking. Your settings, last place, bookmarks, notes, collections, journal, and reading history and plan (if
+      you start them) are saved only on this device.
       They are not encrypted: anyone who can use this browser can read them, and so can other websites published under the same
       address, {{ host }}. Browsers can delete them, so export your
       <RouterLink to="/notebook">notebook</RouterLink> regularly. The website is hosted by GitHub, which may record visits as any web host does.

@@ -5,6 +5,7 @@ import JournalView from './views/JournalView.vue'
 import JuzList from './views/JuzList.vue'
 import NotebookView from './views/NotebookView.vue'
 import NotFound from './views/NotFound.vue'
+import PlanView from './views/PlanView.vue'
 import SearchView from './views/SearchView.vue'
 import SurahList from './views/SurahList.vue'
 import SurahReader from './views/SurahReader.vue'
@@ -29,6 +30,7 @@ export const router = createRouter({
       // An address can repeat a parameter. Only its first value counts.
       props: ({ query }) => ({ query: [query.q].flat()[0] ?? '', within: [query.in].flat()[0] ?? '' }),
     },
+    { path: '/plan', name: 'plan', component: PlanView },
     { path: '/history', name: 'history', component: HistoryView },
     { path: '/notebook', name: 'notebook', component: NotebookView, props: ({ query }) => ({ collection: [query.in].flat()[0] ?? '' }) },
     { path: '/journal', name: 'journal', component: JournalView },

@@ -8,7 +8,7 @@
 **Deployment:** Static website / Progressive Web Application (PWA)  
 **Proposed frontend:** Vue 3 + TypeScript  
 **Application license:** MIT  
-**Version:** 1.3.2  
+**Version:** 1.4.0  
 **Date:** December 2026
 
 ---
@@ -454,6 +454,14 @@ Provide personal reading schedules.
 - Store schedules locally.
 
 Reading plans must not require account registration.
+
+### How reading plans work
+
+- There is one plan at a time: an amount for every day (juz, hizb, pages or surahs), and the part where it begins. One juz a day completes the Qur'an in 30 days.
+- The reader marks a portion as read, on the page of the plan or at the end of the portion in the text. Ayah cannot know what someone has read, so it never marks anything on its own. The last mark can be undone.
+- A plan never says that the reader is late. A missed day only moves the expected last day, and more than one portion can be read on a day.
+- Ayah remembers the last place inside the next portion, also when the reader opens other places in between.
+- The plan is saved only on the device, with the days on which something was marked. Like the reading history, it is not part of an export. "Reset and forget my places" removes the remembered place, but keeps the plan, which has its own button to delete it.
 
 ---
 
@@ -1468,7 +1476,7 @@ The recommended MVP includes:
 - Offline PWA support.
 - Dataset attribution and validation.
 
-This corresponds to Phases 1 to 4 of the roadmap. Word Explorer, comparative translation, themes, statistics, Hifz, and reading plans are not part of it.
+This corresponds to Phases 1 to 4 of the roadmap. Word Explorer, comparative translation, themes, statistics, Hifz, and reading plans are not part of it. Reading plans were added in version 1.4.0.
 
 **Status:** Implemented as version 1.0.0. The items above were checked on the published website in Chromium. These parts of Phases 1 to 4 are not in it:
 
@@ -1476,7 +1484,7 @@ This corresponds to Phases 1 to 4 of the roadmap. Word Explorer, comparative tra
 - Indonesian and Japanese translations, which need permission.
 - A measurement of search on a low-end phone, and a test on a real iPhone.
 
-Version 1.3.1 was tried on a real Android phone with Chrome: reading, text size, search, notebook, export and import, installation, and offline use worked. An unfinished note was lost when the reader switched to another app, which version 1.3.2 corrects. Saving for offline reading took about a minute there, much longer than in the tests.
+Version 1.3.1 was tried on a real Android phone with Chrome: reading, text size, search, notebook, export and import, installation, and offline use worked. An unfinished note was lost when the reader switched to another app, which version 1.3.2 corrected. This was confirmed on the same phone. Saving for offline reading took about a minute there, much longer than in the tests.
 
 The [changelog](../../CHANGELOG.md) states the known limits for readers. The number of a version is in `package.json`, and the page "About Ayah" shows it.
 
@@ -1563,6 +1571,8 @@ The following decisions should be established before implementation:
 35. Collections and tags are one feature, not two. Both are names that the reader gives to ayahs, and an ayah can have several. Two lists that work the same way would only make the reader choose between them. The names are saved with each ayah, so a change of name changes all ayahs of the collection in one transaction. Export files now have version 2. Files of version 1 can still be imported, and copies made before still count, because the fingerprint of an ayah without collections is unchanged.
 
 36. The journal is in the same database and the same export file as the rest of the notebook, so that one file is a complete copy and an import is saved completely or not at all. The database now has version 2 and the export file version 3. A tab that still runs an earlier version cannot save to the notebook until it is reloaded, and says that saving failed. Unlike the reading history, the journal is part of an export although it has dates, because the reader wrote it to keep it.
+
+37. A reading plan is an order of portions, not a calendar with dates. Whoever misses a day continues where they stopped, instead of having to catch up. It is stored like the reading history, in localStorage, because it is small.
 
 The following questions are still open:
 
