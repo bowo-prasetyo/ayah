@@ -102,8 +102,8 @@ load()
       </ul>
     </section>
     <p>
-      The passages that you keep for revision are saved only in this browser, on this device. Ayah never sends them anywhere,
-      and they are not part of an exported notebook. They are not encrypted: anyone who can use this browser can read them, and
+      The passages that you keep for revision are saved only in this browser, on this device. Ayah never sends them anywhere.
+      <RouterLink to="/notebook">Export them</RouterLink> regularly, together with your notebook. They are not encrypted: anyone who can use this browser can read them, and
       so can other websites published under the same address, {{ host }}.
     </p>
   </template>

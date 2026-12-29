@@ -1,8 +1,11 @@
 <script setup lang="ts">
 import { computed, ref, shallowRef, useTemplateRef } from 'vue'
-import { compareNotebooks, MAX_FILE_SIZE, NotebookFileError, readNotebook, type NoteChoice } from '../services/notebook.ts'
+import { compareNotebooks, MAX_FILE_SIZE, NotebookFileError, readNotebook, type NoteChoice, type PlanChoice } from '../services/notebook.ts'
+import { portionCount } from '../services/plan.ts'
 import { loadMetadata } from '../services/quran-data.ts'
+import { passages } from '../stores/memorize.ts'
 import { entries, importNotebook, journal } from '../stores/notebook.ts'
+import { plan } from '../stores/plan.ts'
 
 const emit = defineEmits<{ imported: [message: string] }>()
 
@@ -10,8 +13,9 @@ const input = useTemplateRef('input')
 const error = ref('')
 const read = shallowRef<ReturnType<typeof readNotebook> | null>(null)
 const choice = ref<NoteChoice>('both')
+const planChoice = ref<PlanChoice>('mine')
 const busy = ref(false)
-const effect = computed(() => read.value && compareNotebooks(entries, journal, read.value))
+const effect = computed(() => read.value && compareNotebooks(entries, journal, { plan: plan.value, passages: passages.value }, read.value))
 
 const count = (number: number, word: string, words = `${word}s`) => `${number.toLocaleString('en')} ${number === 1 ? word : words}`
 const texts = (number: number) => count(number, 'journal entry', 'journal entries')
@@ -29,6 +33,7 @@ async function choose() {
   error.value = ''
   read.value = null
   choice.value = 'both'
+  planChoice.value = 'mine'
   if (!file) return
   try {
     if (file.size > MAX_FILE_SIZE) throw new NotebookFileError('The file is too large to be a notebook exported from Ayah.')
@@ -45,11 +50,17 @@ async function choose() {
 async function add() {
   if (!read.value) return
   busy.value = true
-  const { bookmarks, notes, journal: written } = effect.value!
+  const { bookmarks, notes, journal: written, plan: theirPlan, passages: theirPassages } = effect.value!
   try {
-    await importNotebook(read.value, choice.value)
+    await importNotebook(read.value, choice.value, planChoice.value)
     read.value = null
-    emit('imported', `Imported a file with ${count(bookmarks, 'bookmark')}, ${count(notes, 'note')} and ${texts(written)}.`)
+    const parts = [
+      count(bookmarks, 'bookmark'),
+      count(notes, 'note'),
+      ...(theirPlan ? ['a reading plan'] : []),
+      ...(theirPassages > 0 ? [count(theirPassages, 'passage')] : []),
+    ]
+    emit('imported', `Imported a file with ${parts.join(', ')} and ${texts(written)}.`)
   } catch {
     error.value = 'The file could not be saved on this device. The storage may be full or blocked.'
   } finally {
@@ -75,12 +86,26 @@ async function add() {
         {{ count(effect.newInCollections, 'ayah') }} will be added to a collection.
       </template>
       <template v-if="effect.journal > 0"> It has {{ texts(effect.journal) }}, {{ effect.newJournal }} of them new.</template>
+      <template v-if="effect.passages > 0">
+        It has {{ count(effect.passages, 'passage') }} to memorize: {{ effect.newPassages }} new,
+        {{ effect.revisedPassages }} revised later than here.
+      </template>
+      <template v-if="effect.plan">
+        It has a reading plan with {{ effect.plan.days.length }} of {{ portionCount(effect.plan) }} portions read{{
+          effect.isPlanDifferent ? '' : effect.isPlanNew ? ', which will be used here' : ', and nothing in it is new here'
+        }}.
+      </template>
     </p>
     <fieldset v-if="different">
       <legend>{{ different }}</legend>
       <label><input v-model="choice" type="radio" value="both" /> Keep both texts, one below the other</label>
       <label><input v-model="choice" type="radio" value="mine" /> Keep only the texts on this device</label>
       <label><input v-model="choice" type="radio" value="file" /> Replace them with the texts in the file</label>
+    </fieldset>
+    <fieldset v-if="effect.isPlanDifferent">
+      <legend>You already have another reading plan. There is only one at a time.</legend>
+      <label><input v-model="planChoice" type="radio" name="plan" value="mine" /> Keep the plan on this device</label>
+      <label><input v-model="planChoice" type="radio" name="plan" value="file" /> Replace it with the plan in the file</label>
     </fieldset>
     <div class="choices">
       <button type="submit" :disabled="busy">Add to my notebook</button>

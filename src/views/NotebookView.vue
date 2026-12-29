@@ -17,15 +17,19 @@ import {
   entries,
   exportNotebook,
   findCollection,
+  isPlanNotCopied,
   journal,
   journalNotCopiedCount,
   loadNotebook,
   notebookStatus,
   notCopiedCount,
+  passagesNotCopiedCount,
   storageIsPersistent,
   unsavedDrafts,
   unsavedJournalDrafts,
 } from '../stores/notebook.ts'
+import { passages } from '../stores/memorize.ts'
+import { plan } from '../stores/plan.ts'
 import type { SurahInfo } from '../types/quran.ts'
 
 /** The collection to show, or empty for everything. */
@@ -50,13 +54,20 @@ const shown = computed(() => {
 const bookmarkCount = computed(() => sorted.value.filter((entry) => entry.bookmarkedAt).length)
 const noteCount = computed(() => sorted.value.filter((entry) => entry.note).length)
 const isAnythingSaved = computed(() => entries.size + journal.size > 0)
+const hasProgress = computed(() => !!plan.value || passages.value.length > 0)
+/** Shows when the reader read and revised, so it can be left out of a file that others will see. */
+const withProgress = ref(true)
 const notCopied = computed(() =>
-  [
+  new Intl.ListFormat('en').format([
     ...(notCopiedCount.value > 0 ? [notCopiedCount.value === 1 ? '1 ayah' : `${notCopiedCount.value} ayahs`] : []),
     ...(journalNotCopiedCount.value > 0
       ? [journalNotCopiedCount.value === 1 ? '1 journal entry' : `${journalNotCopiedCount.value} journal entries`]
       : []),
-  ].join(' and '),
+    ...(isPlanNotCopied.value ? ['your reading plan'] : []),
+    ...(passagesNotCopiedCount.value > 0
+      ? [passagesNotCopiedCount.value === 1 ? '1 passage to memorize' : `${passagesNotCopiedCount.value} passages to memorize`]
+      : []),
+  ]),
 )
 const date = (time: string) => new Date(time).toLocaleDateString('en', { dateStyle: 'medium' })
 const linkTo = (surah: number | string, ayah: number | string) => ({ name: 'reader', params: { surah, ayah } })
@@ -75,7 +86,7 @@ async function save() {
   message.value = error.value = ''
   offered.value = null
   try {
-    offered.value = await exportNotebook()
+    offered.value = await exportNotebook(withProgress.value)
   } catch {
     error.value = 'The notebook could not be read from this device, so nothing was exported.'
   }
@@ -176,19 +187,23 @@ checkStorage()
       Export your notebook regularly. You can import the file here again, or on another device. Anyone who has the file can
       read your notes and your journal.
     </p>
-    <p v-if="isAnythingSaved">
+    <p v-if="isAnythingSaved || hasProgress">
       <strong v-if="notCopied">Not in an exported file yet: {{ notCopied }}.</strong>
       <template v-if="copy.exportedAt"> Last export: {{ date(copy.exportedAt) }}.</template>
       <template v-if="storageIsPersistent === true"> This browser has agreed not to delete your notebook on its own.</template>
       <template v-else-if="storageIsPersistent === false"> This browser has not agreed to keep your notebook permanently.</template>
     </p>
+    <label v-if="hasProgress" class="option">
+      <input v-model="withProgress" type="checkbox" />
+      Also export my reading plan and what I memorize. They show on which days you read and revised.
+    </label>
     <div class="choices">
-      <button v-if="isAnythingSaved" type="button" @click="save">Export to a file</button>
+      <button v-if="isAnythingSaved || (hasProgress && withProgress)" type="button" @click="save">Export to a file</button>
       <NotebookImport @imported="onImported" />
       <button v-if="isAnythingSaved && !confirming" type="button" @click="confirming = true">Delete everything</button>
     </div>
     <div v-if="confirming" class="message" role="alert">
-      <p>Delete all bookmarks, notes, collections and journal entries on this device? This cannot be undone. Exported files are not deleted.</p>
+      <p>Delete all bookmarks, notes, collections and journal entries on this device? This cannot be undone. Your reading plan, what you memorize, and exported files are not deleted.</p>
       <div class="choices">
         <button type="button" @click="confirming = false">Keep them</button>
         <button type="button" @click="deleteAll">Delete the whole notebook</button>
