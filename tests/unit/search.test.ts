@@ -5,7 +5,7 @@ import {
   isPart,
   markMatches,
   normalizeArabic,
-  normalizeEnglish,
+  normalizeLatin,
   parseQuery,
   parseReference,
   searchLines,
@@ -26,7 +26,7 @@ const english = surahFiles<{ ayahs: string[] }>('translations/en/pickthall-1930'
 const lines = {
   arabic: toLines(json<{ surahs: GeneratedSurah[] }>('quran/search/simple-clean.json').surahs.map(splitBasmalah), normalizeArabic),
   uthmani: toLines(uthmani, normalizeArabic),
-  english: toLines(english, normalizeEnglish),
+  translation: toLines(english, normalizeLatin),
 }
 const find = (input: string, within = '') => {
   const query = parseQuery(input)
@@ -83,7 +83,7 @@ describe('Arabic', () => {
 
 describe('English', () => {
   it('ignores case, accents, apostrophes and punctuation', () => {
-    expect(normalizeEnglish('The Qur’ân, Ṣâliḥ—“Say:”')).toBe('the quran salih say')
+    expect(normalizeLatin('The Qur’ân, Ṣâliḥ—“Say:”')).toBe('the quran salih say')
     expect(find('quran')).toEqual(find("QUR'ÂN"))
     expect(find('quran').length).toBeGreaterThan(40)
   })
@@ -113,11 +113,18 @@ describe('English', () => {
       for (const text of ayahs) {
         const parts = markMatches(text, ['the', 'lord of'])
         expect(parts.map((part) => part.text).join('')).toBe(text)
-        const found = ['the', 'lord of'].some((term) => ` ${normalizeEnglish(text)}`.includes(` ${term}`))
+        const found = ['the', 'lord of'].some((term) => ` ${normalizeLatin(text)}`.includes(` ${term}`))
         expect(parts.some(({ match }) => match)).toBe(found)
       }
     }
   })
+})
+
+it('finds Indonesian words, with or without signs', () => {
+  expect(normalizeLatin('Al-Qur’an, “rāji‘ūn” (salat)')).toBe('al quran rajiun salat')
+  expect(normalizeLatin('ʻArasy')).toBe(normalizeLatin('Arasy'))
+  // As QuranEnc writes them, with an invisible hyphen.
+  expect(normalizeLatin('Al-Qur`an memper\u00ADsekutukan')).toBe('al quran mempersekutukan')
 })
 
 it('finds nothing for an empty query', () => {

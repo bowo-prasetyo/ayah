@@ -37,8 +37,8 @@ load()
       means both a verse of the Qur'an and a sign.
     </p>
     <p>
-      You can read the complete Arabic text by surah, ayah or page, with an English translation if you choose one under
-      “Display”, and search both, online or offline. You can look up the grammar and the root of every word. You can also bookmark ayahs, and write private notes and a study journal.
+      You can read the complete Arabic text by surah, ayah or page, with an English or Indonesian translation if you choose one under
+      “Display”, and search them, online or offline. You can look up the grammar and the root of every word. You can also bookmark ayahs, and write private notes and a study journal.
     </p>
     <p>
       Version {{ version }}.
@@ -56,7 +56,7 @@ load()
 
     <h2>Offline reading and installation</h2>
     <p>
-      Ayah saves the whole Qur'an, its translation and font, the text for searching, the word information, and the application on your device
+      Ayah saves the whole Qur'an, its translations and font, the text for searching, the word information, and the application on your device
       during the first visit. The bottom of every page says when it is ready to read offline. Browsers can delete this data, for example after a long time
       without a visit. Ayah then saves it again when you are online.
     </p>
@@ -144,6 +144,20 @@ load()
         numbers of the Arabic text.
       </p>
 
+      <h2>The Indonesian translation</h2>
+      <p>
+        Issued by the Ministry of Religious Affairs of the Republic of Indonesia, developed under the supervision of Rowwad
+        Translation Center, and published by <a href="https://quranenc.com/en/browse/indonesian_affairs">QuranEnc.com</a>, version
+        1.0.1. A translation is an interpretation of the meaning. It does not replace the Arabic text.
+      </p>
+      <p>
+        It is not the Ministry's edition of 2019, which has another wording. Ayah shows its text and footnotes unchanged. If you find
+        a mistake in it, please tell QuranEnc.com, so that it is corrected at the source.
+        <a href="https://github.com/bowo-prasetyo/ayah/blob/main/public/data/translations/id/quranenc-indonesian-affairs/README.md"
+          >Terms, and how it was converted</a
+        >
+      </p>
+
       <h2>The word information</h2>
       <p>
         The roots, dictionary forms and grammar of the words come from the
@@ -174,6 +188,10 @@ load()
         that names the source and links to it, and do not allow changing the original file. Its authors also ask not to use it
         commercially. Ayah arranges it in another format, and
         <a href="https://github.com/bowo-prasetyo/ayah/tree/main/public/data/words">keeps the original file unchanged</a>.
+      </p>
+      <p>
+        QuranEnc.com allows republishing the Indonesian translation if it is not changed, and if the publisher, the source and the
+        version are named. Ayah's license does not cover it.
       </p>
       <p>
         Pickthall's translation is in the public domain in the United States, and where copyright ends 70 years or less

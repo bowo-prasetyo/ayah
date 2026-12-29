@@ -1,0 +1,39 @@
+{
+  "dataset": "translation-id-quranenc-indonesian-affairs",
+  "purpose": "display",
+  "title": "Indonesian Translation - Ministry of Religious Affairs",
+  "translator": "Ministry of Religious Affairs of the Republic of Indonesia (Kementerian Agama RI)",
+  "language": "id",
+  "provider": "QuranEnc.com",
+  "version": "1.0.1",
+  "last_update": "2025-06-23",
+  "source": "https://quranenc.com/en/browse/indonesian_affairs",
+  "notice": "Indonesian translation of the meanings of the Qur'an, issued by the Ministry of Religious Affairs of the Republic of Indonesia, developed under the supervision of Rowwad Translation Center. Publisher and source: QuranEnc.com, version 1.0.1. It may be republished only without modification, addition or deletion.",
+  "license": "Terms of QuranEnc.com",
+  "terms": {
+    "source": "https://quranenc.com/en/browse/indonesian_affairs",
+    "quotes": [
+      "Contents of the translations can be downloaded and re-published, with the following terms and conditions:",
+      "No modification, addition, or deletion of the content.",
+      "Clearly referring to the publisher and the source (QuranEnc.com).",
+      "Mentioning the version number when re-publishing the translation.",
+      "Notifying the source (QuranEnc.com) of any note on the translation.",
+      "Updating the translation according to the latest version issued from the source (QuranEnc.com).",
+      "Inappropriate advertisements must not be included when displaying translations of the meanings of the Noble Quran."
+    ]
+  },
+  "open_questions": [
+    "This entry is not legal advice.",
+    "QuranEnc.com does not say on what basis it allows republishing the Ministry's translation. The Ministry has not been asked about this version."
+  ],
+  "rights": {
+    "basis": "provider_terms"
+  },
+  "text_modification_allowed": false,
+  "verbatim_redistribution_allowed": true,
+  "attribution_required": true,
+  "attribution": "Indonesian translation of the Ministry of Religious Affairs of Indonesia, from QuranEnc.com, version 1.0.1",
+  "obtained": "2026-12-29",
+  "file": "source/indonesian_affairs_v1.0.1-csv.1.csv",
+  "source_checksum": "sha256:2128f33fe41e683af4abe78090f0e35b5283514260896c7f1ba9eefe0b31a80d"
+}

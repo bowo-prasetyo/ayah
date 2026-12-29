@@ -8,7 +8,7 @@
 **Deployment:** Static website / Progressive Web Application (PWA)  
 **Proposed frontend:** Vue 3 + TypeScript  
 **Application license:** MIT  
-**Version:** 1.8.0  
+**Version:** 1.9.0  
 **Date:** December 2026
 
 ---
@@ -237,7 +237,7 @@ Roots, dictionary forms and grammar come from the Quranic Arabic Corpus, version
 
 The search engine must operate entirely within the browser.
 
-**Status:** Implemented for Arabic and for the English translation, with filters by surah and juz. An ayah number such as 2:255 leads to that ayah. Response times on a real low-end phone have not been measured yet.
+**Status:** Implemented for Arabic and for the English and Indonesian translations, with filters by surah and juz. An ayah number such as 2:255 leads to that ayah. Response times on a real low-end phone have not been measured yet.
 
 ### Search capabilities
 
@@ -279,9 +279,9 @@ Hamza on waw and yeh (ؤ, ئ) is not unified with other letters.
 
 **How a query is read:**
 
-- Arabic letters search the Arabic text, and anything else the English translation.
+- Arabic letters search the Arabic text, and anything else the translation that the reader has chosen, or the English one if they have chosen none.
 - An ayah must contain every word, in any order. Words in quotation marks form a phrase.
-- An Arabic word can be any part of a word, because Arabic joins "and", "the" and others to it. An English word is the beginning of a word, so "art" does not find "heart".
+- An Arabic word can be any part of a word, because Arabic joins "and", "the" and others to it. A word of a translation is the beginning of a word, so "art" does not find "heart".
 - A search can be limited to one surah or juz. If an address names a part that does not exist, nothing is searched, and the reader can choose to search the whole Qur'an. A limit that is not understood must never widen a search.
 - Words copied from the reader have the Uthmani spelling. If a query contains a sign that only this spelling has, such as the small alef, the Uthmani text is searched instead of Simple Clean.
 
@@ -854,11 +854,11 @@ However, availability for download does not automatically grant permission to re
 
 Indonesian Regulation PMA No. 9 of 2025 states that the text of the Mushaf Al-Qur'an has no copyright, while particular calligraphic presentations, annotations, tajwid information, and ornaments may have separate rights.
 
-The project should obtain clarification from LPMQ concerning the redistribution of its translation and digital datasets.
+**Status:** Since version 1.9.0, Ayah has a translation of the Ministry from QuranEnc.com (`indonesian_affairs`), whose terms (Section 7.6) allow republishing. It is not the edition of 2019. The README in `public/data/translations/id/quranenc-indonesian-affairs/` lists each condition and how Ayah meets it. Before every release, `npm run data:updates` checks whether QuranEnc has a newer version.
 
-**Recommendation:** Seek permission to include the Indonesian translation as a separately licensed dataset.
+**The edition of 2019** can replace it if LPMQ gives permission. Article 43(b) of the Indonesian Law 28 of 2014 on Copyrights may allow the use of what the government has published, unless it is stated to be protected. But LPMQ is reported to have registered copyright in some of its products, and it gives developers access to this translation after a letter of application. A "Public Domain Mark" on a copy at archive.org was chosen by its uploader and proves nothing.
 
-QuranEnc should also be evaluated for an Indonesian translation, under the terms described in Section 7.6.
+**Certificate of verification:** Regulation 44 of 2016 of the Minister of Religious Affairs requires a *Surat Tanda Tashih* for every Mushaf, printed or digital, that is published or distributed in Indonesia. Whether this applies to Ayah's Arabic text, and whether Regulation 9 of 2025 changed it, is an open question.
 
 ## 7.6 Japanese Translation
 
@@ -1009,7 +1009,7 @@ The application's MIT license must not be presented as overriding third-party da
 
 Offline operation is a core requirement rather than an optional enhancement.
 
-**Status:** Implemented for reading. During the first visit, a service worker saves the application, its font, and all 114 surahs with their English translation, and the search text, or nothing at all. The page says that it is ready only after that. Browsers can delete saved files and keep the service worker, so Ayah compares its list of files with what is saved whenever it opens, the reader returns to it, or the connection comes back. Missing files are saved again. This checks that files exist, not that their content is undamaged. Browser tests shut the server down and then read surahs that were never opened, at the root of a domain and below a path. They run in Chromium, Firefox and WebKit. Search and notes were tested without a network in the same way.
+**Status:** Implemented for reading. During the first visit, a service worker saves the application, its font, and all 114 surahs with their translations, and the search text, or nothing at all. The page says that it is ready only after that. Browsers can delete saved files and keep the service worker, so Ayah compares its list of files with what is saved whenever it opens, the reader returns to it, or the connection comes back. Missing files are saved again. This checks that files exist, not that their content is undamaged. Browser tests shut the server down and then read surahs that were never opened, at the root of a domain and below a path. They run in Chromium, Firefox and WebKit. Search and notes were tested without a network in the same way.
 
 ## 9.1 Initial Installation
 
@@ -1277,7 +1277,7 @@ Acceptance criteria:
 Deliverables:
 
 - English translation (Pickthall 1930), required for the first release.
-- Indonesian translation, subject to permission.
+- Indonesian translation, added in version 1.9.0 (Section 7.5).
 - Japanese translation, subject to permission.
 - Translation selection.
 - Arabic and translation side-by-side display.
@@ -1513,7 +1513,7 @@ This corresponds to Phases 1 to 4 of the roadmap. Word Explorer, comparative tra
 **Status:** Implemented as version 1.0.0. The items above were checked on the published website in Chromium. These parts of Phases 1 to 4 are not in it:
 
 - Navigation by manzil and ruku (Section 4.1). Navigation by juz and hizb was added in version 1.1.0. The P1 parts of the notebook followed: collections, which also serve as tags, in 1.2.0, and the study journal in 1.3.0.
-- Indonesian and Japanese translations, which need permission.
+- A Japanese translation. The Indonesian one was added in version 1.9.0.
 - A measurement of search on a low-end phone, and a test on a real iPhone.
 
 Version 1.3.1 was tried on a real Android phone with Chrome: reading, text size, search, notebook, export and import, installation, and offline use worked. An unfinished note was lost when the reader switched to another app, which version 1.3.2 corrected. This was confirmed on the same phone. Saving for offline reading took about a minute there, much longer than in the tests.
@@ -1551,8 +1551,8 @@ The original Qur'an text will remain protected from accidental modification, whi
 | MASAQ | Not used: no roots or dictionary forms | CC BY-NC 3.0 |
 | Q-RAN | Linguistic data and research | CC BY 4.0 for its identified data; upstream restrictions apply |
 | Pickthall 1930 | English translation | Public domain in the United States and where copyright ends 70 years or less after the author's death; transcribed from the first edition |
-| Qur'an Kemenag | Indonesian translation | Obtain redistribution clarification |
-| QuranEnc | Japanese and possibly Indonesian translation | Republishing allowed under conditions; confirm for each translation |
+| LPMQ, Kemenag | Indonesian translation (2019) | Not included; permission of LPMQ needed |
+| QuranEnc | Indonesian translation (Ministry of Religious Affairs, version 1.0.1); possibly Japanese | Republishing allowed under conditions; confirm for each translation |
 | Tokyo Camii Publishing | Japanese translation | Permission required unless otherwise licensed |
 | Scheherazade New | Typeface of the Qur'an text | SIL Open Font License |
 | Amiri | Lettering of the logo | SIL Open Font License |
@@ -1613,10 +1613,12 @@ The following decisions should be established before implementation:
 
 40. The Quranic Arabic Corpus is included without asking its maintainers. The terms in its file allow use in any website or application that names and links the source. Its FAQ limits the data to research and non-commercial use, which Ayah fits. Its word meanings are not included, because they come from a copyrighted book. Forks that want to earn money must ask the authors or leave out `public/data/words`.
 41. Statistics are counted on the device from the displayed text and the word data, not stored. Every way of counting has its own list with its rule (Section 4.7), because there is no agreed way to count words or letters.
+42. The Indonesian translation comes from QuranEnc.com, because its terms allow republishing. The Ministry's edition of 2019 waits for LPMQ's permission (Section 7.5). Text and footnotes are kept exactly, also slips and invisible characters, because the terms forbid changes. It is one file instead of 114, because saving many files for offline reading is slow on some phones. Search uses the chosen translation, so there is no second setting for it.
 
 The following questions are still open:
 
 1. Review of the five recorded differences (three in code points, 15:7 in word spacing, 17:7 in font rendering), the comparison rules, and the drawing of the text in Scheherazade New by someone qualified in Qur'anic orthography.
 2. Review of a sample of the transcribed translation, against the 1930 book, by someone who knows Pickthall's translation.
+3. Permission of LPMQ to publish the Indonesian translation of 2019, and whether Ayah's Arabic text needs a certificate of verification in Indonesia.
 
 **End of Design Document**

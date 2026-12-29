@@ -1,7 +1,7 @@
 import type { GeneratedMetadata, GeneratedSurah, MushafDivisions, MushafPages, SurahFile } from '../types/quran.ts'
-import type { GeneratedTranslationSurah } from '../types/translation.ts'
+import type { GeneratedTranslationSurah, TranslationFile } from '../types/translation.ts'
 import type { WordData } from '../types/words.ts'
-import type { Preferences } from './preferences.ts'
+import type { TranslationId } from './translations.ts'
 
 const cache = new Map<string, Promise<unknown>>()
 
@@ -38,5 +38,11 @@ export const loadSearchText = () => load<{ notice: string; surahs: GeneratedSura
 /** The grammar and the roots of all words. */
 export const loadWords = () => load<WordData>('words/words.json')
 
-export const loadTranslation = (translation: Exclude<Preferences['translation'], 'none'>, number: number) =>
-  load<GeneratedTranslationSurah>(`translations/en/${translation}/${surahFile(number)}`)
+export async function loadTranslation(translation: TranslationId, number: number): Promise<GeneratedTranslationSurah> {
+  if (translation === 'pickthall-1930') return load(`translations/en/pickthall-1930/${surahFile(number)}`)
+  // One file for all surahs: saving a hundred more files for offline reading would be slow on some phones.
+  const { notice, surahs } = await load<TranslationFile>('translations/id/quranenc-indonesian-affairs/translation.json')
+  const surah = surahs[number - 1]
+  if (!surah) throw new Error(`Surah ${number} does not exist`)
+  return { notice, number, ...surah }
+}

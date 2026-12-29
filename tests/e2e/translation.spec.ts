@@ -148,3 +148,69 @@ for (const theme of ['light', 'dark']) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
   })
 }
+
+test.describe('in Indonesian', () => {
+  const indonesian = JSON.parse(
+    readFileSync(join(import.meta.dirname, '../../public/data/translations/id/quranenc-indonesian-affairs/translation.json'), 'utf8'),
+  ) as { surahs: { ayahs: string[]; notes: { ayah: number; text: string }[] }[] }
+  const chosenIndonesian = (page: Page) =>
+    page.addInitScript(() => localStorage.setItem('ayah:preferences', JSON.stringify({ translation: 'quranenc-indonesian-affairs' })))
+
+  test('shows the translation with its footnotes', async ({ page }) => {
+    await page.goto('./#/1')
+    await choose(page, 'Indonesia: Kemenag, QuranEnc.com')
+    await expect(texts(page)).toHaveCount(7)
+    await expect(texts(page).nth(0)).toHaveText(indonesian.surahs[0]!.ayahs[0]!)
+    await expect(texts(page).nth(3)).toHaveText('Pemilik hari pembalasan.[1]')
+    await expect(texts(page).nth(3)).toHaveAttribute('lang', 'id')
+    await expect(page.locator('#ayah-4').getByRole('list', { name: 'Footnotes' })).toHaveText(`[1] ${indonesian.surahs[0]!.notes[0]!.text}`)
+    await expect(page.getByRole('list', { name: 'Footnotes' })).toHaveCount(3)
+    await expect(page.getByText('The Indonesian is an interpretation of the meaning by the Ministry of Religious Affairs of Indonesia, published by QuranEnc.com (version 1.0.1)')).toBeVisible()
+
+    await page.getByRole('link', { name: 'Words of ayah 1:4' }).click()
+    await expect(texts(page)).toHaveText('Pemilik hari pembalasan.[1]')
+    await expect(page.getByRole('list', { name: 'Footnotes' })).toHaveCount(1)
+
+    // From one translation to the other.
+    await page.goto('./#/112')
+    await expect(texts(page)).toHaveText(indonesian.surahs[111]!.ayahs)
+    await choose(page, 'English: Pickthall, 1930')
+    await expect(texts(page)).toHaveText(printed.get(112)!)
+  })
+
+  test('is searched when it is chosen', async ({ page }) => {
+    await chosenIndonesian(page)
+    await page.goto('./#/search')
+    await page.getByLabel('Words in Arabic or Indonesian').fill('tempat meminta segala sesuatu')
+    await page.keyboard.press('Enter')
+    const results = page.locator('.results > li')
+    await expect(results).toHaveCount(1)
+    await expect(results.locator('[data-result-translation]')).toHaveText('Allah tempat meminta segala sesuatu.')
+    await expect(results.locator('mark')).toHaveText(['tempat', 'meminta', 'segala', 'sesuatu'])
+    await expect(page.getByText('Found in the Indonesian translation by the Ministry')).toBeVisible()
+
+    // The results follow the choice.
+    await choose(page, 'English: Pickthall, 1930')
+    await expect(page.getByText('No ayah found.')).toBeVisible()
+    await page.goto(`./#/search?q=${encodeURIComponent('الصمد')}`)
+    await expect(page.locator('[data-result-translation]')).toHaveText('Allah, the eternally Besought of all!')
+    await choose(page, 'Indonesia: Kemenag, QuranEnc.com')
+    await expect(page.locator('[data-result-translation]')).toHaveText('Allah tempat meminta segala sesuatu.')
+    await expect(page.locator('[data-result-translation]')).toHaveAttribute('lang', 'id')
+  })
+
+  for (const theme of ['light', 'dark']) {
+    test(`is accessible and fits narrow screens: ${theme}`, async ({ page }) => {
+      await page.addInitScript(
+        (value) => localStorage.setItem('ayah:preferences', JSON.stringify({ theme: value, translation: 'quranenc-indonesian-affairs' })),
+        theme,
+      )
+      await page.setViewportSize({ width: 320, height: 640 })
+      await page.goto('./#/1')
+      await expect(page.getByRole('list', { name: 'Footnotes' })).toHaveCount(3)
+      const { violations } = await new AxeBuilder({ page }).analyze()
+      expect(violations.map(({ id, nodes }) => [id, nodes[0]?.html])).toEqual([])
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+    })
+  }
+})

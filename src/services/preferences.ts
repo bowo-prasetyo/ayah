@@ -2,8 +2,8 @@ import type { AyahRef } from '../types/quran.ts'
 
 export const THEMES = ['device', 'light', 'dark'] as const
 export const LINE_SPACINGS = ['normal', 'wide', 'wider'] as const
-/** None by default: a translation is an interpretation that the reader chooses. The other values are folders of data. */
-export const TRANSLATIONS = ['none', 'pickthall-1930'] as const
+/** None by default: a translation is an interpretation that the reader chooses. The other values are names of folders with data. */
+export const TRANSLATIONS = ['none', 'pickthall-1930', 'quranenc-indonesian-affairs'] as const
 /** Percent of the standard size of the Arabic text. */
 export const TEXT_SIZE = { min: 80, max: 200, step: 10 } as const
 

@@ -1106,6 +1106,26 @@ progress {
   line-height: 1.6;
 }
 
+/* The mark must not move the lines apart. */
+.translation sup {
+  font-size: 0.7em;
+  line-height: 0;
+}
+
+.footnotes {
+  max-width: 65ch;
+  margin: 0.25rem 0 0.5rem;
+  padding: 0;
+  font-size: 0.875rem;
+  color: var(--muted);
+  list-style: none;
+}
+
+/* Some footnotes have several paragraphs. */
+.footnotes li {
+  white-space: pre-line;
+}
+
 .translation-note {
   margin-bottom: 1rem;
   font-size: 0.875rem;

@@ -3,22 +3,25 @@ import { computed, ref, shallowRef, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import FontError from '../components/FontError.vue'
 import LoadError from '../components/LoadError.vue'
+import TranslationText from '../components/TranslationText.vue'
 import WordDetails from '../components/WordDetails.vue'
 import WordSource from '../components/WordSource.vue'
 import WordText from '../components/WordText.vue'
 import { loadMetadata, loadSurah, loadTranslation, loadWords } from '../services/quran-data.ts'
 import { deviceFontChosen, loadQuranFont } from '../services/quran-font.ts'
 import { splitBasmalah } from '../services/surah-text.ts'
+import { notesByAyah, TRANSLATION_INFO, type TranslationId } from '../services/translations.ts'
 import { wordsIn, type Word } from '../services/words.ts'
 import { preferences } from '../stores/preferences.ts'
 import type { SurahInfo } from '../types/quran.ts'
+import type { TranslationNote } from '../types/translation.ts'
 import type { WordData } from '../types/words.ts'
 
 const props = defineProps<{ surah: number; ayah: number; word: number | null }>()
 
 const status = ref<'loading' | 'ready' | 'failed' | 'no-font' | 'unknown'>('loading')
 const loaded = shallowRef<{ info: SurahInfo; text: string; words: Word[]; data: WordData } | null>(null)
-const translation = ref('')
+const translation = shallowRef<{ id: TranslationId; text: string; notes: TranslationNote[] | undefined } | null>(null)
 
 const selected = computed(() => (props.word === null ? undefined : loaded.value?.words[props.word - 1]))
 const linkTo = (word: number) => ({ name: 'words', params: { surah: props.surah, ayah: props.ayah, word: word + 1 } })
@@ -60,10 +63,12 @@ async function load() {
 async function showTranslation() {
   const { surah, ayah } = props
   const chosen = preferences.translation
-  translation.value = ''
+  translation.value = null
   if (chosen === 'none') return
   const file = await loadTranslation(chosen, surah).catch(() => null)
-  if (surah === props.surah && ayah === props.ayah && chosen === preferences.translation) translation.value = file?.ayahs[ayah - 1] ?? ''
+  const text = file?.ayahs[ayah - 1]
+  if (!text || surah !== props.surah || ayah !== props.ayah || chosen !== preferences.translation) return
+  translation.value = { id: chosen, text, notes: notesByAyah(file).get(ayah) }
 }
 
 function chooseDeviceFont() {
@@ -91,8 +96,11 @@ watch(() => [props.surah, props.ayah, preferences.translation], showTranslation,
       ><WordText :text="loaded.text" :words="loaded.words" :marked="new Set(selected ? [word! - 1] : [])" :link-to="linkTo"
     /></p>
     <template v-if="translation">
-      <p class="translation" lang="en" data-translation-text>{{ translation }}</p>
-      <p class="word-source">The English is an interpretation of the meaning of the whole ayah by Marmaduke Pickthall (1930).</p>
+      <TranslationText v-bind="translation" />
+      <p class="word-source">
+        The {{ TRANSLATION_INFO[translation.id].language }} is an interpretation of the meaning of the whole ayah
+        {{ TRANSLATION_INFO[translation.id].by }}.
+      </p>
     </template>
     <nav class="choices" aria-label="Previous and next ayah">
       <RouterLink v-if="ayah > 1" :to="ayahLink(ayah - 1)">Previous ayah</RouterLink>
