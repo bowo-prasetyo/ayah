@@ -65,7 +65,7 @@ If you reuse this text, and especially if you plan to change it or use it commer
 - **Source:** [Quranic Arabic Corpus](http://corpus.quran.com), morphology, version 0.4 (2011)
 - **Files:** `public/data/words/source/quranic-corpus-morphology-0.4.txt`, the original file, unchanged, and `public/data/words/words.json`, which is made from it: the same parts of speech, features, dictionary forms and roots in another format, with the length of each part in Tanzil's text
 - **Copyright:** (C) 2011 Kais Dukes
-- **License:** GNU General Public License, as named in the file, without a version. Version 3 is included as `public/data/words/LICENSE.txt`, because the website of the corpus shows it. The file adds these terms:
+- **License:** GNU General Public License, as named in the file, without a version. Version 3 is included as `public/data/words/LICENSE.txt`, because the [website of the corpus](https://corpus.quran.com/license.jsp) shows it. The file adds these terms:
 
 ```text
 #  - Permission is granted to copy and distribute verbatim copies

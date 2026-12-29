@@ -1,5 +1,5 @@
 import type { GeneratedTranslationSurah, TranslationNote } from '../types/translation.ts'
-import type { Preferences } from './preferences.ts'
+import { TRANSLATIONS, type Preferences } from './preferences.ts'
 
 export type TranslationId = Preferences['translations'][number]
 
@@ -38,6 +38,13 @@ export const searchedTranslations = (chosen: Preferences['translations']): Prefe
 /** For example "English by Marmaduke Pickthall (1930); Japanese by Saeed Sato". */
 export const nameTranslations = (ids: Preferences['translations']) =>
   ids.map((id) => `${TRANSLATION_INFO[id].language} ${TRANSLATION_INFO[id].by}`).join('; ')
+
+/** For example "English and Japanese". */
+export const nameLanguages = (ids: readonly TranslationId[]) =>
+  new Intl.ListFormat('en-GB').format(ids.map((id) => TRANSLATION_INFO[id].language))
+
+/** Which translations are in these lists, in the usual order. */
+export const translationsIn = (lists: TranslationId[][]): TranslationId[] => TRANSLATIONS.filter((id) => lists.some((ids) => ids.includes(id)))
 
 /** Says what the translations are, and by whom. */
 export function describeTranslations(ids: Preferences['translations'], { of = '', notReplacing = false } = {}): string {

@@ -11,14 +11,20 @@ export interface Word {
 
 /** Divides the text of an ayah into its words. The text itself is not changed. */
 export function wordsIn(text: string, { surah, ayah }: AyahRef, { surahs, analyses }: WordData): Word[] {
+  const isLetter = /\p{L}/u
+  // Showing a wrong analysis would be worse than showing none.
+  const mismatch = () => new Error(`The word data does not fit the text of ${surah}:${ayah}`)
   let at = 0
-  return surahs[surah - 1]![ayah - 1]!.map((number) => {
+  const words = surahs[surah - 1]![ayah - 1]!.map((number) => {
     // Between two words, there are spaces and signs, but no letters.
-    while (!/\p{L}/u.test(text[at]!)) at++
+    while (at < text.length && !isLetter.test(text[at]!)) at++
     const start = at
     const parts = analyses[number]!.map((part) => ({ ...part, text: text.slice(at, (at += part.length)) }))
+    if (at > text.length) throw mismatch()
     return { start, end: at, parts }
   })
+  if (isLetter.test(text.slice(at))) throw mismatch()
+  return words
 }
 
 /** The names that the corpus gives to its codes: https://corpus.quran.com/documentation/tagset.jsp */

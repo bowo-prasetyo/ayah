@@ -3,6 +3,7 @@ import { computed, ref, shallowRef, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import FontError from '../components/FontError.vue'
 import LoadError from '../components/LoadError.vue'
+import MissingTranslations from '../components/MissingTranslations.vue'
 import TranslationTexts from '../components/TranslationTexts.vue'
 import WordDetails from '../components/WordDetails.vue'
 import WordSource from '../components/WordSource.vue'
@@ -10,7 +11,7 @@ import WordText from '../components/WordText.vue'
 import { loadMetadata, loadSurah, loadTranslationsOf, loadWords } from '../services/quran-data.ts'
 import { deviceFontChosen, loadQuranFont } from '../services/quran-font.ts'
 import { splitBasmalah } from '../services/surah-text.ts'
-import { describeTranslations, remarksOn, type ShownTranslation } from '../services/translations.ts'
+import { describeTranslations, remarksOn, type ShownTranslation, type TranslationId } from '../services/translations.ts'
 import { wordsIn, type Word } from '../services/words.ts'
 import { preferences } from '../stores/preferences.ts'
 import type { SurahInfo } from '../types/quran.ts'
@@ -21,6 +22,7 @@ const props = defineProps<{ surah: number; ayah: number; word: number | null }>(
 const status = ref<'loading' | 'ready' | 'failed' | 'no-font' | 'unknown'>('loading')
 const loaded = shallowRef<{ info: SurahInfo; text: string; words: Word[]; data: WordData } | null>(null)
 const translations = shallowRef<ShownTranslation[]>([])
+const failedTranslations = ref<TranslationId[]>([])
 const shownIds = computed(() => translations.value.map(({ id }) => id))
 
 const selected = computed(() => (props.word === null ? undefined : loaded.value?.words[props.word - 1]))
@@ -64,9 +66,11 @@ async function showTranslations() {
   const { surah, ayah } = props
   const chosen = preferences.translations
   translations.value = []
-  const found = await Promise.all(chosen.map((id) => loadTranslationsOf({ surah, ayah }, [id]).catch(() => [])))
+  failedTranslations.value = []
+  const found = await loadTranslationsOf({ surah, ayah }, chosen)
   if (surah !== props.surah || ayah !== props.ayah || chosen !== preferences.translations) return
-  translations.value = found.flat().filter(({ text }) => text)
+  translations.value = found.translations
+  failedTranslations.value = found.failed
 }
 
 function chooseDeviceFont() {
@@ -97,6 +101,7 @@ watch(() => [props.surah, props.ayah, preferences.translations], showTranslation
       <TranslationTexts :items="translations" />
       <p class="word-source">{{ [describeTranslations(shownIds, { of: ' of the whole ayah' }), ...remarksOn(shownIds)].join(' ') }}</p>
     </template>
+    <MissingTranslations :ids="failedTranslations" @retry="showTranslations" />
     <nav class="choices" aria-label="Previous and next ayah">
       <RouterLink v-if="ayah > 1" :to="ayahLink(ayah - 1)">Previous ayah</RouterLink>
       <RouterLink v-if="ayah < loaded.info.ayahCount" :to="ayahLink(ayah + 1)">Next ayah</RouterLink>

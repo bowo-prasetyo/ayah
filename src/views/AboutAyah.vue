@@ -198,7 +198,8 @@ load()
       <p>{{ metadata.notice }}</p>
       <p>
         The word information is copyright (C) 2011 Kais Dukes, under the
-        <a :href="`${base}data/words/LICENSE.txt`">GNU General Public License</a>. Its terms allow use “in any website or application”
+        GNU General Public License. The original file names no version of it; Ayah includes
+        <a :href="`${base}data/words/LICENSE.txt`">version 3</a>, which the website of the corpus shows. The terms of the file allow use “in any website or application”
         that names the source and links to it, and do not allow changing the original file. Its authors also ask not to use it
         commercially. Ayah arranges it in another format, and
         <a href="https://github.com/bowo-prasetyo/ayah/tree/main/public/data/words">keeps the original file unchanged</a>.

@@ -4,6 +4,7 @@ import { RouterLink } from 'vue-router'
 import AyahNotes from '../components/AyahNotes.vue'
 import FontError from '../components/FontError.vue'
 import LoadError from '../components/LoadError.vue'
+import MissingTranslations from '../components/MissingTranslations.vue'
 import PlanStep from '../components/PlanStep.vue'
 import QuranText from '../components/QuranText.ts'
 import SurahNavigation from '../components/SurahNavigation.vue'
@@ -228,9 +229,7 @@ watch([() => props.ayah, status], showAyah)
         <p v-if="numberingNote"><template v-if="translations.length > 1">{{ TRANSLATION_INFO[id].language }}: </template>{{ numberingNote }}</p>
       </template>
     </div>
-    <LoadError v-for="id in failedTranslations" :key="id" @retry="showTranslations">
-      The {{ TRANSLATION_INFO[id].language }} translation
-    </LoadError>
+    <MissingTranslations :ids="failedTranslations" @retry="showTranslations" />
     <p v-if="loaded.basmalah" class="quran basmalah" lang="ar" dir="rtl" data-basmalah><QuranText :text="loaded.basmalah" /></p>
     <ol class="ayahs">
       <li
