@@ -22,6 +22,7 @@ describe('rights', () => {
       'quran-arabic-uthmani',
       'quran-metadata',
       'translation-en-pickthall-1930',
+      'translation-id-quranenc-indonesian-affairs',
       'words-quranic-arabic-corpus',
     ])
   })

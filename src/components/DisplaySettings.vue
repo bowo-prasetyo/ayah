@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { LINE_SPACINGS, TEXT_SIZE, THEMES, TRANSLATIONS } from '../services/preferences.ts'
+import { TRANSLATION_INFO } from '../services/translations.ts'
 import { clearSavedData, preferences } from '../stores/preferences.ts'
 
 const themeNames = { device: 'Device', light: 'Light', dark: 'Dark' }
 const spacingNames = { normal: 'Normal', wide: 'Wide', wider: 'Wider' }
-const translationNames = { none: 'None', 'pickthall-1930': 'English: Pickthall, 1930' }
 </script>
 
 <template>
@@ -43,7 +43,7 @@ const translationNames = { none: 'None', 'pickthall-1930': 'English: Pickthall, 
       <legend>Translation</legend>
       <label v-for="translation in TRANSLATIONS" :key="translation">
         <input v-model="preferences.translation" type="radio" name="translation" :value="translation" />
-        {{ translationNames[translation] }}
+        {{ translation === 'none' ? 'None' : TRANSLATION_INFO[translation].option }}
       </label>
     </fieldset>
     <p>These settings, your last place, your reading history, your reading plan and what you memorize are saved only on this device.</p>

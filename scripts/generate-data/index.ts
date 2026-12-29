@@ -1,6 +1,7 @@
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join, relative } from 'node:path'
 import { buildData, DATA_DIR } from './build.ts'
+import { buildQuranEnc, QURANENC_DIR } from './quranenc.ts'
 import { buildTranslation, TRANSLATION_DIR } from './translation.ts'
 import { buildWords, WORDS_DIR } from './words.ts'
 
@@ -31,6 +32,7 @@ async function update(root: string, files: Map<string, string>, directories: str
 
 await update(DATA_DIR, await buildData(), ['surahs', 'search'])
 await update(TRANSLATION_DIR, await buildTranslation(), ['surahs'])
+await update(QURANENC_DIR, await buildQuranEnc(), [])
 await update(WORDS_DIR, await buildWords(), [])
 
 if (problems.length > 0) {

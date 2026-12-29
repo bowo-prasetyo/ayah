@@ -28,7 +28,7 @@ test('finds modern Arabic spelling, shows the Uthmani text, and opens the ayah',
   await expect(results(page).first().locator('[data-result-arabic]')).toHaveText(ayahText(1, 2))
   await expect(page.getByText("Found in Tanzil's text in modern spelling")).toBeVisible()
   // The translation is off, so it is neither shown nor loaded.
-  await expect(page.locator('[data-result-english]')).toHaveCount(0)
+  await expect(page.locator('[data-result-translation]')).toHaveCount(0)
   expect(requested.filter((url) => url.includes('translations'))).toEqual([])
   // Every result shows the original text of its ayah.
   for (const result of await results(page).all()) {
@@ -60,7 +60,7 @@ test('finds words in the translation, marks them, and names the translator', asy
   await searchFor(page, '"lord of the worlds"')
   await expect(page.getByText('English translation by Marmaduke Pickthall (1930), an interpretation')).toBeVisible()
   const first = results(page).first()
-  await expect(first.locator('[data-result-english]')).toHaveText('Praise be to Allah, Lord of the Worlds,')
+  await expect(first.locator('[data-result-translation]')).toHaveText('Praise be to Allah, Lord of the Worlds,')
   await expect(first.locator('mark')).toHaveText('Lord of the Worlds')
   await expect(first.locator('[data-result-arabic]')).toHaveText(ayahText(1, 2))
 })
@@ -111,10 +111,10 @@ for (const part of ['s999', 'j31', 's02', 'xyz']) {
 test('shows the translation with Arabic results when the reader has chosen one', async ({ page }) => {
   await page.goto(`./#/search?q=${encodeURIComponent('الصمد')}`)
   await expect(results(page)).toHaveCount(1)
-  await expect(page.locator('[data-result-english]')).toHaveCount(0)
+  await expect(page.locator('[data-result-translation]')).toHaveCount(0)
   await page.getByRole('button', { name: 'Display' }).click()
   await page.getByLabel('English: Pickthall, 1930').check()
-  await expect(page.locator('[data-result-english]')).toHaveText('Allah, the eternally Besought of all!')
+  await expect(page.locator('[data-result-translation]')).toHaveText('Allah, the eternally Besought of all!')
   await expect(page.getByText('The English is an interpretation of the meaning by Marmaduke Pickthall (1930)')).toBeVisible()
 })
 

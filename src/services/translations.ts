@@ -1,0 +1,38 @@
+import type { GeneratedTranslationSurah, TranslationNote } from '../types/translation.ts'
+import type { Preferences } from './preferences.ts'
+
+export type TranslationId = Exclude<Preferences['translation'], 'none'>
+
+interface TranslationInfo {
+  /** Its name in the settings. */
+  option: string
+  /** The name of its language in English, for sentences of the interface. */
+  language: string
+  lang: string
+  by: string
+}
+
+export const TRANSLATION_INFO: Record<TranslationId, TranslationInfo> = {
+  'pickthall-1930': { option: 'English: Pickthall, 1930', language: 'English', lang: 'en', by: 'by Marmaduke Pickthall (1930)' },
+  'quranenc-indonesian-affairs': {
+    option: 'Indonesia: Kemenag, QuranEnc.com',
+    language: 'Indonesian',
+    lang: 'id',
+    by: 'by the Ministry of Religious Affairs of Indonesia, published by QuranEnc.com (version 1.0.1)',
+  },
+}
+
+/** Which translation is searched, and shown with what was found in it. A reader who has chosen none can still search. */
+export const searchedTranslation = (chosen: Preferences['translation']): TranslationId => (chosen === 'none' ? 'pickthall-1930' : chosen)
+
+export function notesByAyah({ notes = [] }: Pick<GeneratedTranslationSurah, 'notes'>): Map<number, TranslationNote[]> {
+  const byAyah = new Map<number, TranslationNote[]>()
+  for (const note of notes) byAyah.set(note.ayah, [...(byAyah.get(note.ayah) ?? []), note])
+  return byAyah
+}
+
+/** Divides a text after each place with a footnote mark. Joined, the parts give the text again. */
+export function splitAtNotes(text: string, notes: TranslationNote[]): { text: string; note: number | null }[] {
+  const places = [0, ...notes.map(({ at }) => at), text.length]
+  return places.slice(1).map((end, index) => ({ text: text.slice(places[index], end), note: notes[index]?.number ?? null }))
+}

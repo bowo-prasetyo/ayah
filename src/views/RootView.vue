@@ -8,6 +8,7 @@ import WordText from '../components/WordText.vue'
 import { loadMetadata, loadSurah, loadTranslation, loadWords } from '../services/quran-data.ts'
 import { deviceFontChosen, loadQuranFont } from '../services/quran-font.ts'
 import { splitBasmalah } from '../services/surah-text.ts'
+import { TRANSLATION_INFO } from '../services/translations.ts'
 import { findRoot, formsOf, spacedRoot, wordsIn, type RootUse, type Word } from '../services/words.ts'
 import { preferences } from '../stores/preferences.ts'
 import type { SurahInfo } from '../types/quran.ts'
@@ -21,7 +22,7 @@ const AT_ONCE = 20
 interface Result extends RootUse {
   text: string
   all: Word[]
-  english: string | undefined
+  translation: string | undefined
 }
 
 const status = ref<'loading' | 'ready' | 'failed' | 'no-font' | 'unknown'>('loading')
@@ -46,7 +47,7 @@ const readResults = (uses: RootUse[], data: WordData) =>
         preferences.translation === 'none' ? null : loadTranslation(preferences.translation, use.surah),
       ])
       const text = splitBasmalah(file).ayahs[use.ayah - 1]!
-      return { ...use, text, all: wordsIn(text, use, data), english: translation?.ayahs[use.ayah - 1] }
+      return { ...use, text, all: wordsIn(text, use, data), translation: translation?.ayahs[use.ayah - 1] }
     }),
   )
 
@@ -141,12 +142,13 @@ watch(
         <p class="quran" lang="ar" dir="rtl" data-result-arabic
           ><WordText :text="result.text" :words="result.all" :marked="new Set(result.words)"
         /></p>
-        <p v-if="result.english" class="translation" lang="en">{{ result.english }}</p>
+        <p v-if="result.translation && preferences.translation !== 'none'" class="translation" :lang="TRANSLATION_INFO[preferences.translation].lang">{{ result.translation }}</p>
       </li>
     </ol>
     <button v-if="results.length < found.length" type="button" @click="showMore">Show more</button>
     <p v-if="preferences.translation !== 'none'" class="word-source">
-      The English is an interpretation of the meaning by Marmaduke Pickthall (1930).
+      The {{ TRANSLATION_INFO[preferences.translation].language }} is an interpretation of the meaning
+      {{ TRANSLATION_INFO[preferences.translation].by }}.
     </p>
     <WordSource />
   </template>

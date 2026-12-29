@@ -7,6 +7,7 @@ import LoadError from '../components/LoadError.vue'
 import PlanStep from '../components/PlanStep.vue'
 import QuranText from '../components/QuranText.ts'
 import SurahNavigation from '../components/SurahNavigation.vue'
+import TranslationText from '../components/TranslationText.vue'
 import { dayOf } from '../services/history.ts'
 import { loadDivisions, loadMetadata, loadPages, loadSurah, loadTranslation } from '../services/quran-data.ts'
 import { useReadingPlace } from '../composables/useReadingPlace.ts'
@@ -14,10 +15,11 @@ import { divisionsFrom, partOf, partsIn, type Divisions } from '../services/part
 import { portionCount, portionName, portionRange, startsOf } from '../services/plan.ts'
 import { deviceFontChosen, loadQuranFont } from '../services/quran-font.ts'
 import { arabicNumber, splitBasmalah } from '../services/surah-text.ts'
+import { notesByAyah, TRANSLATION_INFO, type TranslationId } from '../services/translations.ts'
 import { plan } from '../stores/plan.ts'
 import { preferences } from '../stores/preferences.ts'
 import type { AyahRef, SurahInfo } from '../types/quran.ts'
-import type { GeneratedTranslationSurah } from '../types/translation.ts'
+import type { TranslationNote } from '../types/translation.ts'
 
 const props = defineProps<{ surah: number; ayah: number | null }>()
 
@@ -34,7 +36,12 @@ interface Loaded {
 const loaded = shallowRef<Loaded | null>(null)
 const status = ref<'loading' | 'ready' | 'failed' | 'no-font' | 'unknown'>('loading')
 /** Never belongs to another surah than the one on screen. */
-const translation = shallowRef<GeneratedTranslationSurah | null>(null)
+const translation = shallowRef<{
+  id: TranslationId
+  ayahs: string[]
+  numberingNote: string | undefined
+  notes: Map<number, TranslationNote[]>
+} | null>(null)
 const translationFailed = ref(false)
 
 const ayahExists = computed(() => props.ayah === null || (props.ayah >= 1 && props.ayah <= (loaded.value?.ayahs.length ?? 0)))
@@ -132,7 +139,8 @@ async function showTranslation() {
   }
   try {
     const file = await loadTranslation(chosen, surah)
-    changeText(() => isCurrent() && (translation.value = file))
+    const shown = { id: chosen, ayahs: file.ayahs, numberingNote: file.numberingNote, notes: notesByAyah(file) }
+    changeText(() => isCurrent() && (translation.value = shown))
   } catch {
     if (isCurrent() && surah >= 1 && surah <= 114) translationFailed.value = true
   }
@@ -211,7 +219,8 @@ watch([() => props.ayah, status], showAyah)
     </div>
     <div v-if="translation" class="translation-note">
       <p>
-        The English is an interpretation of the meaning by Marmaduke Pickthall (1930), not a replacement for the Arabic.
+        The {{ TRANSLATION_INFO[translation.id].language }} is an interpretation of the meaning
+        {{ TRANSLATION_INFO[translation.id].by }}, not a replacement for the Arabic.
         <RouterLink to="/about">About this translation</RouterLink>
       </p>
       <p v-if="translation.numberingNote">{{ translation.numberingNote }}</p>
@@ -232,7 +241,7 @@ watch([() => props.ayah, status], showAyah)
           <span data-ayah-text><QuranText :text="text" /></span>
           <span class="ayah-end" aria-hidden="true">&nbsp;{{ `\u06DD${arabicNumber(index + 1)}` }}</span>
         </p>
-        <p v-if="translation" class="translation" lang="en" data-translation-text>{{ translation.ayahs[index] }}</p>
+        <TranslationText v-if="translation" :id="translation.id" :text="translation.ayahs[index]!" :notes="translation.notes.get(index + 1)" />
         <AyahNotes :surah="surah" :ayah="index + 1">
           <RouterLink
             class="ayah-link"

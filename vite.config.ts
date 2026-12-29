@@ -77,6 +77,7 @@ const offline = VitePWA({
       'data/quran/pages.json',
       'data/quran/divisions.json',
       'data/quran/search/simple-clean.json',
+      'data/translations/id/quranenc-indonesian-affairs/translation.json',
       'data/words/words.json',
       'data/words/LICENSE.txt',
       ...SURAH_FOLDERS.map((folder) => `${folder}*.json`),

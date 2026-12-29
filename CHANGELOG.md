@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.9.0 (December 2026)
+
+- **Indonesian translation.** Choose "Indonesia: Kemenag, QuranEnc.com" under "Display": a translation of the Ministry of Religious Affairs of Indonesia with 930 footnotes, as published by QuranEnc.com in version 1.0.1. It is not the Ministry's edition of 2019.
+- Search looks in the translation that you have chosen, so you can now also search in Indonesian. If you have chosen none, it is the English one, as before.
+- It is saved for offline reading too. The first visit downloads about 0.35 MB more.
+
 ## 1.8.0 (December 2026)
 
 - **Statistics.** See how many ayahs, words and letters each surah and juz has, and which roots, words and letters are the most frequent. Open "Statistics" on the start page.

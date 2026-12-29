@@ -73,6 +73,14 @@ for (const base of ['/', '/ayah/']) {
       await later.getByLabel('English: Pickthall, 1930').check()
       await later.keyboard.press('Escape')
       await expect(later.locator('#ayah-255 [data-translation-text]')).toContainText('Allah! There is no God save Him')
+      await later.getByRole('button', { name: 'Display' }).click()
+      await later.getByLabel('Indonesia: Kemenag, QuranEnc.com').check()
+      await later.keyboard.press('Escape')
+      await expect(later.locator('#ayah-255 [data-translation-text]')).toContainText('Allah, tidak ada tuhan selain Dia. Yang Mahahidup')
+      await later.getByRole('button', { name: 'Display' }).click()
+      await later.getByLabel('English: Pickthall, 1930').check()
+      await later.keyboard.press('Escape')
+      await expect(later.locator('#ayah-255 [data-translation-text]')).toContainText('Allah! There is no God save Him')
       await expect(later.locator('.current-place')).toHaveText('Page 42 · Juz 3 · Hizb 5')
 
       // Search, in Arabic and in English.

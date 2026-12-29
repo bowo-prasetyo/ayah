@@ -4,9 +4,9 @@ import type { AyahRef, GeneratedMetadata } from '../types/quran.ts'
  * Which text is searched:
  * - "arabic": Tanzil Simple Clean, in the modern spelling that people type.
  * - "uthmani": the text that the reader shows, for words copied from it. Its spelling differs.
- * - "english": the translation.
+ * - "translation": the translation that the reader has chosen.
  */
-export type SearchSource = 'arabic' | 'uthmani' | 'english'
+export type SearchSource = 'arabic' | 'uthmani' | 'translation'
 
 export interface Query {
   source: SearchSource
@@ -51,12 +51,12 @@ export const normalizeArabic = (text: string) =>
  * Ignores case, accents, apostrophes and punctuation. `positions` gives the place of every
  * character of the result in the original text.
  */
-function readEnglish(original: string): { text: string; positions: number[] } {
+function readLatin(original: string): { text: string; positions: number[] } {
   let text = ''
   const positions: number[] = []
   for (let i = 0; i < original.length; i++) {
     for (const character of original[i]!.normalize('NFD').toLowerCase()) {
-      if (/[\p{M}'’‘ʼ]/u.test(character)) continue
+      if (/[\p{M}'’‘ʼʻ`\u00AD]/u.test(character)) continue
       const isLetter = /[\p{L}\p{N}]/u.test(character)
       if (!isLetter && (text === '' || text.endsWith(' '))) continue
       text += isLetter ? character : ' '
@@ -66,12 +66,12 @@ function readEnglish(original: string): { text: string; positions: number[] } {
   return { text, positions }
 }
 
-export const normalizeEnglish = (text: string) => readEnglish(text).text.trim()
+export const normalizeLatin = (text: string) => readLatin(text).text.trim()
 
 /** Reads what was typed. Words in quotation marks form a phrase. */
 export function parseQuery(input: string): Query {
-  const source = !/\p{Script=Arabic}/u.test(input) ? 'english' : UTHMANI.test(input) ? 'uthmani' : 'arabic'
-  const normalize = source === 'english' ? normalizeEnglish : normalizeArabic
+  const source = !/\p{Script=Arabic}/u.test(input) ? 'translation' : UTHMANI.test(input) ? 'uthmani' : 'arabic'
+  const normalize = source === 'translation' ? normalizeLatin : normalizeArabic
   const terms = [...input.matchAll(/["“”„«»]([^"“”„«»]*)|[^\s"“”„«»]+/g)].flatMap(([word, phrase]) => {
     const term = normalize(phrase ?? word)
     return term ? [term] : []
@@ -102,7 +102,7 @@ const isBefore = (a: AyahRef, b: AyahRef) => a.surah < b.surah || (a.surah === b
 
 /**
  * Finds the ayahs that contain every term, in the order of the Qur'an. Arabic terms can be any part
- * of a word, because Arabic joins "and", "the" and others to it. English terms are the beginning of a word.
+ * of a word, because Arabic joins "and", "the" and others to it. Terms in a translation are the beginning of a word.
  *
  * `within` is a part, or empty for the whole Qur'an. An unknown part is an error, never a wider search.
  */
@@ -115,16 +115,16 @@ export function searchLines(
   const range = within === '' ? null : rangeOf(within, metadata)
   if (within !== '' && !range) throw new Error(`Unknown part of the Qur'an: ${within}`)
   if (terms.length === 0) return []
-  const wanted = source === 'english' ? terms.map((term) => ` ${term}`) : terms
+  const wanted = source === 'translation' ? terms.map((term) => ` ${term}`) : terms
   return lines
     .filter((line) => wanted.every((term) => ` ${line.text}`.includes(term)))
     .filter((line) => !range || (!isBefore(line, range[0]) && isBefore(line, range[1])))
     .map(({ surah, ayah }) => ({ surah, ayah }))
 }
 
-/** Divides an English text into parts that match a term and parts that do not. Joined, they give the text again. */
+/** Divides a translation into parts that match a term and parts that do not. Joined, they give the text again. */
 export function markMatches(original: string, terms: string[]): { text: string; match: boolean }[] {
-  const { text, positions } = readEnglish(original)
+  const { text, positions } = readLatin(original)
   const matched = new Array<boolean>(original.length).fill(false)
   for (const term of terms) {
     for (let at = ` ${text}`.indexOf(` ${term}`); at >= 0; at = ` ${text}`.indexOf(` ${term}`, at + 1)) {

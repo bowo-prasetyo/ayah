@@ -91,6 +91,23 @@ The data stays in files of its own and is not part of Ayah's source code, which 
 - **Files:** `public/data/translations/en/pickthall-1930/`, transcribed for Ayah from [scans of the book](https://archive.org/details/dli.ministry.16944). The method and the changes are described in the README of that folder
 - **Rights:** Public domain in the United States, and where copyright ends 70 years or less after the author's death (1936). Other countries may differ, and some protect an author's right to be named after copyright has ended. Please name the translator and the edition everywhere. This is not legal advice
 
+## Indonesian translation from QuranEnc.com
+
+- **Work:** Indonesian translation of the meanings of the Qur'an, issued by the Ministry of Religious Affairs of the Republic of Indonesia, developed under the supervision of Rowwad Translation Center
+- **Publisher and source:** [QuranEnc.com](https://quranenc.com/en/browse/indonesian_affairs), version 1.0.1
+- **Files:** `public/data/translations/id/quranenc-indonesian-affairs/`: QuranEnc's file, unchanged, and `translation.json`, which has the same text and footnotes in another format
+- **Terms:** Not under the MIT License. QuranEnc's terms read:
+
+```text
+Contents of the translations can be downloaded and re-published, with the following terms and conditions:
+No modification, addition, or deletion of the content.
+Clearly referring to the publisher and the source (QuranEnc.com).
+Mentioning the version number when re-publishing the translation.
+Notifying the source (QuranEnc.com) of any note on the translation.
+Updating the translation according to the latest version issued from the source (QuranEnc.com).
+Inappropriate advertisements must not be included when displaying translations of the meanings of the Noble Quran.
+```
+
 ## Scheherazade New
 
 - **Source:** [Scheherazade New](https://software.sil.org/scheherazade/) by SIL Global, version 4.500, Regular, as packaged in `@expo-google-fonts/scheherazade-new` 0.4.3
