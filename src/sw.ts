@@ -36,6 +36,8 @@ async function download({ url, integrity }: SavedFile) {
 const optional = files.filter(({ url }) => /^data\/translations\/.+\/translation\.json$/.test(url))
 /** Those that open pages have asked for. Others that are already saved are kept too. */
 const wanted = new Set<string>()
+/** Those that the reader has removed, until a page asks for them again. They can be read, but are not saved. */
+const removed = new Set<string>()
 const addressOf = ({ url }: SavedFile) => new URL(url, self.location.href).href
 const withoutRevision = (address: string) => address.replace(/\?.*/, '')
 
@@ -58,7 +60,9 @@ const findMissing = async () => (await inspect()).missing
 async function downloadAndSave(file: SavedFile) {
   const response = await download(file)
   const cache = await caches.open(cacheNames.precache)
-  await cache.put(precache.getCacheKeyForURL(file.url)!, response.clone())
+  if (!removed.has(file.url)) await cache.put(precache.getCacheKeyForURL(file.url)!, response.clone())
+  // The reader can remove it at any moment, also while it is being saved.
+  if (removed.has(file.url)) await deleteSaved(file)
   return response
 }
 const running = new Map<string, Promise<Response>>()
@@ -72,12 +76,17 @@ async function save(file: SavedFile) {
   return (await result).clone()
 }
 
-async function remove(url: string) {
-  wanted.delete(url)
-  const file = optional.find((item) => item.url === url)
-  if (!file) return
+async function deleteSaved(file: SavedFile) {
   const cache = await caches.open(cacheNames.precache)
   for (const request of await cache.keys()) if (withoutRevision(request.url) === addressOf(file)) await cache.delete(request)
+}
+
+async function remove(url: string) {
+  const file = optional.find((item) => item.url === url)
+  if (!file) return
+  wanted.delete(url)
+  removed.add(url)
+  await deleteSaved(file)
 }
 
 /** Downloads all surahs and their translations in one file (see vite.config.ts), and saves each as if it came on its own. */
@@ -103,7 +112,7 @@ async function saveMissing() {
 
   const waiting = [...missing.values()]
   const saveNext = async () => {
-    for (let next = waiting.shift(); next; next = waiting.shift()) await save(next).catch(() => {})
+    for (let next = waiting.shift(); next; next = waiting.shift()) if (!removed.has(next.url)) await save(next).catch(() => {})
   }
   await Promise.all(Array.from({ length: FILES_AT_ONCE }, saveNext))
   return (await findMissing()).size
@@ -141,9 +150,12 @@ self.addEventListener('message', (event) => {
  * Browsers can delete saved files and keep the service worker, so a page asks what is missing. It gets null at once if
  * that cannot be found out, for example when the storage cannot be read.
  */
-async function answer({ type, translations, remove: removed }: { type: string; translations?: string[]; remove?: string }) {
-  for (const url of translations ?? []) wanted.add(url)
-  if (type === 'REMOVE') await remove(removed!)
+async function answer({ type, translations, remove: unwanted }: { type: string; translations?: string[]; remove?: string }) {
+  for (const url of translations ?? []) {
+    wanted.add(url)
+    removed.delete(url)
+  }
+  if (type === 'REMOVE') await remove(unwanted!)
   if (type === 'SAVE_MISSING') {
     // An attempt that is already running may not know of what this page wants.
     const joined = saving !== undefined
@@ -156,7 +168,7 @@ async function answer({ type, translations, remove: removed }: { type: string; t
   return { missing: required.length, translations: found.translations }
 }
 
-// A translation is saved when it is first read.
+// A translation is saved when it is first read, unless the reader has removed it.
 registerRoute(
   ({ url }) => optional.some((file) => addressOf(file) === url.origin + url.pathname),
   async ({ url, request }) => {

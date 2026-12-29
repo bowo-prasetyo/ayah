@@ -21,15 +21,17 @@ const TYPES: Record<string, string> = {
  * `vite preview`, it answers 404 for every unknown address, so a wrong path cannot go unnoticed.
  *
  * `changed` replaces the content of files, by their path in the build. Null makes a file missing.
+ * `held` makes files wait for a promise.
  */
-export async function serveSite(base: string, port = 0, changed: ReadonlyMap<string, string | null> = new Map()) {
+export async function serveSite(base: string, port = 0, changed: ReadonlyMap<string, string | null> = new Map(), held: ReadonlyMap<string, Promise<void>> = new Map()) {
   /** The files requested so far. */
   const requested: string[] = []
-  const server = createServer((request, response) => {
+  const server = createServer(async (request, response) => {
     const { pathname } = new URL(request.url ?? '/', 'http://localhost')
     const path = normalize(decodeURIComponent(pathname))
     const name = path.slice(base.length) + (path.endsWith('/') ? 'index.html' : '')
     requested.push(name)
+    await held.get(name)
     const file = join(DIST, name)
     const missing = !existsSync(file) || !statSync(file).isFile() || changed.get(name) === null
     if (!path.startsWith(base) || missing) {

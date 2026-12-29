@@ -24,6 +24,21 @@ const write = (key: string, value: unknown) => {
 }
 
 export const preferences = reactive(parsePreferences(read(PREFERENCES_KEY)))
+/** The preferences as they are stored, as far as this tab knows. */
+let known = JSON.stringify(preferences)
+
+/**
+ * Takes over what another tab has changed. Otherwise, this tab would write its old preferences back with its next change,
+ * and would save a translation again that the reader has removed.
+ */
+function followOtherTabs() {
+  // What is stored now, because the event can be about an older change.
+  const stored = parsePreferences(read(PREFERENCES_KEY))
+  // The same translations are not loaded again.
+  if (stored.translations.join() === preferences.translations.join()) stored.translations = preferences.translations
+  known = JSON.stringify(stored)
+  Object.assign(preferences, stored)
+}
 
 /** Where the reader last was. */
 export const position = shallowRef<AyahRef | null>(parsePosition(read(POSITION_KEY)))
@@ -31,6 +46,11 @@ export const position = shallowRef<AyahRef | null>(parsePosition(read(POSITION_K
 // Another tab has read on, or forgotten the place. The key is null when everything is deleted.
 window.addEventListener('storage', ({ key, newValue }) => {
   if (key === POSITION_KEY || key === null) position.value = parsePosition(newValue)
+  if (key === PREFERENCES_KEY || key === null) followOtherTabs()
+})
+// A page that comes back with the "Back" button was not told about changes.
+window.addEventListener('pageshow', ({ persisted }) => {
+  if (persisted) followOtherTabs()
 })
 
 const [navigation] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[]
@@ -69,6 +89,10 @@ watch(
   preferences,
   () => {
     apply()
+    // What another tab has stored is not written again: it may have stored something newer since.
+    const current = JSON.stringify(preferences)
+    if (current === known) return
+    known = current
     write(PREFERENCES_KEY, preferences)
   },
   { flush: 'post' },
