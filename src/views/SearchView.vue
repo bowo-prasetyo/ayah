@@ -174,6 +174,7 @@ watch(showEnglish, (show) => {
       Arabic works without vowel signs. Use quotation marks for an exact phrase, or type a number such as 2:255.
     </p>
   </form>
+  <p><RouterLink to="/roots">Find ayahs by the root of a word</RouterLink></p>
 
   <p class="search-summary" role="status">{{ summary }}</p>
   <LoadError v-if="status === 'failed'" @retry="search()" />

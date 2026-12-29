@@ -1,0 +1,8 @@
+{
+ "words-quranic-arabic-corpus": {
+  "sourceChecksum": "sha256:a1d12923815341face765083805d2148ed2d9f5cc3f7d6665219d887675d8c46",
+  "files": {
+   "words.json": "sha256:58f27bb71c3ff9c977a9f1c8e55568dece885d3b0c30d88a67f1c6f95f5e00cc"
+  }
+ }
+}

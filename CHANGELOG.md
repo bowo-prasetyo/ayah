@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.7.0 (December 2026)
+
+- **Words and roots.** Below every ayah, "Words" opens a page where you can tap each word to see its grammar, its dictionary form and its root.
+- The page of a root shows all ayahs with its words, and the different words that are formed from it. You can find a root on the page "Roots", which "Search" links to.
+- The information comes from the Quranic Arabic Corpus by Kais Dukes, University of Leeds. According to its authors, about 99% of it is correct, so it can contain mistakes. There are no meanings of single words, because no source was found that may be used freely.
+- It also works offline. The first visit downloads about 0.4 MB more.
+
 ## 1.6.0 (December 2026)
 
 - **Your reading plan and what you memorize are now part of an exported notebook.** You can keep a copy of them, and move them to another device. Open "Notes", then "Export to a file".

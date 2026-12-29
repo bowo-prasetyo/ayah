@@ -1,5 +1,6 @@
 import type { GeneratedMetadata, GeneratedSurah, MushafDivisions, MushafPages, SurahFile } from '../types/quran.ts'
 import type { GeneratedTranslationSurah } from '../types/translation.ts'
+import type { WordData } from '../types/words.ts'
 import type { Preferences } from './preferences.ts'
 
 const cache = new Map<string, Promise<unknown>>()
@@ -33,6 +34,9 @@ export const loadSurah = (number: number) => load<SurahFile>(`quran/${surahFile(
 
 /** The text in modern spelling. Only for searching, never shown. */
 export const loadSearchText = () => load<{ notice: string; surahs: GeneratedSurah[] }>('quran/search/simple-clean.json')
+
+/** The grammar and the roots of all words. */
+export const loadWords = () => load<WordData>('words/words.json')
 
 export const loadTranslation = (translation: Exclude<Preferences['translation'], 'none'>, number: number) =>
   load<GeneratedTranslationSurah>(`translations/en/${translation}/${surahFile(number)}`)

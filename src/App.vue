@@ -11,7 +11,7 @@ const main = useTemplateRef('main')
 
 // Screen readers do not notice a change of view, so focus moves to the new content.
 useRouter().afterEach(async (to, from) => {
-  const sameView = to.name === from.name && to.params.surah === from.params.surah
+  const sameView = to.name === from.name && to.params.surah === from.params.surah && to.params.root === from.params.root
   if (from.matched.length === 0 || sameView) return
   await nextTick()
   main.value?.focus({ preventScroll: true })
@@ -35,7 +35,7 @@ useRouter().afterEach(async (to, from) => {
   </header>
   <main ref="main" tabindex="-1">
     <RouterView v-slot="{ Component }">
-      <KeepAlive include="SearchView"><component :is="Component" /></KeepAlive>
+      <KeepAlive :include="['SearchView', 'RootView']"><component :is="Component" /></KeepAlive>
     </RouterView>
   </main>
   <footer class="site-footer">

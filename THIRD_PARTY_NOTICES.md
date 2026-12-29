@@ -60,6 +60,31 @@ If you reuse this text, and especially if you plan to change it or use it commer
 - **Copyright:** (C) 2008-2009 Tanzil.info
 - **License:** Declared in the file as `cc-by`, without a version. The second question above also applies to this file.
 
+## Quranic Arabic Corpus
+
+- **Source:** [Quranic Arabic Corpus](http://corpus.quran.com), morphology, version 0.4 (2011)
+- **Files:** `public/data/words/source/quranic-corpus-morphology-0.4.txt`, the original file, unchanged, and `public/data/words/words.json`, which is made from it: the same parts of speech, features, dictionary forms and roots in another format, with the length of each part in Tanzil's text
+- **Copyright:** (C) 2011 Kais Dukes
+- **License:** GNU General Public License, as named in the file, without a version. Version 3 is included as `public/data/words/LICENSE.txt`, because the website of the corpus shows it. The file adds these terms:
+
+```text
+#  - Permission is granted to copy and distribute verbatim copies
+#    of this file, but CHANGING IT IS NOT ALLOWED.
+#
+#  - This annotation can be used in any website or application,
+#    provided its source (the Quranic Arabic Corpus) is clearly
+#    indicated, and a link is made to http://corpus.quran.com to enable
+#    users to keep track of changes.
+#
+#  - This copyright notice shall be included in all verbatim copies
+#    of the text, and shall be reproduced appropriately in all works
+#    derived from or containing substantial portion of this file.
+```
+
+The project's [FAQ](https://corpus.quran.com/faq.jsp) is narrower: it asks to use the data for research and not commercially. Ayah is free, with no advertising, paid features, or sponsorship. If you want to use the data commercially, ask the authors. This is not legal advice.
+
+The data stays in files of its own and is not part of Ayah's source code, which remains under the MIT License.
+
 ## Pickthall's English translation
 
 - **Work:** *The Meaning of the Glorious Koran*, translated by Marmaduke Pickthall, first edition, 1930

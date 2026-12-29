@@ -77,6 +77,8 @@ const offline = VitePWA({
       'data/quran/pages.json',
       'data/quran/divisions.json',
       'data/quran/search/simple-clean.json',
+      'data/words/words.json',
+      'data/words/LICENSE.txt',
       ...SURAH_FOLDERS.map((folder) => `${folder}*.json`),
     ],
     // The file with all surahs is larger than the usual limit. It is not saved itself, see src/sw.ts.

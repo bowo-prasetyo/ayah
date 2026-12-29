@@ -8,9 +8,12 @@ import NotebookView from './views/NotebookView.vue'
 import NotFound from './views/NotFound.vue'
 import PlanView from './views/PlanView.vue'
 import PracticeView from './views/PracticeView.vue'
+import RootsView from './views/RootsView.vue'
+import RootView from './views/RootView.vue'
 import SearchView from './views/SearchView.vue'
 import SurahList from './views/SurahList.vue'
 import SurahReader from './views/SurahReader.vue'
+import WordsView from './views/WordsView.vue'
 
 export const router = createRouter({
   // Hash addresses work offline and on static hosting without server rules.
@@ -44,6 +47,19 @@ export const router = createRouter({
       component: PracticeView,
       props: ({ params }) => ({ surah: Number(params.surah), from: Number(params.from), to: Number(params.to) }),
     },
+    {
+      path: '/words/:surah(\\d+)/:ayah(\\d+)/:word(\\d+)?',
+      name: 'words',
+      component: WordsView,
+      props: ({ params }) => ({ surah: Number(params.surah), ayah: Number(params.ayah), word: params.word ? Number(params.word) : null }),
+    },
+    { path: '/roots', name: 'roots', component: RootsView },
+    {
+      path: '/root/:root',
+      name: 'root',
+      component: RootView,
+      props: ({ params, query }) => ({ root: String(params.root), form: [query.form].flat()[0] ?? '' }),
+    },
     { path: '/plan', name: 'plan', component: PlanView },
     { path: '/history', name: 'history', component: HistoryView },
     { path: '/notebook', name: 'notebook', component: NotebookView, props: ({ query }) => ({ collection: [query.in].flat()[0] ?? '' }) },
@@ -54,6 +70,9 @@ export const router = createRouter({
   scrollBehavior(to, from, savedPosition) {
     if (savedPosition) return savedPosition
     // The reader scrolls to the ayah itself, once the text has loaded.
-    return to.params.ayah ? false : { top: 0 }
+    if (to.name === 'reader' && to.params.ayah) return false
+    // Choosing a word does not move the text.
+    const isSameAyah = to.name === 'words' && from.name === 'words' && to.params.surah === from.params.surah && to.params.ayah === from.params.ayah
+    return isSameAyah ? false : { top: 0 }
   },
 })
