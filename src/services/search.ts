@@ -4,7 +4,7 @@ import type { AyahRef, GeneratedMetadata } from '../types/quran.ts'
  * Which text is searched:
  * - "arabic": Tanzil Simple Clean, in the modern spelling that people type.
  * - "uthmani": the text that the reader shows, for words copied from it. Its spelling differs.
- * - "translation": the translation that the reader has chosen.
+ * - "translation": the translations that the reader has chosen.
  */
 export type SearchSource = 'arabic' | 'uthmani' | 'translation'
 
@@ -129,6 +129,12 @@ export function searchLines(
     .filter((line) => wanted.every((term) => ` ${line.text}`.includes(term)))
     .filter((line) => !range || (!isBefore(line, range[0]) && isBefore(line, range[1])))
     .map(({ surah, ayah }) => ({ surah, ayah }))
+}
+
+/** Joins what was found in several translations, in the order of the Qur'an. */
+export function joinFound(lists: AyahRef[][]): AyahRef[] {
+  const all = new Map(lists.flat().map((ref) => [`${ref.surah}:${ref.ayah}`, ref]))
+  return [...all.values()].sort((a, b) => a.surah - b.surah || a.ayah - b.ayah)
 }
 
 /** Divides a translation into parts that match a term and parts that do not. Joined, they give the text again. */

@@ -1,7 +1,7 @@
-import type { GeneratedMetadata, GeneratedSurah, MushafDivisions, MushafPages, SurahFile } from '../types/quran.ts'
+import type { AyahRef, GeneratedMetadata, GeneratedSurah, MushafDivisions, MushafPages, SurahFile } from '../types/quran.ts'
 import type { GeneratedTranslationSurah, TranslationFile } from '../types/translation.ts'
 import type { WordData } from '../types/words.ts'
-import { TRANSLATION_INFO, type TranslationId } from './translations.ts'
+import { TRANSLATION_INFO, type ShownTranslation, type TranslationId } from './translations.ts'
 
 const cache = new Map<string, Promise<unknown>>()
 
@@ -46,3 +46,13 @@ export async function loadTranslation(translation: TranslationId, number: number
   if (!surah) throw new Error(`Surah ${number} does not exist`)
   return { notice, number, ...surah }
 }
+
+/** One ayah in several translations, in their order. */
+export const loadTranslationsOf = ({ surah, ayah }: AyahRef, translations: readonly TranslationId[]): Promise<ShownTranslation[]> =>
+  Promise.all(
+    translations.map(async (id) => {
+      const { ayahs, notes = [] } = await loadTranslation(id, surah)
+      const own = notes.filter((note) => note.ayah === ayah)
+      return { id, text: ayahs[ayah - 1]!, notes: own.length > 0 ? own : undefined }
+    }),
+  )

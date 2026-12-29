@@ -296,7 +296,8 @@ main :is(li, a, button, input, select) {
   accent-color: var(--accent);
 }
 
-.settings [type='radio'] {
+.settings [type='radio'],
+.settings [type='checkbox'] {
   width: 1.2rem;
   height: 1.2rem;
   margin: 0;
@@ -1104,6 +1105,20 @@ progress {
   margin: 0.5rem 0;
   font-size: 1.0625rem;
   line-height: 1.6;
+}
+
+/* Side by side where there is room, otherwise below each other. */
+.compared {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 0 1.5rem;
+}
+
+.translation-name {
+  margin: 0.5rem 0 -0.25rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--muted);
 }
 
 /* The mark must not move the lines apart. */

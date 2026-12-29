@@ -37,7 +37,7 @@ load()
       means both a verse of the Qur'an and a sign.
     </p>
     <p>
-      You can read the complete Arabic text by surah, ayah or page, with an English, Indonesian or Japanese translation if you choose one under
+      You can read the complete Arabic text by surah, ayah or page, with English, Indonesian and Japanese translations if you choose them under
       “Display”, and search them, online or offline. You can look up the grammar and the root of every word. You can also bookmark ayahs, and write private notes and a study journal.
     </p>
     <p>

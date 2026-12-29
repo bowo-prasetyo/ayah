@@ -1,7 +1,7 @@
 import type { GeneratedTranslationSurah, TranslationNote } from '../types/translation.ts'
 import type { Preferences } from './preferences.ts'
 
-export type TranslationId = Exclude<Preferences['translation'], 'none'>
+export type TranslationId = Preferences['translations'][number]
 
 interface TranslationInfo {
   /** Its name in the settings. */
@@ -27,12 +27,39 @@ export const TRANSLATION_INFO: Record<TranslationId, TranslationInfo> = {
     language: 'Japanese',
     lang: 'ja',
     by: 'by Saeed Sato, published by QuranEnc.com (version 1.0.13)',
-    remark: 'For the terms with a star (*), its footnotes refer to a glossary, which QuranEnc.com does not include.',
+    remark: 'For the terms with a star (*), the footnotes of the Japanese translation refer to a glossary, which QuranEnc.com does not include.',
   },
 }
 
-/** Which translation is searched, and shown with what was found in it. A reader who has chosen none can still search. */
-export const searchedTranslation = (chosen: Preferences['translation']): TranslationId => (chosen === 'none' ? 'pickthall-1930' : chosen)
+/** Which translations are searched, and shown with what was found in them. A reader who has chosen none can still search. */
+export const searchedTranslations = (chosen: Preferences['translations']): Preferences['translations'] =>
+  chosen.length === 0 ? ['pickthall-1930'] : chosen
+
+/** For example "English by Marmaduke Pickthall (1930); Japanese by Saeed Sato". */
+export const nameTranslations = (ids: Preferences['translations']) =>
+  ids.map((id) => `${TRANSLATION_INFO[id].language} ${TRANSLATION_INFO[id].by}`).join('; ')
+
+/** Says what the translations are, and by whom. */
+export function describeTranslations(ids: Preferences['translations'], { of = '', notReplacing = false } = {}): string {
+  const [first] = ids
+  if (!first) return ''
+  if (ids.length > 1) {
+    const but = notReplacing ? ', not replacements for the Arabic' : ''
+    return `The translations are interpretations of the meaning${of}${but}: ${nameTranslations(ids)}.`
+  }
+  const { language, by } = TRANSLATION_INFO[first]
+  return `The ${language} is an interpretation of the meaning${of} ${by}${notReplacing ? ', not a replacement for the Arabic' : ''}.`
+}
+
+/** What a reader has to know about the texts of the translations. */
+export const remarksOn = (ids: Preferences['translations']) => ids.flatMap((id) => TRANSLATION_INFO[id].remark ?? [])
+
+/** One ayah of a translation. */
+export interface ShownTranslation {
+  id: TranslationId
+  text: string
+  notes?: TranslationNote[] | undefined
+}
 
 export function notesByAyah({ notes = [] }: Pick<GeneratedTranslationSurah, 'notes'>): Map<number, TranslationNote[]> {
   const byAyah = new Map<number, TranslationNote[]>()
