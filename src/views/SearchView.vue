@@ -3,6 +3,7 @@ import { computed, nextTick, onActivated, ref, shallowRef, useTemplateRef, watch
 import { RouterLink, useRouter } from 'vue-router'
 import FontError from '../components/FontError.vue'
 import LoadError from '../components/LoadError.vue'
+import MissingTranslations from '../components/MissingTranslations.vue'
 import QuranText from '../components/QuranText.ts'
 import TranslationTexts from '../components/TranslationTexts.vue'
 import { loadMetadata, loadSurah, loadTranslationsOf } from '../services/quran-data.ts'
@@ -10,7 +11,7 @@ import { deviceFontChosen, loadQuranFont } from '../services/quran-font.ts'
 import { loadLines } from '../services/search-text.ts'
 import { isPart, joinFound, parseQuery, parseReference, searchLines, type Query } from '../services/search.ts'
 import { splitBasmalah } from '../services/surah-text.ts'
-import { describeTranslations, nameTranslations, searchedTranslations, TRANSLATION_INFO, type ShownTranslation, type TranslationId } from '../services/translations.ts'
+import { describeTranslations, nameLanguages, nameTranslations, searchedTranslations, TRANSLATION_INFO, translationsIn, type ShownTranslation, type TranslationId } from '../services/translations.ts'
 import { preferences } from '../stores/preferences.ts'
 import type { AyahRef, GeneratedMetadata } from '../types/quran.ts'
 
@@ -22,11 +23,14 @@ const AT_ONCE = 20
 interface Result extends AyahRef {
   arabic: string
   translations: ShownTranslation[]
+  failed: TranslationId[]
 }
 interface Found {
   query: Query
-  /** The translations that were searched, or that are shown with what was found in the Arabic text. */
+  /** The translations that were searched, or that are wanted with what was found in the Arabic text. */
   translations: readonly TranslationId[]
+  /** The chosen translations that could not be searched, because they could not be loaded. */
+  notSearched: readonly TranslationId[]
   refs: AyahRef[]
   reference: AyahRef | null
 }
@@ -48,17 +52,23 @@ const summary = computed(() => {
   if (status.value === 'searching') return 'Searching…'
   const count = found.value?.refs.length
   if (status.value !== 'ready' || count === undefined) return ''
-  if (count === 0) return found.value!.reference ? '' : 'No ayah found.'
+  const { reference, notSearched } = found.value!
+  const missing =
+    notSearched.length === 0 ? '' : ` The ${nameLanguages(notSearched)} ${notSearched.length > 1 ? 'translations were' : 'translation was'} not searched.`
+  if (count === 0) return reference ? '' : `No ayah found.${missing}`
   const shown = results.value.length < count ? ` The first ${results.value.length} are shown.` : ''
-  return `${count === 1 ? '1 ayah' : `${count.toLocaleString('en')} ayahs`} found.${shown}`
+  return `${count === 1 ? '1 ayah' : `${count.toLocaleString('en')} ayahs`} found.${shown}${missing}`
 })
+
+const shownIds = computed(() => translationsIn(results.value.map(({ translations }) => translations.map(({ id }) => id))))
+const failedIds = computed(() => translationsIn([[...(found.value?.notSearched ?? [])], ...results.value.map(({ failed }) => failed)]))
 
 /** Reads the texts of some results. They are shown exactly as in the reader. */
 const readResults = (refs: AyahRef[], ids: readonly TranslationId[]) =>
   Promise.all(
     refs.map(async (ref): Promise<Result> => {
-      const [file, translations] = await Promise.all([loadSurah(ref.surah), loadTranslationsOf(ref, ids)])
-      return { ...ref, arabic: splitBasmalah(file).ayahs[ref.ayah - 1]!, translations }
+      const [file, loaded] = await Promise.all([loadSurah(ref.surah), loadTranslationsOf(ref, ids)])
+      return { ...ref, arabic: splitBasmalah(file).ayahs[ref.ayah - 1]!, ...loaded }
     }),
   )
 
@@ -68,7 +78,7 @@ async function search(count?: number) {
   const id = ++searches
   const isCurrent = () => id === searches
   const query = parseQuery(props.query)
-  const translations = query.source === 'translation' ? searched.value : preferences.translations
+  const wanted = query.source === 'translation' ? searched.value : preferences.translations
   const font = query.terms.length === 0 || deviceFontChosen.value || loadQuranFont()
   try {
     if (count === undefined) {
@@ -83,10 +93,15 @@ async function search(count?: number) {
       status.value = 'unknown-part'
       return
     }
-    const lines = reference ? [] : await Promise.all((query.source === 'translation' ? translations : [query.source]).map(loadLines))
+    const sources = reference ? [] : query.source === 'translation' ? wanted : [query.source]
+    const files = await Promise.allSettled(sources.map(loadLines))
+    const lines = files.flatMap((file) => (file.status === 'fulfilled' ? [file.value] : []))
+    if (sources.length > 0 && lines.length === 0) throw new Error('Nothing could be searched')
+    const notSearched = query.source === 'translation' ? wanted.filter((_, index) => files[index]?.status === 'rejected') : []
+    const translations = wanted.filter((id) => !notSearched.includes(id))
     const refs = joinFound(lines.map((text) => searchLines(text, query, props.within, info)))
     if (!isCurrent()) return
-    found.value = { query, translations, refs, reference }
+    found.value = { query, translations, notSearched, refs, reference }
     const texts = await readResults(refs.slice(0, count ?? AT_ONCE), translations)
     const fontReady = refs.length === 0 || (await font)
     if (!isCurrent()) return
@@ -195,6 +210,7 @@ watch(
     <RouterLink v-if="found.reference" class="continue" :to="{ name: 'reader', params: { ...found.reference } }">
       <span>Go to ayah</span> {{ surahName(found.reference.surah) }} {{ found.reference.surah }}:{{ found.reference.ayah }}
     </RouterLink>
+    <MissingTranslations :ids="failedIds" @retry="search(results.length || undefined)" />
     <div v-if="found.refs.length === 0 && !found.reference" class="message">
       <template v-if="found.query.source === 'translation'">
         <p v-if="found.translations.includes('pickthall-1930')">
@@ -226,7 +242,7 @@ watch(
           Found in Tanzil's text in modern spelling, and shown in Uthmani script.
         </template>
         <template v-else>Found in Tanzil's text in Uthmani script.</template>
-        <template v-if="found.query.source !== 'translation'">{{ ' ' + describeTranslations(found.translations) }}</template>
+        <template v-if="found.query.source !== 'translation'">{{ ' ' + describeTranslations(shownIds) }}</template>
         <RouterLink to="/about">About the texts</RouterLink>
       </p>
       <ol ref="list" class="results">

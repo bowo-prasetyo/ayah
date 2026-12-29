@@ -8,7 +8,7 @@
 **Deployment:** Static website / Progressive Web Application (PWA)  
 **Proposed frontend:** Vue 3 + TypeScript  
 **Application license:** MIT  
-**Version:** 1.11.0  
+**Version:** 1.11.1  
 **Date:** December 2026
 
 ---
@@ -1619,7 +1619,7 @@ The following decisions should be established before implementation:
 41. Statistics are counted on the device from the displayed text and the word data, not stored. Every way of counting has its own list with its rule (Section 4.7), because there is no agreed way to count words or letters.
 42. The Indonesian translation comes from QuranEnc.com, because its terms allow republishing. The Ministry's edition of 2019 is not used (Section 7.5). Text and footnotes are kept exactly, also slips and invisible characters, because the terms forbid changes. It is one file instead of 114, because saving many files for offline reading is slow on some phones. Search uses the chosen translation, so there is no second setting for it.
 43. The Japanese translation is the one by Saeed Sato from QuranEnc.com. Its stars are kept, although the glossary they refer to is not available, because the terms forbid changes. The reader is told. All translations are still saved for offline reading for everyone. This keeps one simple meaning of "Ready to read offline", at the cost of a larger first visit. A choice of what is saved (decision 27) is the next step if more translations are added.
-44. Readers can choose several translations. They always appear in the same order, whatever was chosen first, and together, so that the text moves only once. A search finds an ayah if one of the chosen translations has all the words; words from different translations are not combined. One that cannot be loaded does not hide the others in the reader.
+44. Readers can choose several translations. They always appear in the same order, whatever was chosen first, and together, so that the text moves only once. A search finds an ayah if one of the chosen translations has all the words; words from different translations are not combined. One that cannot be loaded is named and does not hide the others. A search says which translation it could not search, so that "No ayah found" is not misunderstood.
 
 The following questions are still open:
 

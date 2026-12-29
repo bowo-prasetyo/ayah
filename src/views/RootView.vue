@@ -3,13 +3,14 @@ import { computed, nextTick, onActivated, ref, shallowRef, useTemplateRef, watch
 import { RouterLink } from 'vue-router'
 import FontError from '../components/FontError.vue'
 import LoadError from '../components/LoadError.vue'
+import MissingTranslations from '../components/MissingTranslations.vue'
 import TranslationTexts from '../components/TranslationTexts.vue'
 import WordSource from '../components/WordSource.vue'
 import WordText from '../components/WordText.vue'
 import { loadMetadata, loadSurah, loadTranslationsOf, loadWords } from '../services/quran-data.ts'
 import { deviceFontChosen, loadQuranFont } from '../services/quran-font.ts'
 import { splitBasmalah } from '../services/surah-text.ts'
-import { describeTranslations, type ShownTranslation } from '../services/translations.ts'
+import { describeTranslations, translationsIn, type ShownTranslation, type TranslationId } from '../services/translations.ts'
 import { findRoot, formsOf, spacedRoot, wordsIn, type RootUse, type Word } from '../services/words.ts'
 import { preferences } from '../stores/preferences.ts'
 import type { SurahInfo } from '../types/quran.ts'
@@ -24,6 +25,7 @@ interface Result extends RootUse {
   text: string
   all: Word[]
   translations: ShownTranslation[]
+  failed: TranslationId[]
 }
 
 const status = ref<'loading' | 'ready' | 'failed' | 'no-font' | 'unknown'>('loading')
@@ -32,6 +34,8 @@ const forms = shallowRef<{ name: string; count: number }[]>([])
 const found = shallowRef<RootUse[]>([])
 const results = shallowRef<Result[]>([])
 
+const shownIds = computed(() => translationsIn(results.value.map(({ translations }) => translations.map(({ id }) => id))))
+const failedIds = computed(() => translationsIn(results.value.map(({ failed }) => failed)))
 const total = computed(() => forms.value.reduce((sum, { count }) => sum + count, 0))
 const count = (number: number, word: string) => `${number.toLocaleString('en')} ${word}${number === 1 ? '' : 's'}`
 const summary = computed(() => {
@@ -43,12 +47,12 @@ const summary = computed(() => {
 const readResults = (uses: RootUse[], data: WordData) =>
   Promise.all(
     uses.map(async (use): Promise<Result> => {
-      const [file, translations] = await Promise.all([
+      const [file, loaded] = await Promise.all([
         loadSurah(use.surah),
         loadTranslationsOf(use, preferences.translations),
       ])
       const text = splitBasmalah(file).ayahs[use.ayah - 1]!
-      return { ...use, text, all: wordsIn(text, use, data), translations }
+      return { ...use, text, all: wordsIn(text, use, data), ...loaded }
     }),
   )
 
@@ -135,6 +139,7 @@ watch(
     </nav>
     <p v-if="deviceFontChosen" class="message">The Qur'an font is not available. This device's font may draw some marks incorrectly.</p>
     <p role="status">{{ summary }}</p>
+    <MissingTranslations :ids="failedIds" @retry="load(results.length)" />
     <ol ref="list" class="results">
       <li v-for="result in results" :key="`${result.surah}:${result.ayah}`">
         <RouterLink :to="{ name: 'reader', params: { surah: result.surah, ayah: result.ayah } }">
@@ -147,7 +152,7 @@ watch(
       </li>
     </ol>
     <button v-if="results.length < found.length" type="button" @click="showMore">Show more</button>
-    <p v-if="preferences.translations.length > 0" class="word-source">{{ describeTranslations(preferences.translations) }}</p>
+    <p v-if="shownIds.length > 0" class="word-source">{{ describeTranslations(shownIds) }}</p>
     <WordSource />
   </template>
   <p v-else class="message">Loading…</p>

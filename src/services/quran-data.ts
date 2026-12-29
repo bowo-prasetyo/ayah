@@ -47,12 +47,18 @@ export async function loadTranslation(translation: TranslationId, number: number
   return { notice, number, ...surah }
 }
 
-/** One ayah in several translations, in their order. */
-export const loadTranslationsOf = ({ surah, ayah }: AyahRef, translations: readonly TranslationId[]): Promise<ShownTranslation[]> =>
-  Promise.all(
-    translations.map(async (id) => {
-      const { ayahs, notes = [] } = await loadTranslation(id, surah)
-      const own = notes.filter((note) => note.ayah === ayah)
-      return { id, text: ayahs[ayah - 1]!, notes: own.length > 0 ? own : undefined }
-    }),
-  )
+/** One ayah in several translations, in their order. Those that cannot be loaded do not hide the others, and are named. */
+export async function loadTranslationsOf({ surah, ayah }: AyahRef, ids: readonly TranslationId[]) {
+  const translations: ShownTranslation[] = []
+  const failed: TranslationId[] = []
+  const files = await Promise.allSettled(ids.map((id) => loadTranslation(id, surah)))
+  files.forEach((file, index) => {
+    const id = ids[index]!
+    // A damaged file can also lack the ayah.
+    const text = file.status === 'fulfilled' && file.value.ayahs[ayah - 1]
+    if (!text) return failed.push(id)
+    const notes = file.value.notes?.filter((note) => note.ayah === ayah) ?? []
+    translations.push({ id, text, notes: notes.length > 0 ? notes : undefined })
+  })
+  return { translations, failed }
+}

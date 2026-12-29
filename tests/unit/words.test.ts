@@ -20,6 +20,15 @@ describe('words', () => {
     ])
   })
 
+  it.each([
+    ['too few words', 'ابج'],
+    ['a word that is too short', '۞ ابج ۖ ده'],
+    ['no text', ''],
+    ['too many words', '۞ ابج ۖ دهو ز'],
+  ])('refuses data that does not fit the text: %s', (_, text) => {
+    expect(() => wordsIn(text, { surah: 1, ayah: 1 }, data)).toThrow('does not fit the text of 1:1')
+  })
+
   it('are described with the names of the corpus', () => {
     const describe = (tag: string, ...features: string[]) => describePart({ tag, features })
     expect(describe('V', 'STEM', 'IMPF', '1P')).toEqual({ name: 'Verb', details: ['imperfect', 'first person', 'plural', 'form I', 'indicative'] })

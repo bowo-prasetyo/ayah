@@ -1,10 +1,16 @@
 # Changelog
 
+## 1.11.1 (December 2026)
+
+- If a chosen translation cannot be loaded, search and the pages of the roots still show the others. In 1.11.0, they showed only an error. All pages now name the missing translation, and search says when it could not search one.
+- The word information is not shown if it does not fit the text of an ayah.
+- The texts about the license of the word information say that the original file names no version of the GNU General Public License.
+
 ## 1.11.0 (December 2026)
 
 - **Compare translations.** Under "Display", you can now choose more than one translation. They are shown together below each ayah, each with the name of its language: side by side where there is room, otherwise below each other. The page of an ayah's words and the pages of the roots show them too.
 - Search looks in all translations that you have chosen, and shows them all with each ayah that it finds. The words are marked in the translation in which they were found.
-- If one translation cannot be loaded, the others are still shown.
+- If one translation cannot be loaded, the reader still shows the others.
 - The translation that you had chosen before stays chosen.
 
 ## 1.10.0 (December 2026)

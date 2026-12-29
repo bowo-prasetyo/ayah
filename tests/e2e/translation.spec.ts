@@ -320,6 +320,65 @@ test.describe('several translations', () => {
     await expect(page.getByRole('alert')).toHaveCount(0)
   })
 
+  const alert = (page: Page) => page.getByRole('alert')
+  const JA = '**/data/translations/ja/**'
+  const root = `root/${encodeURIComponent('صمد')}`
+  const samad = `search?q=${encodeURIComponent('الصمد')}`
+  // Each page shows ayah 112:2 or 112:1 once.
+  for (const [name, address] of [['the words of an ayah', 'words/112/1'], ['a root', root], ['an Arabic search', samad]] as const) {
+    test(`that cannot be loaded are named, and the others shown: ${name}`, async ({ page }) => {
+      await chosenAll(page)
+      await page.route(JA, (route) => route.abort())
+      await page.goto(`./#/${address}`)
+      await expect(alert(page)).toContainText('The Japanese translation could not be loaded.')
+      await expect(texts(page)).toHaveCount(2)
+      await expect(page.locator('.translation-name')).toHaveText(['English', 'Indonesian'])
+      // Only those that are shown are described.
+      await expect(page.locator('main')).not.toContainText('Saeed Sato')
+      await page.unroute(JA)
+      await alert(page).getByRole('button', { name: 'Try again' }).click()
+      await expect(texts(page)).toHaveCount(3)
+      await expect(alert(page)).toHaveCount(0)
+    })
+
+    test(`the Arabic text stays when none can be loaded: ${name}`, async ({ page }) => {
+      await chosenAll(page)
+      await page.route('**/data/translations/**', (route) => route.abort())
+      await page.goto(`./#/${address}`)
+      await expect(alert(page)).toContainText('The English, Indonesian and Japanese translations could not be loaded.')
+      await expect(page.locator('main p.quran')).toHaveCount(1)
+      await expect(texts(page)).toHaveCount(0)
+    })
+  }
+
+  test('a search says which translation it could not search', async ({ page }) => {
+    await chosenAll(page)
+    // A damaged file, instead of a missing one.
+    await page.route(JA, (route) => route.fulfill({ contentType: 'application/json', body: '{"surahs":[{"ay' }))
+    await page.goto('./#/search?q="eternally besought of all"')
+    const summary = page.locator('.search-summary')
+    await expect(summary).toHaveText('1 ayah found. The Japanese translation was not searched.')
+    await expect(alert(page)).toContainText('The Japanese translation could not be loaded.')
+    await expect(texts(page)).toHaveCount(2)
+    await expect(page.locator('.search-source')).not.toContainText('Japanese')
+
+    // Nothing found is not the same as nothing there.
+    await page.goto(`./#/search?q=${encodeURIComponent('威光高きお方')}`)
+    await expect(summary).toHaveText('No ayah found. The Japanese translation was not searched.')
+    await page.unroute(JA)
+    await alert(page).getByRole('button', { name: 'Try again' }).click()
+    await expect(summary).toHaveText('1 ayah found.')
+    await expect(alert(page)).toHaveCount(0)
+  })
+
+  test('a search fails when none of the translations can be searched', async ({ page }) => {
+    await chosenAll(page)
+    await page.route('**/data/translations/**', (route) => route.abort())
+    await page.goto('./#/search?q=allah')
+    await expect(alert(page)).toContainText('The text could not be loaded.')
+    await expect(page.locator('.search-summary')).toHaveText('')
+  })
+
   for (const theme of ['light', 'dark']) {
     test(`are accessible and fit narrow screens: ${theme}`, async ({ page }) => {
       await chosenAll(page)
