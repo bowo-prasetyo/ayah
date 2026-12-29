@@ -8,7 +8,7 @@
 **Deployment:** Static website / Progressive Web Application (PWA)  
 **Proposed frontend:** Vue 3 + TypeScript  
 **Application license:** MIT  
-**Version:** 1.7.0  
+**Version:** 1.8.0  
 **Date:** December 2026
 
 ---
@@ -419,6 +419,27 @@ Provide statistical exploration of the Qur'an.
 All statistical results must identify the source dataset and calculation methodology.
 
 The application must distinguish between counts of orthographic forms, normalized words, and morphological roots.
+
+### How statistics are counted
+
+**Status:** Implemented in version 1.8.0. Reading progress is not repeated there, because the reading plan and the history show it.
+
+Everything is counted on the device, from the files that the app shows. There is no separate file with results that could differ from the text.
+
+| What | Rule |
+|---|---|
+| Text | Tanzil Uthmani 1.1, 6,236 ayahs. The basmalah counts in 1:1 and 27:30, but not the 112 that stand above a surah without a number. |
+| Words | Divided as in the Quranic Arabic Corpus 0.4: 77,429. Joined particles, the article and joined pronouns are part of a word. |
+| Letters | Characters of the Unicode category Lo: 325,386. All forms of alef (ا أ إ آ ٱ) are one letter, ؤ counts as و, and ئ and ى count as ي. ء counts only where it stands alone, and ة is a letter of its own. Vowel signs, small letters, tatweel and a hamza above tatweel do not count. |
+| Roots | Words that have the root in the corpus. The share is of all words that have a root. |
+| Dictionary forms | Words that have the form (lemma) in the corpus, with the name that Word Explorer shows. The share is of all words that have one. |
+| Words as written | Equal only if every letter and sign is equal. Pause signs do not belong to a word. |
+| Words in modern spelling | Tanzil Simple Clean, divided at spaces: 77,800 words, because this spelling divides some words. |
+| Juz | The divisions that the app shows (Section 7.2). |
+| Meccan and Medinan | As classified by Tanzil. The page says that scholars differ. |
+
+- Every list explains its rule, and the page says that other sources count differently and that a number says nothing about importance or meaning.
+- The tests compare the counts with values from outside the project where they are known: the letters of surahs 1 (139) and 112 (47), and the words of seven roots on the website of the corpus.
 
 ## 4.8 Memorization Mode (Hifz)
 
@@ -1352,6 +1373,8 @@ Deliverables:
 - Surah statistics.
 - Data visualizations.
 
+**Status:** Statistics are implemented in version 1.8.0 (Section 4.7). The thematic collections are not started.
+
 ## Phase 8 — Memorization and Reading Plans
 
 **Priority: P2 — Deferred**
@@ -1485,7 +1508,7 @@ The recommended MVP includes:
 - Offline PWA support.
 - Dataset attribution and validation.
 
-This corresponds to Phases 1 to 4 of the roadmap. Word Explorer, comparative translation, themes, statistics, Hifz, and reading plans are not part of it. Reading plans were added in version 1.4.0, and memorizing in version 1.5.0. Both are part of an export since version 1.6.0. Word Explorer was added in version 1.7.0.
+This corresponds to Phases 1 to 4 of the roadmap. Word Explorer, comparative translation, themes, statistics, Hifz, and reading plans are not part of it. Reading plans were added in version 1.4.0, and memorizing in version 1.5.0. Both are part of an export since version 1.6.0. Word Explorer was added in version 1.7.0, and statistics in version 1.8.0.
 
 **Status:** Implemented as version 1.0.0. The items above were checked on the published website in Chromium. These parts of Phases 1 to 4 are not in it:
 
@@ -1589,6 +1612,7 @@ The following decisions should be established before implementation:
 39. The reading plan and the passages are part of the export file, which now has version 4. They grow over months, and would otherwise be lost with the browser's data. Files of versions 1 to 3 can still be imported. They show on which days someone read and revised, so the reader can leave them out of a file that others will see. The reading history stays out of every export. The weekly reminder on the start page still counts only the notebook and the journal, because a plan changes every day.
 
 40. The Quranic Arabic Corpus is included without asking its maintainers. The terms in its file allow use in any website or application that names and links the source. Its FAQ limits the data to research and non-commercial use, which Ayah fits. Its word meanings are not included, because they come from a copyrighted book. Forks that want to earn money must ask the authors or leave out `public/data/words`.
+41. Statistics are counted on the device from the displayed text and the word data, not stored. Every way of counting has its own list with its rule (Section 4.7), because there is no agreed way to count words or letters.
 
 The following questions are still open:
 

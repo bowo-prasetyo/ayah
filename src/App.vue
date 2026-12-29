@@ -35,7 +35,7 @@ useRouter().afterEach(async (to, from) => {
   </header>
   <main ref="main" tabindex="-1">
     <RouterView v-slot="{ Component }">
-      <KeepAlive :include="['SearchView', 'RootView']"><component :is="Component" /></KeepAlive>
+      <KeepAlive :include="['SearchView', 'RootView', 'StatisticsView']"><component :is="Component" /></KeepAlive>
     </RouterView>
   </main>
   <footer class="site-footer">

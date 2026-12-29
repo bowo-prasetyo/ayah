@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.8.0 (December 2026)
+
+- **Statistics.** See how many ayahs, words and letters each surah and juz has, and which roots, words and letters are the most frequent. Open "Statistics" on the start page.
+- Words are counted in four ways: by root, by dictionary form, as they are written, and in modern spelling. Each list explains how it is counted, because other books and websites can count differently.
+- It also works offline, and needs no further download.
+
 ## 1.7.0 (December 2026)
 
 - **Words and roots.** Below every ayah, "Words" opens a page where you can tap each word to see its grammar, its dictionary form and its root.

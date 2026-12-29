@@ -158,6 +158,12 @@ load()
         <a href="https://github.com/bowo-prasetyo/ayah/blob/main/docs/data-sources/word-data.md">How the source was chosen and compared</a>
       </p>
 
+      <h2>The statistics</h2>
+      <p>
+        <RouterLink to="/statistics">The statistics</RouterLink> are counted in the texts above. Counts of words and letters differ
+        between books and websites, because there are several ways to count. Ayah explains its rules on the same page.
+      </p>
+
       <h2>Terms and licenses</h2>
       <p>Tanzil's text may be copied, but it must not be changed. Its notice reads:</p>
       <pre tabindex="0" aria-label="Tanzil copyright notice">{{ notice }}</pre>
