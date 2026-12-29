@@ -17,13 +17,17 @@ const readers: Record<SearchSource, () => Promise<string[][]>> = {
   uthmani: async () => withoutBasmalah(await everySurah(loadSurah)),
   english: async () => (await everySurah((number) => loadTranslation(SEARCHED_TRANSLATION, number))).map(({ ayahs }) => ayahs),
 }
+
+/** The unchanged text of every ayah, by surah. */
+export const loadTexts = (source: SearchSource): Promise<string[][]> => readers[source]()
+
 const prepared = new Map<SearchSource, SearchLine[]>()
 
 /** All ayahs, normalized for searching. Prepared once, only in memory. */
 export async function loadLines(source: SearchSource): Promise<SearchLine[]> {
   const known = prepared.get(source)
   if (known) return known
-  const surahs = await readers[source]()
+  const surahs = await loadTexts(source)
   const normalize = source === 'english' ? normalizeEnglish : normalizeArabic
   const lines = surahs.flatMap((ayahs, s) => ayahs.map((text, a) => ({ surah: s + 1, ayah: a + 1, text: normalize(text) })))
   prepared.set(source, lines)

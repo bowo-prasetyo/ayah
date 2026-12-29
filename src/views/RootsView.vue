@@ -32,6 +32,7 @@ load()
   <p>
     Most Arabic words are formed from a root of three or four letters. Choose a root to see all ayahs with its words. The number
     says how many words of the Qur'an have it.
+    <RouterLink to="/statistics?show=roots">The most frequent roots</RouterLink>
   </p>
   <LoadError v-if="failed" @retry="load" />
   <p v-else-if="roots.length === 0" class="message">Loading…</p>
