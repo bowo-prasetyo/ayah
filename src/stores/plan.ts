@@ -9,7 +9,7 @@ import { position } from './preferences.ts'
 const KEY = 'ayah:plan'
 
 // Read again before every change, so that two tabs do not overwrite each other.
-function read(): Plan | null {
+export function readPlan(): Plan | null {
   try {
     return parsePlan(localStorage.getItem(KEY))
   } catch {
@@ -18,11 +18,11 @@ function read(): Plan | null {
 }
 
 /** Null if the reader has no plan. */
-export const plan = shallowRef(read())
+export const plan = shallowRef(readPlan())
 
 window.addEventListener('storage', ({ key }) => {
   // The key is null when everything is deleted.
-  if (key === KEY || key === null) plan.value = read()
+  if (key === KEY || key === null) plan.value = readPlan()
 })
 
 /** Returns whether it was saved. Storage can be blocked or full. */
@@ -36,6 +36,13 @@ function save(value: Plan): boolean {
   return true
 }
 
+/** For an import. */
+export function replacePlan(value: Plan | null): boolean {
+  if (value) return save(value)
+  endPlan()
+  return plan.value === null
+}
+
 export const startPlan = ({ unit, amount, first }: PlanChoice) =>
   save({ id: crypto.randomUUID(), unit, amount, first, days: [], place: null })
 
@@ -45,12 +52,12 @@ export function endPlan() {
   } catch {
     // Blocked storage has no plan.
   }
-  plan.value = read()
+  plan.value = readPlan()
 }
 
 /** Changes the plan that is on screen. If another tab has changed it, that is shown instead. */
 function change({ id, days }: Plan, make: (saved: Plan) => Plan): boolean {
-  const saved = read()
+  const saved = readPlan()
   if (saved?.id === id && saved.days.length === days.length) return save(make(saved))
   plan.value = saved
   return true

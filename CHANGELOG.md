@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.6.0 (December 2026)
+
+- **Your reading plan and what you memorize are now part of an exported notebook.** You can keep a copy of them, and move them to another device. Open "Notes", then "Export to a file".
+- They show on which days you read and revised. You can leave them out, for example of a file that others will see.
+- An import adds passages, and keeps the one that was revised last. If the file has another reading plan, you choose which one to keep.
+- Files exported by earlier versions can still be imported. Files exported by this version need version 1.6.0 or later.
+
 ## 1.5.0 (December 2026)
 
 - **Memorizing.** Choose some ayahs, let Ayah hide words, and show them again one by one, ayah by ayah, or by tapping. Open "Memorize" on the start page or at the top of a surah.

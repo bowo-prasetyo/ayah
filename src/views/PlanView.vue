@@ -93,7 +93,7 @@ load()
       <PlanForm @started="message = 'Your plan has started.'" />
       <p>
         The plan is saved only in this browser, on this device, together with the days on which you mark something as read. Ayah
-        never sends it anywhere, and it is not part of an exported notebook. It is not encrypted: anyone who can use this browser
+        never sends it anywhere. You can <RouterLink to="/notebook">export it</RouterLink> together with your notebook. It is not encrypted: anyone who can use this browser
         can read it, and so can other websites published under the same address, {{ host }}.
       </p>
     </template>

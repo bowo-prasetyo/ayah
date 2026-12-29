@@ -9,8 +9,12 @@ import {
   listCollections,
   mergeEntry,
   mergeJournal,
+  mergePassages,
+  mergePlan,
   nameKey,
+  NO_PROGRESS,
   withCollection,
+  withEarlierProgress,
   withRenamed,
   writeNotebook,
   type Copy,
@@ -18,9 +22,13 @@ import {
   type JournalEntry,
   type Notebook,
   type NoteChoice,
+  type PlanChoice,
+  type Progress,
 } from '../services/notebook.ts'
 import type { AyahRef } from '../types/quran.ts'
 import { keepDrafts } from './drafts.ts'
+import { passages, readPassages, savePassages } from './memorize.ts'
+import { plan, readPlan, replacePlan } from './plan.ts'
 
 const COPY_KEY = 'ayah:notebook-copy'
 const WEEK = 7 * 24 * 3_600_000
@@ -96,6 +104,8 @@ function setCopy(value: Copy) {
 const notCopied = computed(() => [...entries.values()].filter((entry) => !isCopied(entry, copy.value)))
 const journalNotCopied = computed(() => [...journal.values()].filter((entry) => !isCopied(entry, copy.value)))
 export const notCopiedCount = computed(() => notCopied.value.length)
+export const isPlanNotCopied = computed(() => !!plan.value && !isCopied(plan.value, copy.value))
+export const passagesNotCopiedCount = computed(() => passages.value.filter((passage) => !isCopied(passage, copy.value)).length)
 export const journalNotCopiedCount = computed(() => journalNotCopied.value.length)
 /** Whether something has been without a copy for a week. Checked when a page opens. */
 export const isExportDue = () =>
@@ -241,24 +251,47 @@ export const renameCollection = (from: string, to: string) =>
 export const deleteCollection = (name: string) =>
   changeCollection(name, (entry) => withCollection(entry, name, false, new Date()))
 
-/** Adds the entries of a file, all or none. */
-export async function importNotebook(file: Notebook & { exportedAt: string }, choice: NoteChoice) {
+/** Adds the content of a file, all or none. */
+export async function importNotebook(file: Notebook & Progress & { exportedAt: string }, choice: NoteChoice, planChoice: PlanChoice) {
   const now = new Date()
   const { exportedAt } = file
   // A collection has one spelling: the one on this device, or else the first in the file.
   const known = listCollections([...entries.values(), ...file.entries])
   const spelling = (name: string) => known.find((other) => nameKey(other.name) === nameKey(name))!.name
   const imported = file.entries.map((entry) => ({ ...entry, collections: entry.collections.map(spelling) }))
-  const wasEmpty = entries.size + journal.size === 0
-  const inFile = copyOf({ entries: imported, journal: file.journal }, wasEmpty ? exportedAt : copy.value.exportedAt)
-  await save({
-    entries: imported.map((theirs) => ({ ref: theirs, change: (mine) => mergeEntry(mine, theirs, choice, now) })),
-    journal: file.journal.map((theirs) => ({ id: theirs.id, change: (mine) => mergeJournal(mine, theirs, choice, now) })),
-  })
+  const before: Progress = { plan: readPlan(), passages: readPassages() }
+  const wasEmpty = entries.size + journal.size + before.passages.length === 0 && !before.plan
+  const inFile = copyOf({ ...file, entries: imported }, wasEmpty ? exportedAt : copy.value.exportedAt)
+  const merged: Progress = {
+    plan: mergePlan(before.plan, file.plan, planChoice),
+    passages: mergePassages(before.passages, file.passages),
+  }
+  // These are not in the database. They are saved first, because they can be put back if anything fails.
+  const putBack = () => {
+    if (merged.plan !== before.plan) replacePlan(before.plan)
+    if (merged.passages !== before.passages) savePassages(before.passages)
+  }
+  const isSaved =
+    (merged.plan === before.plan || replacePlan(merged.plan)) && (merged.passages === before.passages || savePassages(merged.passages))
+  if (!isSaved) {
+    putBack()
+    throw new Error('The storage is full or blocked')
+  }
+  try {
+    await save({
+      entries: imported.map((theirs) => ({ ref: theirs, change: (mine) => mergeEntry(mine, theirs, choice, now) })),
+      journal: file.journal.map((theirs) => ({ id: theirs.id, change: (mine) => mergeJournal(mine, theirs, choice, now) })),
+    })
+  } catch (error) {
+    putBack()
+    throw error
+  }
   // The reader has this file, so it is a copy of the entries that are now the same as in it.
   const same = {
     entries: [...entries.values()].filter((entry) => isCopied(entry, inFile)),
     journal: [...journal.values()].filter((entry) => isCopied(entry, inFile)),
+    plan: merged.plan && isCopied(merged.plan, inFile) ? merged.plan : null,
+    passages: merged.passages.filter((passage) => isCopied(passage, inFile)),
   }
   setCopy({ ...inFile, entries: { ...copy.value.entries, ...copyOf(same, null).entries } })
 }
@@ -267,9 +300,10 @@ export async function importNotebook(file: Notebook & { exportedAt: string }, ch
  * Offers the notebook as a file, and returns its name and what is in it. The browser does not tell
  * whether the reader kept the file, so only confirmCopy() records it.
  */
-export async function exportNotebook(): Promise<{ name: string; copy: Copy }> {
+export async function exportNotebook(withProgress: boolean): Promise<{ name: string; copy: Copy }> {
   // From the storage, not from memory: the file must contain what is really saved.
-  const saved = await readAll()
+  const progress = withProgress ? { plan: readPlan(), passages: readPassages() } : NO_PROGRESS
+  const saved = { ...(await readAll()), ...progress }
   const now = new Date()
   const url = URL.createObjectURL(new Blob([writeNotebook(saved, now)], { type: 'application/json' }))
   const link = document.createElement('a')
@@ -278,7 +312,8 @@ export async function exportNotebook(): Promise<{ name: string; copy: Copy }> {
   link.download = name
   link.click()
   setTimeout(() => URL.revokeObjectURL(url), 60_000)
-  return { name, copy: copyOf(saved, now.toISOString()) }
+  const exported = copyOf(saved, now.toISOString())
+  return { name, copy: withProgress ? exported : withEarlierProgress(exported, copy.value) }
 }
 
 /** Records that the reader has the file. */

@@ -8,7 +8,7 @@
 **Deployment:** Static website / Progressive Web Application (PWA)  
 **Proposed frontend:** Vue 3 + TypeScript  
 **Application license:** MIT  
-**Version:** 1.5.0  
+**Version:** 1.6.0  
 **Date:** December 2026
 
 ---
@@ -379,9 +379,11 @@ No personal notes may be transmitted to external services.
 - Deleting a collection keeps the bookmarks and notes of its ayahs.
 - The study journal holds texts by day. They belong to no ayah, and a day can have several. The reader can change the day. The number of an ayah in a text, such as 2:255, is shown as a link, and the saved text stays as it was written. A number that is really a time, such as 12:30, can also become a link.
 - What is said here about saving, drafts, other tabs, export, import and copies also applies to the journal. A random ID tells an import which entries are the same.
-- An export is one readable JSON file with a format name, a version and the ayah numbering it uses. It contains only bookmarks, notes, collections and the journal, not the text of the Qur'an, the settings or the reading position.
+- An export is one readable JSON file with a format name, a version and the ayah numbering it uses. It contains bookmarks, notes, collections and the journal, and the reading plan and the passages to memorize unless the reader leaves them out. It does not contain the text of the Qur'an, the settings, the reading history or the reading position.
 - An import is refused as a whole, with the reason, if any part of the file is not understood: an unknown version, field, ayah or date. It is saved completely or not at all.
 - An import only adds. Before anything changes, the reader sees what is new. If notes differ, the reader chooses between both texts (the default), the notes on the device, and the notes in the file. Importing the same file twice changes nothing.
+- There is only one reading plan. If the file has another one, the reader chooses, and the plan on the device is the default. Of the same plan, the one with more read is kept. Of the same passage, the one that was revised last is kept.
+- The plan and the passages are not in the same database as the notebook. An import saves them first, and puts them back if saving the rest fails.
 - The start page reminds the reader to export when a bookmark or note has had no copy for a week.
 - Ayah counts something as copied only if the reader confirms to have the file, because browsers do not tell whether a download was kept. It records which version of each entry the file contains, not only the time: an entry can be saved during an export, and clocks can be set back. When in doubt, Ayah reminds once more.
 - The notebook is not encrypted. The application tells the reader that anyone who can use the browser can read it, and so can other websites of the same origin (Section 6.3). Another database name or encryption would not change that, because those websites could also read the key. Only a separate origin does.
@@ -440,7 +442,7 @@ The memorization system should be configurable rather than enforcing a particula
 - Words can be hidden by rule (every third, every second, all but the first word of each ayah, or all) or one by one, by tapping. A hidden word keeps its place, so the text does not move. Tanzil's text is not changed, only not drawn. A word keeps its pause signs, and the sign of a quarter is never hidden.
 - Hidden words come back one at a time, ayah by ayah, or by tapping, as often as the reader likes.
 - A passage can be kept in a list for revision. The reader decides each time when to revise it again, and Ayah neither calculates a schedule nor judges how well a passage is known.
-- The list is saved only on the device. Like the reading plan, it is not part of an export. Practising does not change "Continue reading".
+- The list is saved only on the device. Like the reading plan, it is part of an export unless the reader leaves it out (Section 4.6). Practising does not change "Continue reading".
 
 Not built: several passages in one collection, and repetition by a counter or by sound.
 
@@ -473,7 +475,7 @@ Reading plans must not require account registration.
 - The reader marks a portion as read, on the page of the plan or at the end of the portion in the text. Ayah cannot know what someone has read, so it never marks anything on its own. The last mark can be undone.
 - A plan never says that the reader is late. A missed day only moves the expected last day, and more than one portion can be read on a day.
 - Ayah remembers the last place inside the next portion, also when the reader opens other places in between.
-- The plan is saved only on the device, with the days on which something was marked. Like the reading history, it is not part of an export. "Reset and forget my places" removes the remembered place, but keeps the plan, which has its own button to delete it.
+- The plan is saved only on the device, with the days on which something was marked. It is part of an export unless the reader leaves it out, because it shows on which days they read. "Reset and forget my places" removes the remembered place, but keeps the plan, which has its own button to delete it.
 
 ---
 
@@ -601,7 +603,7 @@ Use Cache Storage for:
 - Fonts.
 - Other offline resources.
 
-Use localStorage only for small, non-critical data: the display settings, the last reading position, the reading history and the record of what was exported.
+Use localStorage only for small, non-critical data: the display settings, the last reading position, the reading history, the reading plan, the passages to memorize and the record of what was exported.
 
 ### Storage Durability
 
@@ -1490,7 +1492,7 @@ The recommended MVP includes:
 - Offline PWA support.
 - Dataset attribution and validation.
 
-This corresponds to Phases 1 to 4 of the roadmap. Word Explorer, comparative translation, themes, statistics, Hifz, and reading plans are not part of it. Reading plans were added in version 1.4.0, and memorizing in version 1.5.0.
+This corresponds to Phases 1 to 4 of the roadmap. Word Explorer, comparative translation, themes, statistics, Hifz, and reading plans are not part of it. Reading plans were added in version 1.4.0, and memorizing in version 1.5.0. Both are part of an export since version 1.6.0.
 
 **Status:** Implemented as version 1.0.0. The items above were checked on the published website in Chromium. These parts of Phases 1 to 4 are not in it:
 
@@ -1590,6 +1592,8 @@ The following decisions should be established before implementation:
 37. A reading plan is an order of portions, not a calendar with dates. Whoever misses a day continues where they stopped, instead of having to catch up. It is stored like the reading history, in localStorage, because it is small.
 
 38. Memorizing has no scoring and no automatic schedule. Known methods differ, and the project should not choose one for the reader. The list of passages is in localStorage, because it is small.
+
+39. The reading plan and the passages are part of the export file, which now has version 4. They grow over months, and would otherwise be lost with the browser's data. Files of versions 1 to 3 can still be imported. They show on which days someone read and revised, so the reader can leave them out of a file that others will see. The reading history stays out of every export. The weekly reminder on the start page still counts only the notebook and the journal, because a plan changes every day.
 
 The following questions are still open:
 
