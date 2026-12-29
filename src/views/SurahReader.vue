@@ -7,7 +7,7 @@ import LoadError from '../components/LoadError.vue'
 import PlanStep from '../components/PlanStep.vue'
 import QuranText from '../components/QuranText.ts'
 import SurahNavigation from '../components/SurahNavigation.vue'
-import TranslationText from '../components/TranslationText.vue'
+import TranslationTexts from '../components/TranslationTexts.vue'
 import { dayOf } from '../services/history.ts'
 import { loadDivisions, loadMetadata, loadPages, loadSurah, loadTranslation } from '../services/quran-data.ts'
 import { useReadingPlace } from '../composables/useReadingPlace.ts'
@@ -15,7 +15,7 @@ import { divisionsFrom, partOf, partsIn, type Divisions } from '../services/part
 import { portionCount, portionName, portionRange, startsOf } from '../services/plan.ts'
 import { deviceFontChosen, loadQuranFont } from '../services/quran-font.ts'
 import { arabicNumber, splitBasmalah } from '../services/surah-text.ts'
-import { notesByAyah, TRANSLATION_INFO, type TranslationId } from '../services/translations.ts'
+import { describeTranslations, notesByAyah, remarksOn, TRANSLATION_INFO, type TranslationId } from '../services/translations.ts'
 import { plan } from '../stores/plan.ts'
 import { preferences } from '../stores/preferences.ts'
 import type { AyahRef, SurahInfo } from '../types/quran.ts'
@@ -35,14 +35,17 @@ interface Loaded {
 
 const loaded = shallowRef<Loaded | null>(null)
 const status = ref<'loading' | 'ready' | 'failed' | 'no-font' | 'unknown'>('loading')
-/** Never belongs to another surah than the one on screen. */
-const translation = shallowRef<{
+/** The chosen translations. They never belong to another surah than the one on screen. */
+const translations = shallowRef<{
   id: TranslationId
   ayahs: string[]
   numberingNote: string | undefined
   notes: Map<number, TranslationNote[]>
-} | null>(null)
-const translationFailed = ref(false)
+}[]>([])
+const failedTranslations = ref<TranslationId[]>([])
+const shownIds = computed(() => translations.value.map(({ id }) => id))
+const translationsOf = (ayah: number) =>
+  translations.value.map(({ id, ayahs, notes }) => ({ id, text: ayahs[ayah - 1]!, notes: notes.get(ayah) }))
 
 const ayahExists = computed(() => props.ayah === null || (props.ayah >= 1 && props.ayah <= (loaded.value?.ayahs.length ?? 0)))
 const neighbour = (offset: number) => loaded.value?.surahs[props.surah - 1 + offset]
@@ -127,23 +130,21 @@ async function load() {
   }
 }
 
-/** The Arabic text never waits for the translation. */
-async function showTranslation() {
+/** The Arabic text never waits for the translations. They appear together, so that the text moves only once. */
+async function showTranslations() {
   const { surah } = props
-  const chosen = preferences.translation
-  const isCurrent = () => surah === props.surah && chosen === preferences.translation
-  translationFailed.value = false
-  if (chosen === 'none') {
-    if (translation.value) changeText(() => isCurrent() && (translation.value = null))
-    return
-  }
-  try {
-    const file = await loadTranslation(chosen, surah)
-    const shown = { id: chosen, ayahs: file.ayahs, numberingNote: file.numberingNote, notes: notesByAyah(file) }
-    changeText(() => isCurrent() && (translation.value = shown))
-  } catch {
-    if (isCurrent() && surah >= 1 && surah <= 114) translationFailed.value = true
-  }
+  const chosen = preferences.translations
+  const isCurrent = () => surah === props.surah && chosen === preferences.translations
+  failedTranslations.value = []
+  const files = await Promise.allSettled(chosen.map((id) => loadTranslation(id, surah)))
+  if (!isCurrent()) return
+  const shown = files.flatMap((result, index) =>
+    result.status === 'rejected'
+      ? []
+      : [{ id: chosen[index]!, ayahs: result.value.ayahs, numberingNote: result.value.numberingNote, notes: notesByAyah(result.value) }],
+  )
+  if (shown.length > 0 || translations.value.length > 0) changeText(() => isCurrent() && (translations.value = shown))
+  if (surah >= 1 && surah <= 114) failedTranslations.value = chosen.filter((_, index) => files[index]!.status === 'rejected')
 }
 
 function chooseDeviceFont(chosen: boolean) {
@@ -182,12 +183,12 @@ function showAgain() {
 watch(
   () => props.surah,
   () => {
-    translation.value = null
+    translations.value = []
     load()
   },
   { immediate: true },
 )
-watch([() => props.surah, () => preferences.translation], showTranslation, { immediate: true })
+watch([() => props.surah, () => preferences.translations], showTranslations, { immediate: true })
 watch([() => props.ayah, status], showAyah)
 </script>
 
@@ -217,16 +218,19 @@ watch([() => props.ayah, status], showAyah)
       <p>The Qur'an font is not available. This device's font may draw some marks incorrectly.</p>
       <button type="button" @click="chooseDeviceFont(false)">Try the Qur'an font again</button>
     </div>
-    <div v-if="translation" class="translation-note">
+    <div v-if="translations.length > 0" class="translation-note">
       <p>
-        The {{ TRANSLATION_INFO[translation.id].language }} is an interpretation of the meaning
-        {{ TRANSLATION_INFO[translation.id].by }}, not a replacement for the Arabic.
-        <RouterLink to="/about">About this translation</RouterLink>
+        {{ describeTranslations(shownIds, { notReplacing: true }) }}
+        <RouterLink to="/about">About {{ translations.length > 1 ? 'these translations' : 'this translation' }}</RouterLink>
       </p>
-      <p v-if="TRANSLATION_INFO[translation.id].remark">{{ TRANSLATION_INFO[translation.id].remark }}</p>
-      <p v-if="translation.numberingNote">{{ translation.numberingNote }}</p>
+      <p v-for="remark in remarksOn(shownIds)" :key="remark">{{ remark }}</p>
+      <template v-for="{ id, numberingNote } in translations" :key="id">
+        <p v-if="numberingNote"><template v-if="translations.length > 1">{{ TRANSLATION_INFO[id].language }}: </template>{{ numberingNote }}</p>
+      </template>
     </div>
-    <LoadError v-else-if="translationFailed" @retry="showTranslation">The translation</LoadError>
+    <LoadError v-for="id in failedTranslations" :key="id" @retry="showTranslations">
+      The {{ TRANSLATION_INFO[id].language }} translation
+    </LoadError>
     <p v-if="loaded.basmalah" class="quran basmalah" lang="ar" dir="rtl" data-basmalah><QuranText :text="loaded.basmalah" /></p>
     <ol class="ayahs">
       <li
@@ -242,7 +246,7 @@ watch([() => props.ayah, status], showAyah)
           <span data-ayah-text><QuranText :text="text" /></span>
           <span class="ayah-end" aria-hidden="true">&nbsp;{{ `\u06DD${arabicNumber(index + 1)}` }}</span>
         </p>
-        <TranslationText v-if="translation" :id="translation.id" :text="translation.ayahs[index]!" :notes="translation.notes.get(index + 1)" />
+        <TranslationTexts v-if="translations.length > 0" :items="translationsOf(index + 1)" />
         <AyahNotes :surah="surah" :ayah="index + 1">
           <RouterLink
             class="ayah-link"

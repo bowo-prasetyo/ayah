@@ -20,16 +20,13 @@ export const loadTexts = (source: keyof typeof readers): Promise<string[][]> => 
 
 const prepared = new Map<keyof typeof readers | TranslationId, SearchLine[]>()
 
-/** All ayahs, normalized for searching. Prepared once, only in memory. */
-export async function loadLines(source: SearchSource, translation: TranslationId): Promise<SearchLine[]> {
-  const key = source === 'translation' ? translation : source
+/** All ayahs of a text or a translation, normalized for searching. Prepared once, only in memory. */
+export async function loadLines(key: keyof typeof readers | TranslationId): Promise<SearchLine[]> {
   const known = prepared.get(key)
   if (known) return known
-  const surahs =
-    source === 'translation'
-      ? (await everySurah((number) => loadTranslation(translation, number))).map(({ ayahs }) => ayahs)
-      : await loadTexts(source)
-  const normalize = source === 'translation' ? normalizeTranslation : normalizeArabic
+  const isArabic = key === 'arabic' || key === 'uthmani'
+  const surahs = isArabic ? await loadTexts(key) : (await everySurah((number) => loadTranslation(key, number))).map(({ ayahs }) => ayahs)
+  const normalize = isArabic ? normalizeArabic : normalizeTranslation
   const lines = surahs.flatMap((ayahs, s) => ayahs.map((text, a) => ({ surah: s + 1, ayah: a + 1, text: normalize(text) })))
   prepared.set(key, lines)
   return lines

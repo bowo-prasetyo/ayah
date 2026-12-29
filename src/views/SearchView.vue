@@ -4,12 +4,13 @@ import { RouterLink, useRouter } from 'vue-router'
 import FontError from '../components/FontError.vue'
 import LoadError from '../components/LoadError.vue'
 import QuranText from '../components/QuranText.ts'
-import { loadMetadata, loadSurah, loadTranslation } from '../services/quran-data.ts'
+import TranslationTexts from '../components/TranslationTexts.vue'
+import { loadMetadata, loadSurah, loadTranslationsOf } from '../services/quran-data.ts'
 import { deviceFontChosen, loadQuranFont } from '../services/quran-font.ts'
 import { loadLines } from '../services/search-text.ts'
-import { isPart, markMatches, parseQuery, parseReference, searchLines, type Query } from '../services/search.ts'
+import { isPart, joinFound, parseQuery, parseReference, searchLines, type Query } from '../services/search.ts'
 import { splitBasmalah } from '../services/surah-text.ts'
-import { searchedTranslation, TRANSLATION_INFO, type TranslationId } from '../services/translations.ts'
+import { describeTranslations, nameTranslations, searchedTranslations, TRANSLATION_INFO, type ShownTranslation, type TranslationId } from '../services/translations.ts'
 import { preferences } from '../stores/preferences.ts'
 import type { AyahRef, GeneratedMetadata } from '../types/quran.ts'
 
@@ -20,12 +21,12 @@ const AT_ONCE = 20
 
 interface Result extends AyahRef {
   arabic: string
-  translation: { text: string; match: boolean }[] | null
+  translations: ShownTranslation[]
 }
 interface Found {
   query: Query
-  /** The translation that was searched, or that is shown with the Arabic. */
-  translation: TranslationId
+  /** The translations that were searched, or that are shown with what was found in the Arabic text. */
+  translations: readonly TranslationId[]
   refs: AyahRef[]
   reference: AyahRef | null
 }
@@ -38,9 +39,10 @@ const status = ref<'empty' | 'searching' | 'ready' | 'failed' | 'no-font' | 'unk
 const found = shallowRef<Found | null>(null)
 const results = shallowRef<Result[]>([])
 
-const searched = computed(() => searchedTranslation(preferences.translation))
-const shown = computed(() => TRANSLATION_INFO[found.value?.translation ?? searched.value])
-const showTranslation = computed(() => found.value?.query.source === 'translation' || preferences.translation !== 'none')
+const searched = computed(() => searchedTranslations(preferences.translations))
+const languages = computed(() =>
+  new Intl.ListFormat('en-GB', { type: 'disjunction' }).format(['Arabic', ...searched.value.map((id) => TRANSLATION_INFO[id].language)]),
+)
 const surahName = (number: number) => metadata.value!.surahs[number - 1]!.transliteration
 const summary = computed(() => {
   if (status.value === 'searching') return 'Searching…'
@@ -52,20 +54,11 @@ const summary = computed(() => {
 })
 
 /** Reads the texts of some results. They are shown exactly as in the reader. */
-const readResults = (refs: AyahRef[], { source, terms }: Query, chosen: TranslationId) =>
+const readResults = (refs: AyahRef[], ids: readonly TranslationId[]) =>
   Promise.all(
-    refs.map(async ({ surah, ayah }): Promise<Result> => {
-      const [file, translation] = await Promise.all([
-        loadSurah(surah),
-        showTranslation.value ? loadTranslation(chosen, surah) : null,
-      ])
-      const translated = translation?.ayahs[ayah - 1]
-      return {
-        surah,
-        ayah,
-        arabic: splitBasmalah(file).ayahs[ayah - 1]!,
-        translation: translated === undefined ? null : markMatches(translated, source === 'translation' ? terms : []),
-      }
+    refs.map(async (ref): Promise<Result> => {
+      const [file, translations] = await Promise.all([loadSurah(ref.surah), loadTranslationsOf(ref, ids)])
+      return { ...ref, arabic: splitBasmalah(file).ayahs[ref.ayah - 1]!, translations }
     }),
   )
 
@@ -75,7 +68,7 @@ async function search(count?: number) {
   const id = ++searches
   const isCurrent = () => id === searches
   const query = parseQuery(props.query)
-  const translation = searched.value
+  const translations = query.source === 'translation' ? searched.value : preferences.translations
   const font = query.terms.length === 0 || deviceFontChosen.value || loadQuranFont()
   try {
     if (count === undefined) {
@@ -90,10 +83,11 @@ async function search(count?: number) {
       status.value = 'unknown-part'
       return
     }
-    const refs = reference ? [] : searchLines(await loadLines(query.source, translation), query, props.within, info)
+    const lines = reference ? [] : await Promise.all((query.source === 'translation' ? translations : [query.source]).map(loadLines))
+    const refs = joinFound(lines.map((text) => searchLines(text, query, props.within, info)))
     if (!isCurrent()) return
-    found.value = { query, translation, refs, reference }
-    const texts = await readResults(refs.slice(0, count ?? AT_ONCE), query, translation)
+    found.value = { query, translations, refs, reference }
+    const texts = await readResults(refs.slice(0, count ?? AT_ONCE), translations)
     const fontReady = refs.length === 0 || (await font)
     if (!isCurrent()) return
     results.value = texts
@@ -138,20 +132,23 @@ watch(
   },
   { immediate: true },
 )
-watch(showTranslation, (show) => {
-  if (show && results.value.some(({ translation }) => translation === null)) search(results.value.length)
-})
-watch(searched, () => {
-  if (found.value?.query.source === 'translation') search()
-  else if (results.value.length > 0) search(results.value.length)
-})
+watch(
+  () => preferences.translations,
+  () => {
+    const { query, translations } = found.value ?? {}
+    // Choosing the translation that is searched anyway changes nothing.
+    if (query?.source === 'translation' && translations?.join() === searched.value.join()) return
+    if (status.value === 'searching' || query?.source === 'translation') search()
+    else if (results.value.length > 0) search(results.value.length)
+  },
+)
 </script>
 
 <template>
   <h1>Search the Qur'an</h1>
   <form class="search" role="search" @submit.prevent="submit">
     <div class="search-words">
-      <label for="search-input">Words in Arabic or {{ TRANSLATION_INFO[searched].language }}</label>
+      <label for="search-input">Words in {{ languages }}</label>
       <input
         id="search-input"
         v-model="typed"
@@ -182,7 +179,7 @@ watch(searched, () => {
     <button type="submit">Search</button>
     <p id="search-help">
       Arabic works without vowel signs. Use quotation marks for an exact phrase, or type a number such as 2:255.
-      “Display” has other translations, which you can then search.
+      “Display” has more translations. Those that you choose are searched.
     </p>
   </form>
   <p><RouterLink to="/roots">Find ayahs by the root of a word</RouterLink></p>
@@ -199,13 +196,16 @@ watch(searched, () => {
       <span>Go to ayah</span> {{ surahName(found.reference.surah) }} {{ found.reference.surah }}:{{ found.reference.ayah }}
     </RouterLink>
     <div v-if="found.refs.length === 0 && !found.reference" class="message">
-      <p v-if="found.query.source === 'translation' && found.translation === 'pickthall-1930'">
-        The English translation is from 1930 and uses older words, such as “believeth” and “thou”. Try the beginning of a
-        word, or fewer words.
-      </p>
-      <p v-else-if="found.query.source === 'translation' && found.translation === 'quranenc-saeed-sato'">
-        Try a shorter part of a word, or another spelling: a word in kana does not find the same word in kanji.
-      </p>
+      <template v-if="found.query.source === 'translation'">
+        <p v-if="found.translations.includes('pickthall-1930')">
+          The English translation is from 1930 and uses older words, such as “believeth” and “thou”. Try the beginning of a word,
+          or fewer words.
+        </p>
+        <p v-if="found.translations.includes('quranenc-saeed-sato')">
+          In Japanese, try a shorter part of a word, or another spelling: a word in kana does not find the same word in kanji.
+        </p>
+        <p v-if="found.translations.includes('quranenc-indonesian-affairs')">In Indonesian, try the beginning of a word, or fewer words.</p>
+      </template>
       <p v-else>Try fewer words, or a shorter part of a word.</p>
       <p v-if="within">You searched only in a part of the Qur'an.</p>
     </div>
@@ -214,16 +214,19 @@ watch(searched, () => {
         The Qur'an font is not available. This device's font may draw some marks incorrectly.
       </p>
       <p class="search-source">
-        <template v-if="found.query.source === 'translation'">
-          Found in the {{ shown.language }} translation {{ shown.by }}, an interpretation of the meaning.
+        <template v-if="found.query.source === 'translation' && found.translations.length > 1">
+          Found in at least one of these translations, which are interpretations of the meaning:
+          {{ nameTranslations(found.translations) }}.
+        </template>
+        <template v-else-if="found.query.source === 'translation'">
+          Found in the {{ TRANSLATION_INFO[found.translations[0]!].language }} translation
+          {{ TRANSLATION_INFO[found.translations[0]!].by }}, an interpretation of the meaning.
         </template>
         <template v-else-if="found.query.source === 'arabic'">
           Found in Tanzil's text in modern spelling, and shown in Uthmani script.
         </template>
         <template v-else>Found in Tanzil's text in Uthmani script.</template>
-        <template v-if="found.query.source !== 'translation' && showTranslation">
-          The {{ shown.language }} is an interpretation of the meaning {{ shown.by }}.
-        </template>
+        <template v-if="found.query.source !== 'translation'">{{ ' ' + describeTranslations(found.translations) }}</template>
         <RouterLink to="/about">About the texts</RouterLink>
       </p>
       <ol ref="list" class="results">
@@ -232,12 +235,11 @@ watch(searched, () => {
             {{ surahName(result.surah) }} {{ result.surah }}:{{ result.ayah }}
           </RouterLink>
           <p class="quran" lang="ar" dir="rtl" data-result-arabic><QuranText :text="result.arabic" /></p>
-          <p v-if="showTranslation && result.translation" class="translation" :lang="shown.lang" data-result-translation>
-            <template v-for="(piece, index) in result.translation" :key="index"
-              ><mark v-if="piece.match">{{ piece.text }}</mark
-              ><template v-else>{{ piece.text }}</template></template
-            >
-          </p>
+          <TranslationTexts
+            v-if="result.translations.length > 0"
+            :items="result.translations"
+            :terms="found.query.source === 'translation' ? found.query.terms : []"
+          />
         </li>
       </ol>
       <button v-if="results.length < found.refs.length" type="button" @click="showMore">

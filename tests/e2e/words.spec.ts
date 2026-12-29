@@ -86,7 +86,7 @@ test('says when a word, an ayah or a root does not exist, or cannot be loaded', 
 })
 
 test('shows the translation of the ayah if the reader wants, and names the sources', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('ayah:preferences', JSON.stringify({ translation: 'pickthall-1930' })))
+  await page.addInitScript(() => localStorage.setItem('ayah:preferences', JSON.stringify({ translations: ['pickthall-1930'] })))
   await page.goto('./#/words/112/1')
   await expect(page.locator('[data-translation-text]')).toHaveText('Say: He is Allah, the One!')
   await expect(page.getByRole('link', { name: 'Quranic Arabic Corpus' })).toHaveAttribute('href', 'http://corpus.quran.com')

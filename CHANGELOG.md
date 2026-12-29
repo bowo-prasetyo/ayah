@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.11.0 (December 2026)
+
+- **Compare translations.** Under "Display", you can now choose more than one translation. They are shown together below each ayah, each with the name of its language: side by side where there is room, otherwise below each other. The page of an ayah's words and the pages of the roots show them too.
+- Search looks in all translations that you have chosen, and shows them all with each ayah that it finds. The words are marked in the translation in which they were found.
+- If one translation cannot be loaded, the others are still shown.
+- The translation that you had chosen before stays chosen.
+
 ## 1.10.0 (December 2026)
 
 - **Japanese translation.** Choose "Japanese: Saeed Sato, QuranEnc.com" under "Display": the translation by Saeed Sato with 4,891 footnotes, as published by QuranEnc.com in version 1.0.13.

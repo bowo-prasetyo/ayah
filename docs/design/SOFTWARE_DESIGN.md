@@ -8,7 +8,7 @@
 **Deployment:** Static website / Progressive Web Application (PWA)  
 **Proposed frontend:** Vue 3 + TypeScript  
 **Application license:** MIT  
-**Version:** 1.10.0  
+**Version:** 1.11.0  
 **Date:** December 2026
 
 ---
@@ -279,7 +279,7 @@ Hamza on waw and yeh (ؤ, ئ) is not unified with other letters.
 
 **How a query is read:**
 
-- Arabic letters search the Arabic text, and anything else the translation that the reader has chosen, or the English one if they have chosen none.
+- Arabic letters search the Arabic text, and anything else the translations that the reader has chosen, or the English one if they have chosen none.
 - An ayah must contain every word, in any order. Words in quotation marks form a phrase.
 - An Arabic word can be any part of a word, because Arabic joins "and", "the" and others to it. A word of a translation is the beginning of a word, so "art" does not find "heart". Japanese has no spaces between words, so a Japanese word can begin anywhere. Kana and kanji are not unified.
 - A search can be limited to one surah or juz. If an address names a part that does not exist, nothing is searched, and the reader can choose to search the whole Qur'an. A limit that is not understood must never widen a search.
@@ -298,6 +298,8 @@ Search results must identify the surah, ayah, and translation edition where appl
 **Priority: P1 — High**
 
 Allow readers to compare multiple translations of the same ayah.
+
+**Status:** Implemented in version 1.11.0. Readers choose any of the translations under "Display". The Arabic text stays above them. Differences in wording are not marked automatically, because the translations are in different languages.
 
 ### Initial language targets
 
@@ -1361,6 +1363,8 @@ Deliverables:
 - Edition metadata.
 - Configurable display.
 
+**Status:** Implemented in version 1.11.0 (Section 4.4).
+
 ## Phase 7 — Thematic Explorer and Statistics
 
 **Priority: P2 — Deferred**
@@ -1508,7 +1512,7 @@ The recommended MVP includes:
 - Offline PWA support.
 - Dataset attribution and validation.
 
-This corresponds to Phases 1 to 4 of the roadmap. Word Explorer, comparative translation, themes, statistics, Hifz, and reading plans are not part of it. Reading plans were added in version 1.4.0, and memorizing in version 1.5.0. Both are part of an export since version 1.6.0. Word Explorer was added in version 1.7.0, and statistics in version 1.8.0.
+This corresponds to Phases 1 to 4 of the roadmap. Word Explorer, comparative translation, themes, statistics, Hifz, and reading plans are not part of it. Reading plans were added in version 1.4.0, and memorizing in version 1.5.0. Both are part of an export since version 1.6.0. Word Explorer was added in version 1.7.0, statistics in version 1.8.0, and the comparison of translations in version 1.11.0.
 
 **Status:** Implemented as version 1.0.0. The items above were checked on the published website in Chromium. These parts of Phases 1 to 4 are not in it:
 
@@ -1615,6 +1619,7 @@ The following decisions should be established before implementation:
 41. Statistics are counted on the device from the displayed text and the word data, not stored. Every way of counting has its own list with its rule (Section 4.7), because there is no agreed way to count words or letters.
 42. The Indonesian translation comes from QuranEnc.com, because its terms allow republishing. The Ministry's edition of 2019 is not used (Section 7.5). Text and footnotes are kept exactly, also slips and invisible characters, because the terms forbid changes. It is one file instead of 114, because saving many files for offline reading is slow on some phones. Search uses the chosen translation, so there is no second setting for it.
 43. The Japanese translation is the one by Saeed Sato from QuranEnc.com. Its stars are kept, although the glossary they refer to is not available, because the terms forbid changes. The reader is told. All translations are still saved for offline reading for everyone. This keeps one simple meaning of "Ready to read offline", at the cost of a larger first visit. A choice of what is saved (decision 27) is the next step if more translations are added.
+44. Readers can choose several translations. They always appear in the same order, whatever was chosen first, and together, so that the text moves only once. A search finds an ayah if one of the chosen translations has all the words; words from different translations are not combined. One that cannot be loaded does not hide the others in the reader.
 
 The following questions are still open:
 

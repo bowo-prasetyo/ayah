@@ -3,6 +3,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
   isPart,
+  joinFound,
   markMatches,
   normalizeArabic,
   normalizeTranslation,
@@ -162,6 +163,12 @@ describe('Japanese', () => {
   it('reads an ayah number in full-width digits', () => {
     expect(parseReference('２：２５５', metadata)).toEqual({ surah: 2, ayah: 255 })
   })
+})
+
+it('joins what was found in several translations, in the order of the Qur\'an', () => {
+  const at = (surah: number, ayah: number) => ({ surah, ayah })
+  expect(joinFound([[at(2, 9), at(10, 1)], [at(2, 9), at(2, 10), at(3, 1)], []])).toEqual([at(2, 9), at(2, 10), at(3, 1), at(10, 1)])
+  expect(joinFound([])).toEqual([])
 })
 
 it('finds nothing for an empty query', () => {

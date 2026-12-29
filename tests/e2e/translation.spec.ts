@@ -12,15 +12,20 @@ for (const line of readFileSync(join(import.meta.dirname, source), 'utf8').trim(
   printed.set(Number(surah), [...(printed.get(Number(surah)) ?? []), text!])
 }
 
+const [ENGLISH, INDONESIAN, JAPANESE] = ['English: Pickthall, 1930', 'Indonesia: Kemenag, QuranEnc.com', 'Japanese: Saeed Sato, QuranEnc.com'] as const
+const ALL = [ENGLISH, INDONESIAN, JAPANESE]
 const texts = (page: Page) => page.locator('[data-translation-text]')
 const FILES = '**/data/translations/**/surahs/*.json'
-const choose = async (page: Page, name: string) => {
+/** Chooses exactly these translations. */
+const choose = async (page: Page, ...names: string[]) => {
   await page.getByRole('button', { name: 'Display' }).click()
-  await page.getByRole('group', { name: 'Translation' }).getByLabel(name).check()
+  const group = page.getByRole('group', { name: 'Translations' })
+  await expect(group.getByRole('checkbox')).toHaveCount(ALL.length)
+  for (const name of ALL) await group.getByLabel(name).setChecked(names.includes(name))
   await page.keyboard.press('Escape')
 }
 const chosen = (page: Page) =>
-  page.addInitScript(() => localStorage.setItem('ayah:preferences', JSON.stringify({ translation: 'pickthall-1930' })))
+  page.addInitScript(() => localStorage.setItem('ayah:preferences', JSON.stringify({ translations: ['pickthall-1930'] })))
 /** The distance between the top of an ayah and the header, as a part of the height of the ayah. */
 const partRead = (page: Page, ayah: number) =>
   page.locator(`#ayah-${ayah}`).evaluate((element) => {
@@ -36,7 +41,7 @@ test('shows no translation, and loads none, until the reader chooses one', async
   await expect(texts(page)).toHaveCount(0)
   expect(requested.filter((url) => url.includes('/translations/'))).toEqual([])
 
-  await choose(page, 'English: Pickthall, 1930')
+  await choose(page, ENGLISH)
   await expect(texts(page)).toHaveText(printed.get(112)!)
   await expect(page.getByText('interpretation of the meaning by Marmaduke Pickthall (1930)')).toBeVisible()
   // The Arabic text stays exactly as it was, and in its own direction.
@@ -49,7 +54,7 @@ test('shows no translation, and loads none, until the reader chooses one', async
   await page.getByRole('link', { name: 'Next' }).click()
   await expect(texts(page)).toHaveText(printed.get(113)!)
 
-  await choose(page, 'None')
+  await choose(page)
   await expect(texts(page)).toHaveCount(0)
   await expect(page.locator('[data-ayah-text]')).toHaveCount(5)
   await page.reload()
@@ -77,11 +82,11 @@ test('keeps the text that is being read in place when a translation is shown or 
   await page.waitForTimeout(300) // longer than the delay before a position is saved
   const before = await partRead(page, 100)
   expect(before).toBeCloseTo(0.25, 1)
-  for (const [name, count] of [['English: Pickthall, 1930', 286], ['None', 0]] as const) {
-    await choose(page, name)
+  for (const [names, count] of [[[ENGLISH], 286], [ALL, 858], [[JAPANESE], 286], [[], 0]] as const) {
+    await choose(page, ...names)
     await expect(texts(page)).toHaveCount(count)
     await page.waitForTimeout(300)
-    expect(await partRead(page, 100), name).toBeCloseTo(before, 1)
+    expect(await partRead(page, 100), names.join()).toBeCloseTo(before, 1)
   }
   expect(await page.evaluate(() => localStorage.getItem('ayah:position'))).toBe('{"surah":2,"ayah":100}')
 })
@@ -108,7 +113,7 @@ test('keeps the Arabic text when the translation cannot be loaded, and can try a
   await chosen(page)
   await page.route(FILES, (route) => route.abort())
   await page.goto('./#/114')
-  await expect(page.getByRole('alert')).toContainText('The translation could not be loaded')
+  await expect(page.getByRole('alert')).toContainText('The English translation could not be loaded')
   await expect(page.locator('[data-ayah-text]')).toHaveCount(6)
   await page.unroute(FILES)
   await page.getByRole('button', { name: 'Try again' }).click()
@@ -138,7 +143,7 @@ test('never shows the translation of another surah when an earlier one arrives l
 for (const theme of ['light', 'dark']) {
   test(`the translation is accessible and fits a narrow screen: ${theme}`, async ({ page }) => {
     await page.addInitScript(
-      (value) => localStorage.setItem('ayah:preferences', JSON.stringify({ theme: value, translation: 'pickthall-1930' })),
+      (value) => localStorage.setItem('ayah:preferences', JSON.stringify({ theme: value, translations: ['pickthall-1930'] })),
       theme,
     )
     await page.setViewportSize({ width: 320, height: 480 })
@@ -154,11 +159,11 @@ test.describe('in Indonesian', () => {
     readFileSync(join(import.meta.dirname, '../../public/data/translations/id/quranenc-indonesian-affairs/translation.json'), 'utf8'),
   ) as { surahs: { ayahs: string[]; notes: { ayah: number; text: string }[] }[] }
   const chosenIndonesian = (page: Page) =>
-    page.addInitScript(() => localStorage.setItem('ayah:preferences', JSON.stringify({ translation: 'quranenc-indonesian-affairs' })))
+    page.addInitScript(() => localStorage.setItem('ayah:preferences', JSON.stringify({ translations: ['quranenc-indonesian-affairs'] })))
 
   test('shows the translation with its footnotes', async ({ page }) => {
     await page.goto('./#/1')
-    await choose(page, 'Indonesia: Kemenag, QuranEnc.com')
+    await choose(page, INDONESIAN)
     await expect(texts(page)).toHaveCount(7)
     await expect(texts(page).nth(0)).toHaveText(indonesian.surahs[0]!.ayahs[0]!)
     await expect(texts(page).nth(3)).toHaveText('Pemilik hari pembalasan.[1]')
@@ -174,7 +179,7 @@ test.describe('in Indonesian', () => {
     // From one translation to the other.
     await page.goto('./#/112')
     await expect(texts(page)).toHaveText(indonesian.surahs[111]!.ayahs)
-    await choose(page, 'English: Pickthall, 1930')
+    await choose(page, ENGLISH)
     await expect(texts(page)).toHaveText(printed.get(112)!)
   })
 
@@ -185,24 +190,24 @@ test.describe('in Indonesian', () => {
     await page.keyboard.press('Enter')
     const results = page.locator('.results > li')
     await expect(results).toHaveCount(1)
-    await expect(results.locator('[data-result-translation]')).toHaveText('Allah tempat meminta segala sesuatu.')
+    await expect(results.locator('[data-translation-text]')).toHaveText('Allah tempat meminta segala sesuatu.')
     await expect(results.locator('mark')).toHaveText(['tempat', 'meminta', 'segala', 'sesuatu'])
     await expect(page.getByText('Found in the Indonesian translation by the Ministry')).toBeVisible()
 
     // The results follow the choice.
-    await choose(page, 'English: Pickthall, 1930')
+    await choose(page, ENGLISH)
     await expect(page.getByText('No ayah found.')).toBeVisible()
     await page.goto(`./#/search?q=${encodeURIComponent('الصمد')}`)
-    await expect(page.locator('[data-result-translation]')).toHaveText('Allah, the eternally Besought of all!')
-    await choose(page, 'Indonesia: Kemenag, QuranEnc.com')
-    await expect(page.locator('[data-result-translation]')).toHaveText('Allah tempat meminta segala sesuatu.')
-    await expect(page.locator('[data-result-translation]')).toHaveAttribute('lang', 'id')
+    await expect(page.locator('[data-translation-text]')).toHaveText('Allah, the eternally Besought of all!')
+    await choose(page, INDONESIAN)
+    await expect(page.locator('[data-translation-text]')).toHaveText('Allah tempat meminta segala sesuatu.')
+    await expect(page.locator('[data-translation-text]')).toHaveAttribute('lang', 'id')
   })
 
   for (const theme of ['light', 'dark']) {
     test(`is accessible and fits narrow screens: ${theme}`, async ({ page }) => {
       await page.addInitScript(
-        (value) => localStorage.setItem('ayah:preferences', JSON.stringify({ theme: value, translation: 'quranenc-indonesian-affairs' })),
+        (value) => localStorage.setItem('ayah:preferences', JSON.stringify({ theme: value, translations: ['quranenc-indonesian-affairs'] })),
         theme,
       )
       await page.setViewportSize({ width: 320, height: 640 })
@@ -218,7 +223,7 @@ test.describe('in Indonesian', () => {
 test('in Japanese: shows the translation, its footnotes and its glossary remark, and is searched', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 })
   await page.goto('./#/1')
-  await choose(page, 'Japanese: Saeed Sato, QuranEnc.com')
+  await choose(page, JAPANESE)
   await expect(texts(page)).toHaveCount(7)
   await expect(texts(page).nth(0)).toHaveText('慈悲あまねく*慈愛深き*アッラー*の御名において。')
   await expect(texts(page).nth(4)).toHaveText('私たちはあなただけを崇拝*し、あなただけにお力添えを乞います[1]。')
@@ -233,9 +238,99 @@ test('in Japanese: shows the translation, its footnotes and its glossary remark,
   await page.getByLabel('Words in Arabic or Japanese').fill('アッラーの御名において')
   await page.keyboard.press('Enter')
   const first = page.locator('.results > li').first()
-  await expect(first.locator('[data-result-translation]')).toHaveText('慈悲あまねく*慈愛深き*アッラー*の御名において。')
+  await expect(first.locator('[data-translation-text]')).toHaveText('慈悲あまねく*慈愛深き*アッラー*の御名において。')
   await expect(first.locator('mark')).toHaveText('アッラー*の御名において')
   await page.getByLabel('Words in Arabic or Japanese').fill('ぬぬぬ')
   await page.keyboard.press('Enter')
   await expect(page.getByText('does not find the same word in kanji')).toBeVisible()
+})
+
+test.describe('several translations', () => {
+  const chosenAll = (page: Page) =>
+    page.addInitScript(() =>
+      localStorage.setItem(
+        'ayah:preferences',
+        JSON.stringify({ translations: ['pickthall-1930', 'quranenc-indonesian-affairs', 'quranenc-saeed-sato'] }),
+      ),
+    )
+  const names = (page: Page, ayah: number) => page.locator(`#ayah-${ayah} .translation-name`)
+
+  test('are shown together, each with its name, and side by side where there is room', async ({ page }) => {
+    await page.goto('./#/1')
+    // The order does not depend on what was chosen first.
+    await choose(page, JAPANESE)
+    await expect(names(page, 1)).toHaveCount(0)
+    await choose(page, ...ALL)
+    await expect(texts(page)).toHaveCount(21)
+    await expect(names(page, 1)).toHaveText(['English', 'Indonesian', 'Japanese'])
+    const first = page.locator('#ayah-1 [data-translation-text]')
+    await expect(first).toContainText(['In the name of Allah', 'Dengan nama Allah', 'アッラー*の御名において'])
+    expect(await first.evaluateAll((all) => all.map((element) => (element as HTMLElement).lang))).toEqual(['en', 'id', 'ja'])
+    await expect(page.getByText('not replacements for the Arabic: English by Marmaduke Pickthall (1930); Indonesian by the Ministry')).toBeVisible()
+
+    await expect(page.getByText('English: The printed book numbers the verses')).toBeVisible()
+
+    const tops = () => first.evaluateAll((all) => new Set(all.map((element) => Math.round(element.getBoundingClientRect().top))).size)
+    await page.setViewportSize({ width: 1000, height: 700 })
+    expect(await tops()).toBe(1)
+    await page.setViewportSize({ width: 360, height: 700 })
+    expect(await tops()).toBe(3)
+
+    await page.reload()
+    await expect(texts(page)).toHaveCount(21)
+    await page.getByRole('link', { name: 'Words of ayah 1:4' }).click()
+    await expect(texts(page)).toHaveCount(3)
+    await expect(page.getByText('The translations are interpretations of the meaning of the whole ayah')).toBeVisible()
+  })
+
+  test('are kept from the version with one translation', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('ayah:preferences', JSON.stringify({ translation: 'pickthall-1930' })))
+    await page.goto('./#/112')
+    await expect(texts(page)).toHaveText(printed.get(112)!)
+  })
+
+  test('are all searched, and all shown with what was found', async ({ page }) => {
+    await chosenAll(page)
+    await page.goto('./#/search')
+    const input = page.getByLabel('Words in Arabic, English, Indonesian or Japanese')
+    // Each of these is in one translation only.
+    for (const words of ['"eternally besought of all"', '"tempat meminta segala sesuatu"', 'アッラーは、威光高きお方']) {
+      await input.fill(words)
+      await page.keyboard.press('Enter')
+      await expect(page.locator('.results > li')).toHaveCount(1)
+      await expect(page.locator('.results > li').getByRole('link')).toContainText('112:2')
+      await expect(texts(page)).toHaveCount(3)
+      await expect(page.locator('.results mark')).toHaveCount(1)
+    }
+    await expect(page.getByText('Found in at least one of these translations')).toBeVisible()
+    // Not found any more, when its translation is not chosen.
+    await choose(page, ENGLISH)
+    await expect(page.getByText('No ayah found.')).toBeVisible()
+  })
+
+  test('are shown without the one that cannot be loaded', async ({ page }) => {
+    await chosenAll(page)
+    await page.route('**/data/translations/ja/**', (route) => route.abort())
+    await page.goto('./#/114')
+    await expect(texts(page)).toHaveCount(12)
+    await expect(page.getByRole('alert')).toContainText('The Japanese translation could not be loaded')
+    await page.unroute('**/data/translations/ja/**')
+    await page.getByRole('button', { name: 'Try again' }).click()
+    await expect(texts(page)).toHaveCount(18)
+    await expect(page.getByRole('alert')).toHaveCount(0)
+  })
+
+  for (const theme of ['light', 'dark']) {
+    test(`are accessible and fit narrow screens: ${theme}`, async ({ page }) => {
+      await chosenAll(page)
+      await page.emulateMedia({ colorScheme: theme as 'light' | 'dark' })
+      await page.setViewportSize({ width: 320, height: 640 })
+      for (const address of ['1', 'words/1/4', 'root/رحم', 'search?q=allah']) {
+        await page.goto(`./#/${address}`)
+        await expect(texts(page).first()).toBeVisible()
+        expect((await new AxeBuilder({ page }).analyze()).violations.map(({ id }) => id), address).toEqual([])
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), address).toBeLessThanOrEqual(0)
+      }
+    })
+  }
 })

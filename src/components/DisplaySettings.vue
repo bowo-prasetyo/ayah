@@ -1,9 +1,13 @@
 <script setup lang="ts">
 import { LINE_SPACINGS, TEXT_SIZE, THEMES, TRANSLATIONS } from '../services/preferences.ts'
-import { TRANSLATION_INFO } from '../services/translations.ts'
+import { TRANSLATION_INFO, type TranslationId } from '../services/translations.ts'
 import { clearSavedData, preferences } from '../stores/preferences.ts'
 
 const themeNames = { device: 'Device', light: 'Light', dark: 'Dark' }
+function choose(id: TranslationId, isChosen: boolean) {
+  preferences.translations = TRANSLATIONS.filter((item) => (item === id ? isChosen : preferences.translations.includes(item)))
+}
+
 const spacingNames = { normal: 'Normal', wide: 'Wide', wider: 'Wider' }
 </script>
 
@@ -40,10 +44,14 @@ const spacingNames = { normal: 'Normal', wide: 'Wide', wider: 'Wider' }
       </label>
     </fieldset>
     <fieldset>
-      <legend>Translation</legend>
-      <label v-for="translation in TRANSLATIONS" :key="translation">
-        <input v-model="preferences.translation" type="radio" name="translation" :value="translation" />
-        {{ translation === 'none' ? 'None' : TRANSLATION_INFO[translation].option }}
+      <legend>Translations</legend>
+      <label v-for="id in TRANSLATIONS" :key="id">
+        <input
+          type="checkbox"
+          :checked="preferences.translations.includes(id)"
+          @change="choose(id, ($event.target as HTMLInputElement).checked)"
+        />
+        {{ TRANSLATION_INFO[id].option }}
       </label>
     </fieldset>
     <p>These settings, your last place, your reading history, your reading plan and what you memorize are saved only on this device.</p>

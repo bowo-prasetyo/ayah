@@ -3,12 +3,13 @@ import { computed, nextTick, onActivated, ref, shallowRef, useTemplateRef, watch
 import { RouterLink } from 'vue-router'
 import FontError from '../components/FontError.vue'
 import LoadError from '../components/LoadError.vue'
+import TranslationTexts from '../components/TranslationTexts.vue'
 import WordSource from '../components/WordSource.vue'
 import WordText from '../components/WordText.vue'
-import { loadMetadata, loadSurah, loadTranslation, loadWords } from '../services/quran-data.ts'
+import { loadMetadata, loadSurah, loadTranslationsOf, loadWords } from '../services/quran-data.ts'
 import { deviceFontChosen, loadQuranFont } from '../services/quran-font.ts'
 import { splitBasmalah } from '../services/surah-text.ts'
-import { TRANSLATION_INFO } from '../services/translations.ts'
+import { describeTranslations, type ShownTranslation } from '../services/translations.ts'
 import { findRoot, formsOf, spacedRoot, wordsIn, type RootUse, type Word } from '../services/words.ts'
 import { preferences } from '../stores/preferences.ts'
 import type { SurahInfo } from '../types/quran.ts'
@@ -22,7 +23,7 @@ const AT_ONCE = 20
 interface Result extends RootUse {
   text: string
   all: Word[]
-  translation: string | undefined
+  translations: ShownTranslation[]
 }
 
 const status = ref<'loading' | 'ready' | 'failed' | 'no-font' | 'unknown'>('loading')
@@ -42,12 +43,12 @@ const summary = computed(() => {
 const readResults = (uses: RootUse[], data: WordData) =>
   Promise.all(
     uses.map(async (use): Promise<Result> => {
-      const [file, translation] = await Promise.all([
+      const [file, translations] = await Promise.all([
         loadSurah(use.surah),
-        preferences.translation === 'none' ? null : loadTranslation(preferences.translation, use.surah),
+        loadTranslationsOf(use, preferences.translations),
       ])
       const text = splitBasmalah(file).ayahs[use.ayah - 1]!
-      return { ...use, text, all: wordsIn(text, use, data), translation: translation?.ayahs[use.ayah - 1] }
+      return { ...use, text, all: wordsIn(text, use, data), translations }
     }),
   )
 
@@ -101,7 +102,7 @@ watch(
   { immediate: true },
 )
 watch(
-  () => preferences.translation,
+  () => preferences.translations,
   () => load(results.value.length || undefined),
 )
 </script>
@@ -142,14 +143,11 @@ watch(
         <p class="quran" lang="ar" dir="rtl" data-result-arabic
           ><WordText :text="result.text" :words="result.all" :marked="new Set(result.words)"
         /></p>
-        <p v-if="result.translation && preferences.translation !== 'none'" class="translation" :lang="TRANSLATION_INFO[preferences.translation].lang">{{ result.translation }}</p>
+        <TranslationTexts v-if="result.translations.length > 0" :items="result.translations" :terms="[]" />
       </li>
     </ol>
     <button v-if="results.length < found.length" type="button" @click="showMore">Show more</button>
-    <p v-if="preferences.translation !== 'none'" class="word-source">
-      The {{ TRANSLATION_INFO[preferences.translation].language }} is an interpretation of the meaning
-      {{ TRANSLATION_INFO[preferences.translation].by }}.
-    </p>
+    <p v-if="preferences.translations.length > 0" class="word-source">{{ describeTranslations(preferences.translations) }}</p>
     <WordSource />
   </template>
   <p v-else class="message">Loading…</p>
