@@ -34,10 +34,12 @@ async function download({ url, integrity }: SavedFile) {
 
 /** Translations that are saved only for readers who want them. English is always saved, because search can always use it. */
 const optional = files.filter(({ url }) => /^data\/translations\/.+\/translation\.json$/.test(url))
-/** Those that open pages have asked for. Others that are already saved are kept too. */
+/**
+ * Those that pages have asked to keep. Only these are saved, so it does no harm that a browser can stop the service worker
+ * at any time, which empties this list: one that the reader has removed does not come back when something only reads it.
+ */
 const wanted = new Set<string>()
-/** Those that the reader has removed, until a page asks for them again. They can be read, but are not saved. */
-const removed = new Set<string>()
+const maySave = (file: SavedFile) => !optional.includes(file) || wanted.has(file.url)
 const addressOf = ({ url }: SavedFile) => new URL(url, self.location.href).href
 const withoutRevision = (address: string) => address.replace(/\?.*/, '')
 
@@ -48,8 +50,8 @@ async function inspect() {
   // In any version, so that a new version of Ayah also saves the new version of a translation.
   const kept = new Set([...saved].map(withoutRevision))
   const isSaved = (file: SavedFile) => saved.has(precache.getCacheKeyForURL(file.url)!)
-  const isWanted = (file: SavedFile) => !optional.includes(file) || wanted.has(file.url) || kept.has(addressOf(file))
-  const missing = files.filter((file) => isWanted(file) && !isSaved(file))
+  for (const file of optional) if (kept.has(addressOf(file)) && !isSaved(file)) wanted.add(file.url)
+  const missing = files.filter((file) => maySave(file) && !isSaved(file))
   return {
     missing: new Map(missing.map((file) => [precache.getCacheKeyForURL(file.url)!, file])),
     translations: optional.filter(isSaved).map(({ url }) => url),
@@ -60,13 +62,13 @@ const findMissing = async () => (await inspect()).missing
 async function downloadAndSave(file: SavedFile) {
   const response = await download(file)
   const cache = await caches.open(cacheNames.precache)
-  if (!removed.has(file.url)) await cache.put(precache.getCacheKeyForURL(file.url)!, response.clone())
+  if (maySave(file)) await cache.put(precache.getCacheKeyForURL(file.url)!, response.clone())
   // The reader can remove it at any moment, also while it is being saved.
-  if (removed.has(file.url)) await deleteSaved(file)
+  if (!maySave(file)) await deleteSaved(file)
   return response
 }
 const running = new Map<string, Promise<Response>>()
-/** Downloads and saves a file, only once if a page and the check of what is missing want it at the same time. */
+/** Downloads a file, and saves it if it may be saved, only once if a page and the check of what is missing want it at the same time. */
 async function save(file: SavedFile) {
   let result = running.get(file.url)
   if (!result) {
@@ -85,7 +87,6 @@ async function remove(url: string) {
   const file = optional.find((item) => item.url === url)
   if (!file) return
   wanted.delete(url)
-  removed.add(url)
   await deleteSaved(file)
 }
 
@@ -112,7 +113,7 @@ async function saveMissing() {
 
   const waiting = [...missing.values()]
   const saveNext = async () => {
-    for (let next = waiting.shift(); next; next = waiting.shift()) if (!removed.has(next.url)) await save(next).catch(() => {})
+    for (let next = waiting.shift(); next; next = waiting.shift()) if (maySave(next)) await save(next).catch(() => {})
   }
   await Promise.all(Array.from({ length: FILES_AT_ONCE }, saveNext))
   return (await findMissing()).size
@@ -151,10 +152,7 @@ self.addEventListener('message', (event) => {
  * that cannot be found out, for example when the storage cannot be read.
  */
 async function answer({ type, translations, remove: unwanted }: { type: string; translations?: string[]; remove?: string }) {
-  for (const url of translations ?? []) {
-    wanted.add(url)
-    removed.delete(url)
-  }
+  for (const url of translations ?? []) wanted.add(url)
   if (type === 'REMOVE') await remove(unwanted!)
   if (type === 'SAVE_MISSING') {
     // An attempt that is already running may not know of what this page wants.
@@ -168,7 +166,7 @@ async function answer({ type, translations, remove: unwanted }: { type: string; 
   return { missing: required.length, translations: found.translations }
 }
 
-// A translation is saved when it is first read, unless the reader has removed it.
+// Reading a translation saves it only if a page has asked to keep it. A page does that for those that the reader has chosen.
 registerRoute(
   ({ url }) => optional.some((file) => addressOf(file) === url.origin + url.pathname),
   async ({ url, request }) => {
