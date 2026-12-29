@@ -8,7 +8,7 @@
 **Deployment:** Static website / Progressive Web Application (PWA)  
 **Proposed frontend:** Vue 3 + TypeScript  
 **Application license:** MIT  
-**Version:** 1.6.0  
+**Version:** 1.7.0  
 **Date:** December 2026
 
 ---
@@ -216,18 +216,20 @@ The application must distinguish lexical relationships from contextual meanings.
 
 All linguistic information must identify its source and annotation version.
 
-### Unresolved Data Dependencies
+### Data
 
-This is the highest-risk feature in the project. Implementation must not begin until:
+Roots, dictionary forms and grammar come from the Quranic Arabic Corpus, version 0.4. [Sources for word data](../data-sources/word-data.md) records the search for sources, the terms, and the comparison with Tanzil's text. No usable source was found for word meanings or transliteration, so they are left out. A field without a source is never filled in another way.
 
-- The licensing of the morphological data is resolved (see Section 7.3).
-- A licensed source is identified for word meanings. None has been identified yet.
-- A licensed source is identified for transliteration. None has been identified yet.
-- The annotations are aligned and validated against the words of the displayed Tanzil text.
+### How Word Explorer works
 
-If no source is found for a field, that field must be omitted.
+**Status:** Implemented in version 1.7.0, without meanings and transliteration.
 
-The search in December 2026 is recorded in [Sources for word data](../data-sources/word-data.md). Roots, dictionary forms and grammar can come from the Quranic Arabic Corpus, if its maintainers confirm the terms. No usable source was found for word meanings or transliteration, so the first version leaves them out.
+- Every ayah has a link "Words". It opens a page with this ayah, where each word can be chosen. The normal reader stays simple, and scrolling cannot choose a word by accident. Each word has its own address.
+- For each part of a word, such as an article, a stem or a pronoun, the page shows the part itself in Tanzil's text, its grammar, and its dictionary form and root if it has them. The names are those of the corpus's documentation. What the corpus leaves unmarked because it is usual (first form, indicative) is shown too.
+- The page of a root lists its dictionary forms and all ayahs with its words, which are marked. It says that a shared root does not always mean the same meaning. A list of all roots can be searched, with or without spaces and hamza.
+- Tanzil's text is not changed. The data only says how many characters belong to each part.
+- Every page with this information names the corpus and its version, links to it, and says that it can contain mistakes.
+- The data is one file, which is saved for offline reading. It is loaded only when one of these pages is opened.
 
 ## 4.3 Qur'an Search Engine
 
@@ -287,7 +289,7 @@ Because matches are found in Simple Clean, highlighting them in the Uthmani text
 
 Because the basmalah is included in ayah 1 of 112 surahs, the search must define whether those occurrences count as matches. The rule: they do not count. The basmalah is found only in 1:1, where it is an ayah, and in 27:30, where it is part of one.
 
-**Root-based search is P1.** It depends on the morphological data described in Section 7.3 and will be delivered with Word Explorer.
+**Root-based search** is part of Word Explorer (Section 4.2). The search page links to the list of roots.
 
 Search results must identify the surah, ayah, and translation edition where applicable. Ayah numbers follow the numbering system stated in Section 4.1.
 
@@ -769,16 +771,7 @@ The download page identifies GNU GPL licensing and prohibits changing the distri
 
 Therefore, the project must not assume unrestricted commercial or modified redistribution rights.
 
-Before bundling this resource:
-
-1. Review the current complete license and terms.
-2. Confirm the intended application use with the maintainers.
-3. Clarify redistribution and commercial-use permissions.
-4. Preserve the original annotations.
-5. Keep this resource optional until permissions are established.
-6. Determine how the GPL terms would affect distribution alongside the MIT-licensed application.
-
-The current terms were reviewed in December 2026, see [Sources for word data](../data-sources/word-data.md). The confirmation by the maintainers is still missing.
+The terms were reviewed in December 2026, see [Sources for word data](../data-sources/word-data.md), and the corpus is included since version 1.7.0 (Appendix B, decision 40). The original file is kept unchanged, and the data stays under its own license, apart from the MIT-licensed code.
 
 ### Q-RAN Quran Dataset
 
@@ -1319,7 +1312,7 @@ Acceptance criteria:
 
 ## Phase 5 — Word Explorer
 
-**Priority: P1, blocked until the data dependencies in Section 4.2 are resolved**
+**Priority: P1.** Implemented in version 1.7.0, without transliteration, which has no usable source
 
 Deliverables:
 
@@ -1465,7 +1458,7 @@ Future success will be measured by the quality of the study environment, accessi
 | Browser storage loss | Request persistent storage, encourage installation, and provide export with reminders from the first release |
 | Change of address strands user data | Keep the GitHub Pages address (Section 6.3) |
 | Arabic search misses modern spellings | Search Simple Clean and test known spelling differences |
-| No licensed data for Word Explorer | Keep it outside the first release and omit unavailable fields |
+| No licensed data for word meanings and transliteration | Omit them |
 | Scope exceeds project capacity | Limit the first release to Phases 1 to 4 |
 | Arabic rendering differences | Cross-browser typography testing |
 | Dataset updates introduce errors | Versioned datasets and regression tests |
@@ -1492,7 +1485,7 @@ The recommended MVP includes:
 - Offline PWA support.
 - Dataset attribution and validation.
 
-This corresponds to Phases 1 to 4 of the roadmap. Word Explorer, comparative translation, themes, statistics, Hifz, and reading plans are not part of it. Reading plans were added in version 1.4.0, and memorizing in version 1.5.0. Both are part of an export since version 1.6.0.
+This corresponds to Phases 1 to 4 of the roadmap. Word Explorer, comparative translation, themes, statistics, Hifz, and reading plans are not part of it. Reading plans were added in version 1.4.0, and memorizing in version 1.5.0. Both are part of an export since version 1.6.0. Word Explorer was added in version 1.7.0.
 
 **Status:** Implemented as version 1.0.0. The items above were checked on the published website in Chromium. These parts of Phases 1 to 4 are not in it:
 
@@ -1531,7 +1524,7 @@ The original Qur'an text will remain protected from accidental modification, whi
 | Tanzil | Arabic Qur'an text | CC BY 3.0 label; additional no-modification terms |
 | Tanzil metadata | Surah, division, and page metadata | Declared as `cc-by` in the file |
 | Tanzil translations | Not used | Non-commercial use only |
-| Quranic Arabic Corpus | Morphology and syntax | GPL-labelled; additional restrictions require clarification |
+| Quranic Arabic Corpus | Roots, dictionary forms and grammar | GPL-labelled, with the provider's own terms; not for commercial use |
 | MASAQ | Not used: no roots or dictionary forms | CC BY-NC 3.0 |
 | Q-RAN | Linguistic data and research | CC BY 4.0 for its identified data; upstream restrictions apply |
 | Pickthall 1930 | English translation | Public domain in the United States and where copyright ends 70 years or less after the author's death; transcribed from the first edition |
@@ -1553,7 +1546,7 @@ The following decisions should be established before implementation:
 1. Tanzil will be the initial source of Arabic text: Uthmani for display and Simple Clean for search.
 2. The original Arabic dataset will remain immutable.
 3. Translations will be independently licensed datasets.
-4. The Quranic Arabic Corpus will remain optional until licensing and redistribution conditions are clarified.
+4. The Quranic Arabic Corpus will remain optional until licensing and redistribution conditions are clarified. (Done, see decision 40.)
 5. All personal information will remain on the client.
 6. No application backend will be introduced.
 7. The application will be published as a static website and PWA.
@@ -1594,6 +1587,8 @@ The following decisions should be established before implementation:
 38. Memorizing has no scoring and no automatic schedule. Known methods differ, and the project should not choose one for the reader. The list of passages is in localStorage, because it is small.
 
 39. The reading plan and the passages are part of the export file, which now has version 4. They grow over months, and would otherwise be lost with the browser's data. Files of versions 1 to 3 can still be imported. They show on which days someone read and revised, so the reader can leave them out of a file that others will see. The reading history stays out of every export. The weekly reminder on the start page still counts only the notebook and the journal, because a plan changes every day.
+
+40. The Quranic Arabic Corpus is included without asking its maintainers. The terms in its file allow use in any website or application that names and links the source. Its FAQ limits the data to research and non-commercial use, which Ayah fits. Its word meanings are not included, because they come from a copyrighted book. Forks that want to earn money must ask the authors or leave out `public/data/words`.
 
 The following questions are still open:
 

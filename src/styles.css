@@ -820,6 +820,113 @@ progress {
   margin-top: 1rem;
 }
 
+/* Words and roots */
+
+/* The font has no bold, and an artificial one would distort it. */
+.results .quran mark {
+  font-weight: inherit;
+}
+
+.word-link {
+  /* The details cover the lower half of the screen. */
+  scroll-margin-block: calc(var(--header) + 1rem) 50vh;
+  color: inherit;
+  text-decoration: none;
+}
+
+.word-link:hover,
+.word-link[aria-current] {
+  border-radius: 0.2rem;
+  background: var(--highlight);
+}
+
+.word-link[aria-current] {
+  color: var(--gold);
+}
+
+.word-details {
+  position: sticky;
+  bottom: 0;
+  max-height: 50vh;
+  margin-top: 1rem;
+  padding-block: 0.75rem;
+  overflow-y: auto;
+  border-top: 1px solid var(--line);
+  background: var(--background);
+}
+
+.word-details h2 {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.word-details p {
+  margin: 0;
+}
+
+.word-parts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.word-parts li {
+  display: grid;
+  grid-template-columns: minmax(4.5rem, auto) 1fr;
+  align-items: baseline;
+  gap: 1rem;
+}
+
+.word-parts li + li {
+  border-top: 1px solid var(--line);
+}
+
+.word-origin {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 1.25rem;
+}
+
+.word-origin a {
+  display: inline-block;
+}
+
+.word-form:lang(ar) {
+  font-family: 'Scheherazade New', serif;
+  font-size: 1.5rem;
+  line-height: 2;
+}
+
+.word-source {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.roots {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+  gap: 0 1rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.roots a {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  border-bottom: 1px solid var(--line);
+  text-decoration: none;
+}
+
+.roots span {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
 /* Reading history */
 
 .history h2 {
@@ -1021,7 +1128,7 @@ progress {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.25rem 1rem;
+  gap: 0.25rem 0.1rem;
 }
 
 .ayah-tools button {
@@ -1033,7 +1140,15 @@ progress {
   font-size: 0.875rem;
 }
 
-.ayah-tools button:hover {
+.ayah-tools > a[aria-label^='Words'] {
+  padding: 0.35rem 0.25rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+
+.ayah-tools button:hover,
+.ayah-tools a:hover {
   text-decoration: underline;
 }
 

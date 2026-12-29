@@ -2,6 +2,7 @@ import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join, relative } from 'node:path'
 import { buildData, DATA_DIR } from './build.ts'
 import { buildTranslation, TRANSLATION_DIR } from './translation.ts'
+import { buildWords, WORDS_DIR } from './words.ts'
 
 /** With --check, reports differences instead of writing files. */
 const check = process.argv.includes('--check')
@@ -30,6 +31,7 @@ async function update(root: string, files: Map<string, string>, directories: str
 
 await update(DATA_DIR, await buildData(), ['surahs', 'search'])
 await update(TRANSLATION_DIR, await buildTranslation(), ['surahs'])
+await update(WORDS_DIR, await buildWords(), [])
 
 if (problems.length > 0) {
   console.error(problems.join('\n'))

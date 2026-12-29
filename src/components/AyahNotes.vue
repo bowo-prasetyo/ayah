@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, useTemplateRef } from 'vue'
+import { RouterLink } from 'vue-router'
 import CollectionForm from './CollectionForm.vue'
 import CollectionLink from './CollectionLink.vue'
 import { keyOf } from '../services/notebook.ts'
@@ -95,6 +96,7 @@ async function save(text = draft.value!.text) {
     >
       Collections
     </button>
+    <RouterLink :to="{ name: 'words', params: { surah, ayah } }" :aria-label="`Words of ayah ${key}`">Words</RouterLink>
   </div>
   <CollectionForm v-if="collecting" :surah="surah" :ayah="ayah" @close="closeCollections" />
   <p v-else-if="entry && entry.collections.length > 0" class="in-collections" data-collections>

@@ -1,0 +1,28 @@
+{
+  "dataset": "words-quranic-arabic-corpus",
+  "purpose": "roots, dictionary forms and grammar of the words",
+  "provider": "Quranic Arabic Corpus, Kais Dukes, Language Research Group, University of Leeds",
+  "version": "0.4 (2011)",
+  "source": "https://corpus.quran.com/download/",
+  "retrieved": "2026-12-29",
+  "file": "source/quranic-corpus-morphology-0.4.txt",
+  "source_checksum": "sha256:a1d12923815341face765083805d2148ed2d9f5cc3f7d6665219d887675d8c46",
+  "license": "GNU General Public License as labelled by the provider, without a version, together with the provider's own terms",
+  "terms": {
+    "source": "https://corpus.quran.com/download/",
+    "quotes": [
+      "Permission is granted to copy and distribute verbatim copies of this file, but CHANGING IT IS NOT ALLOWED.",
+      "This annotation can be used in any website or application, provided its source (the Quranic Arabic Corpus) is clearly indicated, and a link is made to http://corpus.quran.com to enable users to keep track of changes.",
+      "This copyright notice shall be included in all verbatim copies of the text, and shall be reproduced appropriately in all works derived from or containing substantial portion of this file."
+    ]
+  },
+  "open_questions": [
+    "The provider's FAQ (https://corpus.quran.com/faq.jsp) is narrower than the terms in the file: the data should be used \"purely for research\" and not for commercial purposes. The same page says that the aim is a corpus \"available freely for non-commercial use\". Ayah is free and has no ads, paid features or sponsorship. Whoever wants to use the data commercially must ask the provider."
+  ],
+  "rights": { "basis": "provider_terms" },
+  "text_modification_allowed": false,
+  "verbatim_redistribution_allowed": true,
+  "attribution_required": true,
+  "accuracy": "The provider's FAQ states about 99% for the morphology, and that corrections continue.",
+  "changes_notice": "# Arranged for Ayah in another format: words.json contains the parts of speech, features, dictionary forms and roots of the original file, with the Arabic of roots and dictionary forms in Arabic letters. The words themselves are not in it, only how many characters of Tanzil's text (Uthmani, version 1.1) belong to each part. The original file is unchanged, at source/quranic-corpus-morphology-0.4.txt in the same folder. Source: the Quranic Arabic Corpus, http://corpus.quran.com"
+}

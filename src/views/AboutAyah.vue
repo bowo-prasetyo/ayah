@@ -38,7 +38,7 @@ load()
     </p>
     <p>
       You can read the complete Arabic text by surah, ayah or page, with an English translation if you choose one under
-      “Display”, and search both, online or offline. You can also bookmark ayahs, and write private notes and a study journal.
+      “Display”, and search both, online or offline. You can look up the grammar and the root of every word. You can also bookmark ayahs, and write private notes and a study journal.
     </p>
     <p>
       Version {{ version }}.
@@ -56,7 +56,7 @@ load()
 
     <h2>Offline reading and installation</h2>
     <p>
-      Ayah saves the whole Qur'an, its translation and font, the text for searching, and the application on your device
+      Ayah saves the whole Qur'an, its translation and font, the text for searching, the word information, and the application on your device
       during the first visit. The bottom of every page says when it is ready to read offline. Browsers can delete this data, for example after a long time
       without a visit. Ayah then saves it again when you are online.
     </p>
@@ -144,10 +144,31 @@ load()
         numbers of the Arabic text.
       </p>
 
+      <h2>The word information</h2>
+      <p>
+        The roots, dictionary forms and grammar of the words come from the
+        <a href="http://corpus.quran.com">Quranic Arabic Corpus</a>, version 0.4 (2011), by Kais Dukes, Language Research Group,
+        University of Leeds. All 77,429 words of the corpus were matched with the words of Tanzil's text, which Ayah shows
+        unchanged. The authors say that about 99% of the information is correct and that corrections continue, so it can contain
+        mistakes. Grammarians also explain some words differently.
+      </p>
+      <p>
+        Ayah shows no meanings of single words, because no source was found that may be used freely. Words with the same root do
+        not always have the same meaning.
+        <a href="https://github.com/bowo-prasetyo/ayah/blob/main/docs/data-sources/word-data.md">How the source was chosen and compared</a>
+      </p>
+
       <h2>Terms and licenses</h2>
       <p>Tanzil's text may be copied, but it must not be changed. Its notice reads:</p>
       <pre tabindex="0" aria-label="Tanzil copyright notice">{{ notice }}</pre>
       <p>{{ metadata.notice }}</p>
+      <p>
+        The word information is copyright (C) 2011 Kais Dukes, under the
+        <a :href="`${base}data/words/LICENSE.txt`">GNU General Public License</a>. Its terms allow use “in any website or application”
+        that names the source and links to it, and do not allow changing the original file. Its authors also ask not to use it
+        commercially. Ayah arranges it in another format, and
+        <a href="https://github.com/bowo-prasetyo/ayah/tree/main/public/data/words">keeps the original file unchanged</a>.
+      </p>
       <p>
         Pickthall's translation is in the public domain in the United States, and where copyright ends 70 years or less
         after the death of the author (1936). Other countries may differ. Some also protect
@@ -157,7 +178,7 @@ load()
         The Arabic text is set in Scheherazade New, a font by SIL, under the
         <a :href="`${base}fonts/scheherazade-new/OFL.txt`">SIL Open Font License</a>. Ayah's own code is
         <a href="https://github.com/bowo-prasetyo/ayah">open source</a> under the MIT License, which does not cover the
-        Qur'an text. <a :href="`${base}licenses.md`">Licenses of the libraries used</a> and
+        Qur'an text or the word information. <a :href="`${base}licenses.md`">Licenses of the libraries used</a> and
         <a :href="`${base}workbox-license.txt`">of Workbox</a>
       </p>
     </template>
