@@ -10,6 +10,8 @@ interface TranslationInfo {
   language: string
   lang: string
   by: string
+  /** How much is downloaded to save it, if that is the reader's choice. English is always saved, because search can always use it. */
+  download?: string
   /** What a reader has to know to understand its text. */
   remark?: string
 }
@@ -21,12 +23,14 @@ export const TRANSLATION_INFO: Record<TranslationId, TranslationInfo> = {
     language: 'Indonesian',
     lang: 'id',
     by: 'by the Ministry of Religious Affairs of Indonesia, published by QuranEnc.com (version 1.0.1)',
+    download: '0.4 MB',
   },
   'quranenc-saeed-sato': {
     option: 'Japanese: Saeed Sato, QuranEnc.com',
     language: 'Japanese',
     lang: 'ja',
     by: 'by Saeed Sato, published by QuranEnc.com (version 1.0.13)',
+    download: '0.7 MB',
     remark: 'For the terms with a star (*), the footnotes of the Japanese translation refer to a glossary, which QuranEnc.com does not include.',
   },
 }
@@ -79,3 +83,6 @@ export function splitAtNotes(text: string, notes: TranslationNote[]): { text: st
   const places = [0, ...notes.map(({ at }) => at), text.length]
   return places.slice(1).map((end, index) => ({ text: text.slice(places[index], end), note: notes[index]?.number ?? null }))
 }
+
+/** Those that are saved for offline reading only if the reader wants them. */
+export const OPTIONAL_TRANSLATIONS = TRANSLATIONS.filter((id) => TRANSLATION_INFO[id].download)

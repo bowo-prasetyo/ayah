@@ -51,7 +51,7 @@ The text is Tanzil's Uthmani text, in the transmission of Hafs 'an Asim with Kuf
 
 `public/data/translations/en/pickthall-1930/` holds Marmaduke Pickthall's English translation, transcribed from the first edition of 1930. Readers can choose it under “Display”. Its [README](public/data/translations/en/pickthall-1930/README.md) describes the method, its limits, and the rights. A person who knows the translation has not reviewed it yet.
 
-`public/data/translations/id/quranenc-indonesian-affairs/` holds an Indonesian translation of the Ministry of Religious Affairs, from [QuranEnc.com](https://quranenc.com/en/browse/indonesian_affairs). `public/data/translations/ja/quranenc-saeed-sato/` holds the Japanese translation by Saeed Sato from the same publisher. They must not be changed, and must be kept up to date: `npm run data:updates` tells whether there is a newer version. The README in each folder has the terms.
+`public/data/translations/id/quranenc-indonesian-affairs/` holds an Indonesian translation of the Ministry of Religious Affairs, from [QuranEnc.com](https://quranenc.com/en/browse/indonesian_affairs). `public/data/translations/ja/quranenc-saeed-sato/` holds the Japanese translation by Saeed Sato from the same publisher. They must not be changed, and must be kept up to date: `npm run data:updates` tells whether there is a newer version. The README in each folder has the terms. These two are saved for offline reading only when the reader wants them.
 
 ## License
 

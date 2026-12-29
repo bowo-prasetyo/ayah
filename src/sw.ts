@@ -32,11 +32,52 @@ async function download({ url, integrity }: SavedFile) {
   return response
 }
 
-/** The files that are not saved, by the key under which they belong in the cache. */
-async function findMissing() {
+/** Translations that are saved only for readers who want them. English is always saved, because search can always use it. */
+const optional = files.filter(({ url }) => /^data\/translations\/.+\/translation\.json$/.test(url))
+/** Those that open pages have asked for. Others that are already saved are kept too. */
+const wanted = new Set<string>()
+const addressOf = ({ url }: SavedFile) => new URL(url, self.location.href).href
+const withoutRevision = (address: string) => address.replace(/\?.*/, '')
+
+/** The files that should be saved and are not, by the key under which they belong in the cache, and the optional ones that are saved. */
+async function inspect() {
   const cache = await caches.open(cacheNames.precache)
   const saved = new Set((await cache.keys()).map((request) => request.url))
-  return new Map(files.map((file) => [precache.getCacheKeyForURL(file.url)!, file] as const).filter(([key]) => !saved.has(key)))
+  // In any version, so that a new version of Ayah also saves the new version of a translation.
+  const kept = new Set([...saved].map(withoutRevision))
+  const isSaved = (file: SavedFile) => saved.has(precache.getCacheKeyForURL(file.url)!)
+  const isWanted = (file: SavedFile) => !optional.includes(file) || wanted.has(file.url) || kept.has(addressOf(file))
+  const missing = files.filter((file) => isWanted(file) && !isSaved(file))
+  return {
+    missing: new Map(missing.map((file) => [precache.getCacheKeyForURL(file.url)!, file])),
+    translations: optional.filter(isSaved).map(({ url }) => url),
+  }
+}
+const findMissing = async () => (await inspect()).missing
+
+async function downloadAndSave(file: SavedFile) {
+  const response = await download(file)
+  const cache = await caches.open(cacheNames.precache)
+  await cache.put(precache.getCacheKeyForURL(file.url)!, response.clone())
+  return response
+}
+const running = new Map<string, Promise<Response>>()
+/** Downloads and saves a file, only once if a page and the check of what is missing want it at the same time. */
+async function save(file: SavedFile) {
+  let result = running.get(file.url)
+  if (!result) {
+    result = downloadAndSave(file).finally(() => running.delete(file.url))
+    running.set(file.url, result)
+  }
+  return (await result).clone()
+}
+
+async function remove(url: string) {
+  wanted.delete(url)
+  const file = optional.find((item) => item.url === url)
+  if (!file) return
+  const cache = await caches.open(cacheNames.precache)
+  for (const request of await cache.keys()) if (withoutRevision(request.url) === addressOf(file)) await cache.delete(request)
 }
 
 /** Downloads all surahs and their translations in one file (see vite.config.ts), and saves each as if it came on its own. */
@@ -60,13 +101,9 @@ async function saveMissing() {
     missing = await findMissing()
   }
 
-  const cache = await caches.open(cacheNames.precache)
-  const waiting = [...missing]
+  const waiting = [...missing.values()]
   const saveNext = async () => {
-    for (let next = waiting.shift(); next; next = waiting.shift()) {
-      const [key, file] = next
-      await download(file).then((response) => cache.put(key, response)).catch(() => {})
-    }
+    for (let next = waiting.shift(); next; next = waiting.shift()) await save(next).catch(() => {})
   }
   await Promise.all(Array.from({ length: FILES_AT_ONCE }, saveNext))
   return (await findMissing()).size
@@ -95,10 +132,39 @@ self.addEventListener('message', (event) => {
   const type = event.data?.type
   // Sent when the reader chooses to load a new version. Until then, it waits.
   if (type === 'SKIP_WAITING') self.skipWaiting()
-  // Browsers can delete saved files and keep the service worker. The answer is the number of missing files,
-  // or null at once if that cannot be found out, for example when the storage cannot be read.
-  const count = type === 'COUNT_MISSING' ? findMissing().then(({ size }) => size) : type === 'SAVE_MISSING' ? saveOnce() : null
-  if (count) event.waitUntil(count.catch(() => null).then((missing) => event.ports[0]?.postMessage(missing)))
+  if (['COUNT_MISSING', 'SAVE_MISSING', 'REMOVE'].includes(type)) {
+    event.waitUntil(answer(event.data).catch(() => null).then((result) => event.ports[0]?.postMessage(result)))
+  }
 })
 
+/**
+ * Browsers can delete saved files and keep the service worker, so a page asks what is missing. It gets null at once if
+ * that cannot be found out, for example when the storage cannot be read.
+ */
+async function answer({ type, translations, remove: removed }: { type: string; translations?: string[]; remove?: string }) {
+  for (const url of translations ?? []) wanted.add(url)
+  if (type === 'REMOVE') await remove(removed!)
+  if (type === 'SAVE_MISSING') {
+    // An attempt that is already running may not know of what this page wants.
+    const joined = saving !== undefined
+    if ((await saveOnce()) > 0 && joined) await saveOnce()
+  }
+  const found = await inspect()
+  // A page of version 1.11.1 or earlier, which can still be open, expects a number.
+  if (!translations) return found.missing.size
+  const required = [...found.missing.values()].filter((file) => !optional.includes(file))
+  return { missing: required.length, translations: found.translations }
+}
+
+// A translation is saved when it is first read.
+registerRoute(
+  ({ url }) => optional.some((file) => addressOf(file) === url.origin + url.pathname),
+  async ({ url, request }) => {
+    const file = optional.find((item) => addressOf(item) === url.origin + url.pathname)!
+    const cache = await caches.open(cacheNames.precache)
+    const saved = await cache.match(precache.getCacheKeyForURL(file.url)!)
+    // If it cannot be saved, for example because the device is full, it can still be read.
+    return saved ?? save(file).catch(() => fetch(request))
+  },
+)
 registerRoute(new PrecacheRoute(precache, { ignoreURLParametersMatching: [/.*/] }))

@@ -298,6 +298,7 @@ main :is(li, a, button, input, select) {
 
 .settings [type='radio'],
 .settings [type='checkbox'] {
+  flex: none;
   width: 1.2rem;
   height: 1.2rem;
   margin: 0;
@@ -808,7 +809,8 @@ progress {
 }
 
 /* Not disabled, because the button would lose the focus with the last word. */
-.practice-bar [aria-disabled='true'] {
+.practice-bar [aria-disabled='true'],
+.saved-translations [aria-disabled='true'] {
   border-color: var(--line);
   color: var(--muted);
 }
@@ -1105,6 +1107,26 @@ progress {
   margin: 0.5rem 0;
   font-size: 1.0625rem;
   line-height: 1.6;
+}
+
+.saved-translations {
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.saved-translations li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.75rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.saved-translations p {
+  margin: 0.25rem 0 0;
+  color: var(--muted);
 }
 
 /* Side by side where there is room, otherwise below each other. */

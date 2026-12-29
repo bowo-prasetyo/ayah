@@ -8,7 +8,7 @@
 **Deployment:** Static website / Progressive Web Application (PWA)  
 **Proposed frontend:** Vue 3 + TypeScript  
 **Application license:** MIT  
-**Version:** 1.11.1  
+**Version:** 1.12.0  
 **Date:** December 2026
 
 ---
@@ -1011,7 +1011,7 @@ The application's MIT license must not be presented as overriding third-party da
 
 Offline operation is a core requirement rather than an optional enhancement.
 
-**Status:** Implemented for reading. During the first visit, a service worker saves the application, its font, and all 114 surahs with their translations, and the search text, or nothing at all. The page says that it is ready only after that. Browsers can delete saved files and keep the service worker, so Ayah compares its list of files with what is saved whenever it opens, the reader returns to it, or the connection comes back. Missing files are saved again. This checks that files exist, not that their content is undamaged. Browser tests shut the server down and then read surahs that were never opened, at the root of a domain and below a path. They run in Chromium, Firefox and WebKit. Search and notes were tested without a network in the same way.
+**Status:** Implemented for reading. During the first visit, a service worker saves the application, its font, and all 114 surahs with the English translation, the word data and the search text, or nothing at all. Other translations are saved when the reader wants them (Section 9.3). The page says that it is ready only after that. Browsers can delete saved files and keep the service worker, so Ayah compares its list of files with what is saved whenever it opens, the reader returns to it, or the connection comes back. Missing files are saved again. This checks that files exist, not that their content is undamaged. Browser tests shut the server down and then read surahs that were never opened, at the root of a domain and below a path. They run in Chromium, Firefox and WebKit. Search and notes were tested without a network in the same way.
 
 ## 9.1 Initial Installation
 
@@ -1041,6 +1041,8 @@ After the required resources have been cached:
 Optional translations and linguistic datasets may be downloaded separately.
 
 The application must clearly identify which datasets are installed locally.
+
+**Status:** Implemented for translations in version 1.12.0. The page "Offline reading" lists them, says which are saved, and lets the reader save or remove the optional ones.
 
 Dataset updates must never silently replace a user's original source data or personal information.
 
@@ -1596,7 +1598,7 @@ The following decisions should be established before implementation:
 24. The logo and colours follow the [brand guide](BRAND.md): ink, paper, and gold, with gold reserved for a place in the text.
 25. The English translation is a new transcription of the 1930 first edition, not a copy of a digital revision. The reader sees the translator and the year, and a note in the 8 surahs that the book numbers differently.
 26. No translation is shown until the reader chooses one. It is always named as an interpretation of the meaning. The Arabic text never waits for it, and stays readable if it cannot be loaded.
-27. The translation is saved for offline reading for everyone, also when it is not shown, so that "Ready to read offline" stays true whatever the reader chooses. This adds about 270 kB to the first visit. With more translations, the reader should choose which are saved (Section 9.3).
+27. The translation is saved for offline reading for everyone, also when it is not shown, so that "Ready to read offline" stays true whatever the reader chooses. This adds about 270 kB to the first visit. Since version 1.12.0, this is only true for the English one (decision 45).
 28. Permissions that depend on expired copyright are stated only together with where they apply (Section 8).
 29. Search shows the ayah in Uthmani script, highlights matches only in the translation, and names the text in which it searched. An English query shows the translation in the results, also when the reader has not turned it on, because the reader asked for it. The search text adds about 190 kB to the first visit.
 30. The notebook uses IndexedDB directly, without Dexie.js. It has one table and four operations, about 100 lines, and one dependency less can break or lose personal data.
@@ -1618,8 +1620,9 @@ The following decisions should be established before implementation:
 40. The Quranic Arabic Corpus is included without asking its maintainers. The terms in its file allow use in any website or application that names and links the source. Its FAQ limits the data to research and non-commercial use, which Ayah fits. Its word meanings are not included, because they come from a copyrighted book. Forks that want to earn money must ask the authors or leave out `public/data/words`.
 41. Statistics are counted on the device from the displayed text and the word data, not stored. Every way of counting has its own list with its rule (Section 4.7), because there is no agreed way to count words or letters.
 42. The Indonesian translation comes from QuranEnc.com, because its terms allow republishing. The Ministry's edition of 2019 is not used (Section 7.5). Text and footnotes are kept exactly, also slips and invisible characters, because the terms forbid changes. It is one file instead of 114, because saving many files for offline reading is slow on some phones. Search uses the chosen translation, so there is no second setting for it.
-43. The Japanese translation is the one by Saeed Sato from QuranEnc.com. Its stars are kept, although the glossary they refer to is not available, because the terms forbid changes. The reader is told. All translations are still saved for offline reading for everyone. This keeps one simple meaning of "Ready to read offline", at the cost of a larger first visit. A choice of what is saved (decision 27) is the next step if more translations are added.
+43. The Japanese translation is the one by Saeed Sato from QuranEnc.com. Its stars are kept, although the glossary they refer to is not available, because the terms forbid changes. The reader is told. It was saved for offline reading for everyone until version 1.12.0 (decision 45).
 44. Readers can choose several translations. They always appear in the same order, whatever was chosen first, and together, so that the text moves only once. A search finds an ayah if one of the chosen translations has all the words; words from different translations are not combined. One that cannot be loaded is named and does not hide the others. A search says which translation it could not search, so that "No ayah found" is not misunderstood.
+45. The Indonesian and Japanese translations are saved for offline reading when the reader first shows them, or on request, and stay until the reader removes them. English is always saved, because search uses it when no translation is chosen. What is saved is itself the record of the choice, so there is no second list that could differ from it. Readers of earlier versions keep what they have. "Ready to read offline" now covers everything that is always saved, and names a chosen translation that is missing.
 
 The following questions are still open:
 

@@ -1,9 +1,12 @@
 <script setup lang="ts">
+import { RouterLink } from 'vue-router'
 import { LINE_SPACINGS, TEXT_SIZE, THEMES, TRANSLATIONS } from '../services/preferences.ts'
 import { TRANSLATION_INFO, type TranslationId } from '../services/translations.ts'
 import { clearSavedData, preferences } from '../stores/preferences.ts'
 
 const themeNames = { device: 'Device', light: 'Light', dark: 'Dark' }
+const close = (event: Event) => (event.currentTarget as HTMLElement).closest<HTMLElement>('[popover]')?.hidePopover()
+
 function choose(id: TranslationId, isChosen: boolean) {
   preferences.translations = TRANSLATIONS.filter((item) => (item === id ? isChosen : preferences.translations.includes(item)))
 }
@@ -54,6 +57,10 @@ const spacingNames = { normal: 'Normal', wide: 'Wide', wider: 'Wider' }
         {{ TRANSLATION_INFO[id].option }}
       </label>
     </fieldset>
+    <p>
+      A translation that you choose is also saved for reading offline.
+      <RouterLink to="/offline" @click="close">Choose what is saved</RouterLink>
+    </p>
     <p>These settings, your last place, your reading history, your reading plan and what you memorize are saved only on this device.</p>
     <button type="button" @click="clearSavedData">Reset and forget my places</button>
   </section>
