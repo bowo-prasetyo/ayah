@@ -502,6 +502,33 @@ for (const base of ['/', '/ayah/']) {
       await site.stop()
     })
 
+    test('does not save a translation that is only read, also after the service worker was stopped', async ({ page, browserName }) => {
+      const site = await serveSite(base)
+      await page.goto(`${site.url}#/offline`)
+      await expect(status(page)).toHaveText(READY)
+      const read = () => page.evaluate(async (file) => (await (await fetch(file)).text()).length, JA_FILE)
+      const length = readBuild(JA_FILE).length
+      // Nobody has asked to keep it.
+      expect(await read()).toBe(length)
+      expect(await savedOptional(page)).toEqual([])
+
+      await page.getByRole('button', { name: 'Save Japanese' }).click()
+      await expect(page.getByText('The Japanese translation is saved.')).toBeVisible()
+      await page.getByRole('button', { name: 'Remove Japanese' }).click()
+      await expect(page.getByText('The Japanese translation was removed.')).toBeVisible()
+      // Only Chromium lets a test stop it, as browsers do when it has nothing to do.
+      if (browserName === 'chromium') {
+        const devtools = await page.context().newCDPSession(page)
+        await devtools.send('ServiceWorker.enable')
+        await devtools.send('ServiceWorker.stopAllWorkers')
+      }
+      expect(await read()).toBe(length)
+      await returnToTab(page)
+      await expect(status(page)).toHaveText(READY)
+      expect(await savedOptional(page)).toEqual([])
+      await site.stop()
+    })
+
     test('says which chosen translation is not saved, and saves it when that is possible', async ({ page }) => {
       const changed = new Map<string, string | null>([[JA_FILE, null]])
       const site = await serveSite(base, 0, changed)
