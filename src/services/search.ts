@@ -47,16 +47,21 @@ export const normalizeArabic = (text: string) =>
     .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim()
 
+/** Japanese has no spaces between words, so a term in it can begin anywhere. */
+const JAPANESE = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー]/u
+
 /**
- * Ignores case, accents, apostrophes and punctuation. `positions` gives the place of every
+ * Ignores case, accents, apostrophes and punctuation, and the stars of the Japanese translation. Japanese
+ * letters keep their marks, because か and が are different letters. `positions` gives the place of every
  * character of the result in the original text.
  */
-function readLatin(original: string): { text: string; positions: number[] } {
+function readTranslation(original: string): { text: string; positions: number[] } {
   let text = ''
   const positions: number[] = []
   for (let i = 0; i < original.length; i++) {
-    for (const character of original[i]!.normalize('NFD').toLowerCase()) {
-      if (/[\p{M}'’‘ʼʻ`\u00AD]/u.test(character)) continue
+    const compatible = original[i]!.normalize('NFKC')
+    for (const character of JAPANESE.test(compatible) ? compatible : compatible.normalize('NFD').toLowerCase()) {
+      if (/[\p{M}'’‘ʼʻ`\u00AD*]/u.test(character)) continue
       const isLetter = /[\p{L}\p{N}]/u.test(character)
       if (!isLetter && (text === '' || text.endsWith(' '))) continue
       text += isLetter ? character : ' '
@@ -66,12 +71,16 @@ function readLatin(original: string): { text: string; positions: number[] } {
   return { text, positions }
 }
 
-export const normalizeLatin = (text: string) => readLatin(text).text.trim()
+/** Some keyboards write a Japanese letter and its mark apart, which only the whole text can join. */
+export const normalizeTranslation = (text: string) => readTranslation(text.normalize('NFKC')).text.trim()
+
+/** As it is looked for in a text that begins with a space. */
+const wantedIn = (term: string) => (JAPANESE.test(term[0] ?? '') ? term : ` ${term}`)
 
 /** Reads what was typed. Words in quotation marks form a phrase. */
 export function parseQuery(input: string): Query {
   const source = !/\p{Script=Arabic}/u.test(input) ? 'translation' : UTHMANI.test(input) ? 'uthmani' : 'arabic'
-  const normalize = source === 'translation' ? normalizeLatin : normalizeArabic
+  const normalize = source === 'translation' ? normalizeTranslation : normalizeArabic
   const terms = [...input.matchAll(/["“”„«»]([^"“”„«»]*)|[^\s"“”„«»]+/g)].flatMap(([word, phrase]) => {
     const term = normalize(phrase ?? word)
     return term ? [term] : []
@@ -81,7 +90,7 @@ export function parseQuery(input: string): Query {
 
 /** An ayah number such as 2:255, or null. */
 export function parseReference(input: string, { surahs }: Pick<GeneratedMetadata, 'surahs'>): AyahRef | null {
-  const latin = input.replace(/[\u0660-\u0669]/g, (digit) => String(digit.charCodeAt(0) - 0x660))
+  const latin = input.normalize('NFKC').replace(/[\u0660-\u0669]/g, (digit) => String(digit.charCodeAt(0) - 0x660))
   const [, surah, ayah] = /^\s*(\d{1,3})\s*:\s*(\d{1,3})\s*$/.exec(latin)?.map(Number) ?? []
   const info = surahs[(surah ?? 0) - 1]
   return info && ayah! >= 1 && ayah! <= info.ayahCount ? { surah: surah!, ayah: ayah! } : null
@@ -102,7 +111,7 @@ const isBefore = (a: AyahRef, b: AyahRef) => a.surah < b.surah || (a.surah === b
 
 /**
  * Finds the ayahs that contain every term, in the order of the Qur'an. Arabic terms can be any part
- * of a word, because Arabic joins "and", "the" and others to it. Terms in a translation are the beginning of a word.
+ * of a word, because Arabic joins "and", "the" and others to it. Terms in a translation are the beginning of a word, except in Japanese.
  *
  * `within` is a part, or empty for the whole Qur'an. An unknown part is an error, never a wider search.
  */
@@ -115,7 +124,7 @@ export function searchLines(
   const range = within === '' ? null : rangeOf(within, metadata)
   if (within !== '' && !range) throw new Error(`Unknown part of the Qur'an: ${within}`)
   if (terms.length === 0) return []
-  const wanted = source === 'translation' ? terms.map((term) => ` ${term}`) : terms
+  const wanted = source === 'translation' ? terms.map(wantedIn) : terms
   return lines
     .filter((line) => wanted.every((term) => ` ${line.text}`.includes(term)))
     .filter((line) => !range || (!isBefore(line, range[0]) && isBefore(line, range[1])))
@@ -124,11 +133,14 @@ export function searchLines(
 
 /** Divides a translation into parts that match a term and parts that do not. Joined, they give the text again. */
 export function markMatches(original: string, terms: string[]): { text: string; match: boolean }[] {
-  const { text, positions } = readLatin(original)
+  const { text, positions } = readTranslation(original)
   const matched = new Array<boolean>(original.length).fill(false)
   for (const term of terms) {
-    for (let at = ` ${text}`.indexOf(` ${term}`); at >= 0; at = ` ${text}`.indexOf(` ${term}`, at + 1)) {
-      matched.fill(true, positions[at], positions[at + term.length - 1]! + 1)
+    const wanted = wantedIn(term)
+    const offset = wanted.length - term.length
+    for (let at = ` ${text}`.indexOf(wanted); at >= 0; at = ` ${text}`.indexOf(wanted, at + 1)) {
+      const start = at + offset - 1
+      matched.fill(true, positions[start], positions[start + term.length - 1]! + 1)
     }
   }
   const parts: { text: string; match: boolean }[] = []

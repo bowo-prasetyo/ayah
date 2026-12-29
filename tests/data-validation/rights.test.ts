@@ -23,6 +23,7 @@ describe('rights', () => {
       'quran-metadata',
       'translation-en-pickthall-1930',
       'translation-id-quranenc-indonesian-affairs',
+      'translation-ja-quranenc-saeed-sato',
       'words-quranic-arabic-corpus',
     ])
   })

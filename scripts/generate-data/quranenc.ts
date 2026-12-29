@@ -3,7 +3,9 @@ import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { TranslationFile, TranslationNote } from '../../src/types/translation.ts'
 
-export const QURANENC_DIR = join(import.meta.dirname, '../../public/data/translations/id/quranenc-indonesian-affairs')
+const TRANSLATIONS = join(import.meta.dirname, '../../public/data/translations')
+export const INDONESIAN_DIR = join(TRANSLATIONS, 'id/quranenc-indonesian-affairs')
+export const JAPANESE_DIR = join(TRANSLATIONS, 'ja/quranenc-saeed-sato')
 
 interface Manifest {
   dataset: string
@@ -40,7 +42,7 @@ export function parseCsv(csv: string): { information: string; rows: Row[] } {
 
 /** Takes the marks, such as [12], out of the text, and remembers where they stand. Nothing else changes. */
 export function readNotes({ ayah, text, footnotes }: Row): { text: string; notes: TranslationNote[] } {
-  const texts = footnotes === '' ? [] : footnotes.split(/\n(?=\[\d+\])/)
+  const texts = footnotes === '' ? [] : footnotes.split(/[ \n](?=\[\d+\])/)
   const notes: TranslationNote[] = []
   let plain = ''
   let read = 0
@@ -49,7 +51,7 @@ export function readNotes({ ayah, text, footnotes }: Row): { text: string; notes
     read = mark.index + mark[0].length
     const note = texts[notes.length]
     if (!note?.startsWith(mark[0])) throw new Error(`Footnote ${mark[0]} is missing`)
-    notes.push({ ayah, number: Number(mark[1]), at: plain.length, text: note.slice(mark[0].length).replace(/^ /, '') })
+    notes.push({ ayah, number: Number(mark[1]), at: plain.length, text: note.slice(mark[0].length).replace(/^\s/, '') })
   }
   if (notes.length !== texts.length) throw new Error('A footnote is not used')
   return { text: plain + text.slice(read), notes }
@@ -58,10 +60,10 @@ export function readNotes({ ayah, text, footnotes }: Row): { text: string; notes
 const sha256 = (content: string | Uint8Array) => `sha256:${createHash('sha256').update(content).digest('hex')}`
 const toJson = (value: unknown) => `${JSON.stringify(value, null, 1)}\n`
 
-/** Returns the content of every generated file, keyed by its path relative to QURANENC_DIR. */
-export async function buildQuranEnc(): Promise<Map<string, string>> {
-  const manifest = JSON.parse(await readFile(join(QURANENC_DIR, 'manifest.json'), 'utf8')) as Manifest
-  const source = await readFile(join(QURANENC_DIR, manifest.file))
+/** Returns the content of every generated file, keyed by its path relative to the folder of the translation. */
+export async function buildQuranEnc(directory: string): Promise<Map<string, string>> {
+  const manifest = JSON.parse(await readFile(join(directory, 'manifest.json'), 'utf8')) as Manifest
+  const source = await readFile(join(directory, manifest.file))
   if (sha256(source) !== manifest.source_checksum) throw new Error(`${manifest.file} does not match its checksum`)
   const { information, rows } = parseCsv(source.toString('utf8'))
   const surahs: TranslationFile['surahs'] = []

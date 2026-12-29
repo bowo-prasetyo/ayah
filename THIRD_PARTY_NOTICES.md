@@ -91,12 +91,17 @@ The data stays in files of its own and is not part of Ayah's source code, which 
 - **Files:** `public/data/translations/en/pickthall-1930/`, transcribed for Ayah from [scans of the book](https://archive.org/details/dli.ministry.16944). The method and the changes are described in the README of that folder
 - **Rights:** Public domain in the United States, and where copyright ends 70 years or less after the author's death (1936). Other countries may differ, and some protect an author's right to be named after copyright has ended. Please name the translator and the edition everywhere. This is not legal advice
 
-## Indonesian translation from QuranEnc.com
+## Indonesian and Japanese translations from QuranEnc.com
 
 - **Work:** Indonesian translation of the meanings of the Qur'an, issued by the Ministry of Religious Affairs of the Republic of Indonesia, developed under the supervision of Rowwad Translation Center
 - **Publisher and source:** [QuranEnc.com](https://quranenc.com/en/browse/indonesian_affairs), version 1.0.1
 - **Files:** `public/data/translations/id/quranenc-indonesian-affairs/`: QuranEnc's file, unchanged, and `translation.json`, which has the same text and footnotes in another format
-- **Terms:** Not under the MIT License. QuranEnc's terms read:
+
+- **Work:** Japanese translation of the meanings of the Qur'an by Saeed Sato, developed under the supervision of Rowwad Translation Center
+- **Publisher and source:** [QuranEnc.com](https://quranenc.com/en/browse/japanese_saeedsato), version 1.0.13
+- **Files:** `public/data/translations/ja/quranenc-saeed-sato/`, in the same way
+
+Both are not under the MIT License. QuranEnc's terms read:
 
 ```text
 Contents of the translations can be downloaded and re-published, with the following terms and conditions:

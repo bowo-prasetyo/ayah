@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.10.0 (December 2026)
+
+- **Japanese translation.** Choose "Japanese: Saeed Sato, QuranEnc.com" under "Display": the translation by Saeed Sato with 4,891 footnotes, as published by QuranEnc.com in version 1.0.13.
+- When it is chosen, search finds Japanese words, also inside a sentence, where Japanese has no spaces. A word typed in kana does not find the same word in kanji.
+- An ayah number can also be typed with full-width digits, such as ２：２５５.
+- It is saved for offline reading too. The first visit downloads about 0.7 MB more.
+
 ## 1.9.0 (December 2026)
 
 - **Indonesian translation.** Choose "Indonesia: Kemenag, QuranEnc.com" under "Display": a translation of the Ministry of Religious Affairs of Indonesia with 930 footnotes, as published by QuranEnc.com in version 1.0.1. It is not the Ministry's edition of 2019.

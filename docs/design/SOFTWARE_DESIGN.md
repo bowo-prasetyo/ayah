@@ -8,7 +8,7 @@
 **Deployment:** Static website / Progressive Web Application (PWA)  
 **Proposed frontend:** Vue 3 + TypeScript  
 **Application license:** MIT  
-**Version:** 1.9.0  
+**Version:** 1.10.0  
 **Date:** December 2026
 
 ---
@@ -237,7 +237,7 @@ Roots, dictionary forms and grammar come from the Quranic Arabic Corpus, version
 
 The search engine must operate entirely within the browser.
 
-**Status:** Implemented for Arabic and for the English and Indonesian translations, with filters by surah and juz. An ayah number such as 2:255 leads to that ayah. Response times on a real low-end phone have not been measured yet.
+**Status:** Implemented for Arabic and for the English, Indonesian and Japanese translations, with filters by surah and juz. An ayah number such as 2:255 leads to that ayah. Response times on a real low-end phone have not been measured yet.
 
 ### Search capabilities
 
@@ -281,7 +281,7 @@ Hamza on waw and yeh (ؤ, ئ) is not unified with other letters.
 
 - Arabic letters search the Arabic text, and anything else the translation that the reader has chosen, or the English one if they have chosen none.
 - An ayah must contain every word, in any order. Words in quotation marks form a phrase.
-- An Arabic word can be any part of a word, because Arabic joins "and", "the" and others to it. A word of a translation is the beginning of a word, so "art" does not find "heart".
+- An Arabic word can be any part of a word, because Arabic joins "and", "the" and others to it. A word of a translation is the beginning of a word, so "art" does not find "heart". Japanese has no spaces between words, so a Japanese word can begin anywhere. Kana and kanji are not unified.
 - A search can be limited to one surah or juz. If an address names a part that does not exist, nothing is searched, and the reader can choose to search the whole Qur'an. A limit that is not understood must never widen a search.
 - Words copied from the reader have the Uthmani spelling. If a query contains a sign that only this spelling has, such as the small alef, the Uthmani text is searched instead of Simple Clean.
 
@@ -856,7 +856,7 @@ Indonesian Regulation PMA No. 9 of 2025 states that the text of the Mushaf Al-Qu
 
 **Status:** Since version 1.9.0, Ayah has a translation of the Ministry from QuranEnc.com (`indonesian_affairs`), whose terms (Section 7.6) allow republishing. It is not the edition of 2019. The README in `public/data/translations/id/quranenc-indonesian-affairs/` lists each condition and how Ayah meets it. Before every release, `npm run data:updates` checks whether QuranEnc has a newer version.
 
-**The edition of 2019** can replace it if LPMQ gives permission. Article 43(b) of the Indonesian Law 28 of 2014 on Copyrights may allow the use of what the government has published, unless it is stated to be protected. But LPMQ is reported to have registered copyright in some of its products, and it gives developers access to this translation after a letter of application. A "Public Domain Mark" on a copy at archive.org was chosen by its uploader and proves nothing.
+**The edition of 2019** is not used, and is not planned: the translation from QuranEnc is enough for Ayah. It would need permission from LPMQ. Article 43(b) of the Indonesian Law 28 of 2014 on Copyrights may allow the use of what the government has published, unless it is stated to be protected. But LPMQ is reported to have registered copyright in some of its products, and it gives developers access to this translation after a letter of application. A "Public Domain Mark" on a copy at archive.org was chosen by its uploader and proves nothing.
 
 **Certificate of verification:** Regulation 44 of 2016 of the Minister of Religious Affairs requires a *Surat Tanda Tashih* for every Mushaf, printed or digital, that is published or distributed in Indonesia. Whether this applies to Ayah's Arabic text, and whether Regulation 9 of 2025 changed it, is an open question.
 
@@ -887,9 +887,9 @@ QuranEnc states that its translations can be downloaded and republished under co
 
 Some pages list only part of these conditions, so the terms must be confirmed for each translation. The update condition also requires a defined process for publishing new versions, consistent with Section 9.3.
 
-QuranEnc is the recommended first candidate for Japanese. For other sources, public accessibility does not establish open redistribution rights.
+**Status:** Since version 1.10.0, Ayah has the translation by Saeed Sato from QuranEnc.com. The README in `public/data/translations/ja/quranenc-saeed-sato/` lists each condition and how Ayah meets it. For other sources, public accessibility does not establish open redistribution rights.
 
-Before bundling any Japanese translation:
+Before bundling another Japanese translation:
 
 1. Identify the translator.
 2. Identify the publisher or rights holder.
@@ -1278,7 +1278,7 @@ Deliverables:
 
 - English translation (Pickthall 1930), required for the first release.
 - Indonesian translation, added in version 1.9.0 (Section 7.5).
-- Japanese translation, subject to permission.
+- Japanese translation, added in version 1.10.0 (Section 7.6).
 - Translation selection.
 - Arabic and translation side-by-side display.
 - Translation provenance information.
@@ -1513,7 +1513,7 @@ This corresponds to Phases 1 to 4 of the roadmap. Word Explorer, comparative tra
 **Status:** Implemented as version 1.0.0. The items above were checked on the published website in Chromium. These parts of Phases 1 to 4 are not in it:
 
 - Navigation by manzil and ruku (Section 4.1). Navigation by juz and hizb was added in version 1.1.0. The P1 parts of the notebook followed: collections, which also serve as tags, in 1.2.0, and the study journal in 1.3.0.
-- A Japanese translation. The Indonesian one was added in version 1.9.0.
+- Translations into other languages than English. The Indonesian one was added in version 1.9.0, and the Japanese one in 1.10.0.
 - A measurement of search on a low-end phone, and a test on a real iPhone.
 
 Version 1.3.1 was tried on a real Android phone with Chrome: reading, text size, search, notebook, export and import, installation, and offline use worked. An unfinished note was lost when the reader switched to another app, which version 1.3.2 corrected. This was confirmed on the same phone. Saving for offline reading took about a minute there, much longer than in the tests.
@@ -1551,8 +1551,8 @@ The original Qur'an text will remain protected from accidental modification, whi
 | MASAQ | Not used: no roots or dictionary forms | CC BY-NC 3.0 |
 | Q-RAN | Linguistic data and research | CC BY 4.0 for its identified data; upstream restrictions apply |
 | Pickthall 1930 | English translation | Public domain in the United States and where copyright ends 70 years or less after the author's death; transcribed from the first edition |
-| LPMQ, Kemenag | Indonesian translation (2019) | Not included; permission of LPMQ needed |
-| QuranEnc | Indonesian translation (Ministry of Religious Affairs, version 1.0.1); possibly Japanese | Republishing allowed under conditions; confirm for each translation |
+| LPMQ, Kemenag | Indonesian translation (2019) | Not used; it would need permission from LPMQ |
+| QuranEnc | Indonesian (Ministry of Religious Affairs, version 1.0.1) and Japanese (Saeed Sato, version 1.0.13) translations | Republishing allowed under conditions |
 | Tokyo Camii Publishing | Japanese translation | Permission required unless otherwise licensed |
 | Scheherazade New | Typeface of the Qur'an text | SIL Open Font License |
 | Amiri | Lettering of the logo | SIL Open Font License |
@@ -1613,12 +1613,13 @@ The following decisions should be established before implementation:
 
 40. The Quranic Arabic Corpus is included without asking its maintainers. The terms in its file allow use in any website or application that names and links the source. Its FAQ limits the data to research and non-commercial use, which Ayah fits. Its word meanings are not included, because they come from a copyrighted book. Forks that want to earn money must ask the authors or leave out `public/data/words`.
 41. Statistics are counted on the device from the displayed text and the word data, not stored. Every way of counting has its own list with its rule (Section 4.7), because there is no agreed way to count words or letters.
-42. The Indonesian translation comes from QuranEnc.com, because its terms allow republishing. The Ministry's edition of 2019 waits for LPMQ's permission (Section 7.5). Text and footnotes are kept exactly, also slips and invisible characters, because the terms forbid changes. It is one file instead of 114, because saving many files for offline reading is slow on some phones. Search uses the chosen translation, so there is no second setting for it.
+42. The Indonesian translation comes from QuranEnc.com, because its terms allow republishing. The Ministry's edition of 2019 is not used (Section 7.5). Text and footnotes are kept exactly, also slips and invisible characters, because the terms forbid changes. It is one file instead of 114, because saving many files for offline reading is slow on some phones. Search uses the chosen translation, so there is no second setting for it.
+43. The Japanese translation is the one by Saeed Sato from QuranEnc.com. Its stars are kept, although the glossary they refer to is not available, because the terms forbid changes. The reader is told. All translations are still saved for offline reading for everyone. This keeps one simple meaning of "Ready to read offline", at the cost of a larger first visit. A choice of what is saved (decision 27) is the next step if more translations are added.
 
 The following questions are still open:
 
 1. Review of the five recorded differences (three in code points, 15:7 in word spacing, 17:7 in font rendering), the comparison rules, and the drawing of the text in Scheherazade New by someone qualified in Qur'anic orthography.
 2. Review of a sample of the transcribed translation, against the 1930 book, by someone who knows Pickthall's translation.
-3. Permission of LPMQ to publish the Indonesian translation of 2019, and whether Ayah's Arabic text needs a certificate of verification in Indonesia.
+3. Whether Ayah's Arabic text needs a certificate of verification in Indonesia.
 
 **End of Design Document**

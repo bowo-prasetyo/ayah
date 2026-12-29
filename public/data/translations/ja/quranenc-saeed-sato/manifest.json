@@ -1,0 +1,40 @@
+{
+  "dataset": "translation-ja-quranenc-saeed-sato",
+  "purpose": "display",
+  "title": "Japanese Translation - Saeed Sato",
+  "translator": "Saeed Sato",
+  "language": "ja",
+  "provider": "QuranEnc.com",
+  "provider_key": "japanese_saeedsato",
+  "version": "1.0.13",
+  "last_update": "2026-06-24",
+  "source": "https://quranenc.com/en/browse/japanese_saeedsato",
+  "notice": "Japanese translation of the meanings of the Qur'an by Saeed Sato, developed under the supervision of Rowwad Translation Center. Publisher and source: QuranEnc.com, version 1.0.13. It may be republished only without modification, addition or deletion.",
+  "license": "Terms of QuranEnc.com",
+  "terms": {
+    "source": "https://quranenc.com/en/browse/japanese_saeedsato",
+    "quotes": [
+      "Contents of the translations can be downloaded and re-published, with the following terms and conditions:",
+      "No modification, addition, or deletion of the content.",
+      "Clearly referring to the publisher and the source (QuranEnc.com).",
+      "Mentioning the version number when re-publishing the translation.",
+      "Notifying the source (QuranEnc.com) of any note on the translation.",
+      "Updating the translation according to the latest version issued from the source (QuranEnc.com).",
+      "Inappropriate advertisements must not be included when displaying translations of the meanings of the Noble Quran."
+    ]
+  },
+  "open_questions": [
+    "This entry is not legal advice.",
+    "The footnotes refer to a glossary, which QuranEnc.com does not include in its data or its PDF file."
+  ],
+  "rights": {
+    "basis": "provider_terms"
+  },
+  "text_modification_allowed": false,
+  "verbatim_redistribution_allowed": true,
+  "attribution_required": true,
+  "attribution": "Japanese translation by Saeed Sato, from QuranEnc.com, version 1.0.13",
+  "obtained": "2026-12-29",
+  "file": "source/japanese_saeedsato_v1.0.13-csv.1.csv",
+  "source_checksum": "sha256:84dff07649273d3316ea802f7da83f4e29be749267f91e2c0c909e16261804e2"
+}

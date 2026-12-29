@@ -5,6 +5,7 @@
   "translator": "Ministry of Religious Affairs of the Republic of Indonesia (Kementerian Agama RI)",
   "language": "id",
   "provider": "QuranEnc.com",
+  "provider_key": "indonesian_affairs",
   "version": "1.0.1",
   "last_update": "2025-06-23",
   "source": "https://quranenc.com/en/browse/indonesian_affairs",

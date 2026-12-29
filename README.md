@@ -7,7 +7,7 @@
 
 An open-source Qur'an study environment that runs entirely in the browser and is designed to be offline-first.
 
-Read the complete Qur'an by surah, juz, hizb, ayah or page of the Medina Mushaf, with an optional English or Indonesian translation. Ayah has search in Arabic and in the translations, the grammar and root of every word, statistics with the way they are counted, themes and text settings, private bookmarks, notes, collections and a study journal, help with memorizing, optional reading plans, an export and import of all these, an optional reading history, and offline reading. It has no accounts, ads or tracking.
+Read the complete Qur'an by surah, juz, hizb, ayah or page of the Medina Mushaf, with an optional English, Indonesian or Japanese translation. Ayah has search in Arabic and in the translations, the grammar and root of every word, statistics with the way they are counted, themes and text settings, private bookmarks, notes, collections and a study journal, help with memorizing, optional reading plans, an export and import of all these, an optional reading history, and offline reading. It has no accounts, ads or tracking.
 
 **Open it at <https://bowo-prasetyo.github.io/ayah/>.** The [changelog](CHANGELOG.md) lists what is new and the known limits. See the [design document](docs/design/SOFTWARE_DESIGN.md) and the [brand guide](docs/design/BRAND.md).
 
@@ -31,7 +31,7 @@ Requires Node.js 22.18 or later.
 | `npm run build` | Build the website into `dist/` |
 | `npm run data:build` | Generate the data files from the original datasets and the translation |
 | `npm run data:check` | Verify that the generated files are up to date |
-| `npm run data:updates` | Ask QuranEnc.com whether the Indonesian translation has a newer version (before every release) |
+| `npm run data:updates` | Ask QuranEnc.com whether the Indonesian and Japanese translations have a newer version (before every release) |
 | `npm test` | Run the tests, including validation of the Qur'an text |
 | `npm run test:e2e` | Build the website and test it in a browser (first run `npx playwright install chromium`) |
 | `npm run test:e2e:firefox`, `npm run test:e2e:webkit` | The same tests in Firefox and in WebKit, the engine of Safari (install `firefox` or `webkit` first) |
@@ -51,7 +51,7 @@ The text is Tanzil's Uthmani text, in the transmission of Hafs 'an Asim with Kuf
 
 `public/data/translations/en/pickthall-1930/` holds Marmaduke Pickthall's English translation, transcribed from the first edition of 1930. Readers can choose it under “Display”. Its [README](public/data/translations/en/pickthall-1930/README.md) describes the method, its limits, and the rights. A person who knows the translation has not reviewed it yet.
 
-`public/data/translations/id/quranenc-indonesian-affairs/` holds an Indonesian translation of the Ministry of Religious Affairs, from [QuranEnc.com](https://quranenc.com/en/browse/indonesian_affairs). It must not be changed, and must be kept up to date: `npm run data:updates` tells whether there is a newer version. Its [README](public/data/translations/id/quranenc-indonesian-affairs/README.md) has the terms.
+`public/data/translations/id/quranenc-indonesian-affairs/` holds an Indonesian translation of the Ministry of Religious Affairs, from [QuranEnc.com](https://quranenc.com/en/browse/indonesian_affairs). `public/data/translations/ja/quranenc-saeed-sato/` holds the Japanese translation by Saeed Sato from the same publisher. They must not be changed, and must be kept up to date: `npm run data:updates` tells whether there is a newer version. The README in each folder has the terms.
 
 ## License
 
