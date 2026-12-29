@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { gzipSync } from 'node:zlib'
 import { describe, expect, it } from 'vitest'
 import { INDONESIAN_DIR, JAPANESE_DIR, parseCsv, readNotes } from '../../scripts/generate-data/quranenc.ts'
 import { notesByAyah, splitAtNotes, TRANSLATION_INFO } from '../../src/services/translations.ts'
@@ -19,6 +20,11 @@ describe.each([
   const { notice, surahs } = json<TranslationFile>(join(directory, 'translation.json'))
   const manifest = json<Record<string, string>>(join(directory, 'manifest.json'))
   const source = readFileSync(join(directory, manifest.file!), 'utf8').replaceAll('\r\n', '\n')
+
+  it('says how much is downloaded to save it', () => {
+    const size = gzipSync(readFileSync(join(directory, 'translation.json'))).length
+    expect(TRANSLATION_INFO[id].download).toBe(`${(size / 1e6).toFixed(1)} MB`)
+  })
 
   it('has every ayah, and names its publisher, source and version', () => {
     expect(surahs.map(({ ayahs }) => ayahs.length)).toEqual(metadata.surahs.map(({ ayahCount }) => ayahCount))

@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto'
+import AxeBuilder from '@axe-core/playwright'
 import { expect, test, webkit, type Page } from '@playwright/test'
 import { original } from './original.ts'
 import { listBuild, readBuild, serveSite } from './site.ts'
@@ -38,6 +39,24 @@ function newVersion(version: string) {
   return { index, worker: worker.replace(entry, JSON.stringify({ url: 'index.html', revision: `version-${version}`, integrity })) }
 }
 
+const ID_FILE = 'data/translations/id/quranenc-indonesian-affairs/translation.json'
+const JA_FILE = 'data/translations/ja/quranenc-saeed-sato/translation.json'
+const INDONESIAN = 'Indonesia: Kemenag, QuranEnc.com'
+const JAPANESE = 'Japanese: Saeed Sato, QuranEnc.com'
+const chooseTranslations = async (page: Page, ...names: string[]) => {
+  await page.getByRole('button', { name: 'Display' }).click()
+  for (const name of names) await page.getByLabel(name).check()
+  await page.keyboard.press('Escape')
+}
+/** The translations that are saved and are not always saved. */
+const savedOptional = (page: Page) =>
+  page.evaluate(async () => {
+    const found: string[] = []
+    for (const name of await caches.keys())
+      for (const { url } of await (await caches.open(name)).keys()) if (url.includes('/translation.json')) found.push(url.replace(/^.*(data\/[^?]*).*$/, '$1'))
+    return found.sort()
+  })
+
 const notice = (page: Page) => page.getByText('A new version of Ayah is ready.')
 
 for (const base of ['/', '/ayah/']) {
@@ -49,6 +68,11 @@ for (const base of ['/', '/ayah/']) {
     test('reads the whole Qur\'an without a network, after only opening the first page', async ({ page }) => {
       const site = await serveSite(base)
       await page.goto(site.url)
+      await expect(status(page)).toHaveText(READY)
+      // English is always saved. The others are saved when they are chosen.
+      expect(site.requested.filter((name) => name.endsWith('/translation.json'))).toEqual([])
+      await chooseTranslations(page, INDONESIAN, JAPANESE)
+      await expect.poll(() => savedOptional(page)).toEqual([ID_FILE, JA_FILE])
       await expect(status(page)).toHaveText(READY)
       await site.stop()
       await expect(page.request.get(site.url)).rejects.toThrow('ECONNREFUSED')
@@ -69,11 +93,7 @@ for (const base of ['/', '/ayah/']) {
       expect(await later.evaluate(() => [...document.fonts].map((font) => font.status))).toEqual(['loaded'])
 
       // The translations of a surah that was never opened with them.
-      await later.getByRole('button', { name: 'Display' }).click()
-      for (const name of ['English: Pickthall, 1930', 'Indonesia: Kemenag, QuranEnc.com', 'Japanese: Saeed Sato, QuranEnc.com']) {
-        await later.getByLabel(name).check()
-      }
-      await later.keyboard.press('Escape')
+      await chooseTranslations(later, 'English: Pickthall, 1930')
       await expect(later.locator('#ayah-255 [data-translation-text]')).toContainText([
         'Allah! There is no God save Him',
         'Allah, tidak ada tuhan selain Dia. Yang Mahahidup',
@@ -353,6 +373,116 @@ for (const base of ['/', '/ayah/']) {
       await expect(other.getByRole('heading', { name: 'About Ayah' })).toBeVisible()
       await other.getByRole('button', { name: 'Load it now' }).click()
       await expect.poll(() => version(other).catch(() => null)).toBe('2')
+      await site.stop()
+    })
+
+    test('saves a translation once when it is chosen, and keeps it until it is removed', async ({ page }) => {
+      const site = await serveSite(base)
+      await page.goto(`${site.url}#/112`)
+      await expect(status(page)).toHaveText(READY)
+      await chooseTranslations(page, JAPANESE)
+      await expect(page.locator('[data-translation-text]')).toHaveCount(4)
+      await expect.poll(() => savedOptional(page)).toEqual([JA_FILE])
+      await expect(status(page)).toHaveText(READY)
+      // The reader and the check wanted it at the same time.
+      expect(site.requested.filter((name) => name.endsWith('/translation.json'))).toEqual([JA_FILE])
+
+      await page.goto(`${site.url}#/offline`)
+      const row = (name: string) => page.locator('.saved-translations li', { hasText: name })
+      await expect(row('English')).toContainText('Always saved')
+      await expect(row('Japanese')).toContainText('Saved, because you show it')
+      await expect(page.locator('.saved-translations button')).toHaveText(['Save Indonesian'])
+
+      await page.setViewportSize({ width: 320, height: 640 })
+      for (const colorScheme of ['light', 'dark'] as const) {
+        await page.emulateMedia({ colorScheme })
+        expect((await new AxeBuilder({ page }).analyze()).violations.map(({ id }) => id)).toEqual([])
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+      await page.setViewportSize({ width: 1280, height: 720 })
+
+      // Hiding it does not remove it.
+      await page.getByRole('button', { name: 'Display' }).click()
+      await page.getByLabel(JAPANESE).uncheck()
+      await page.keyboard.press('Escape')
+      await page.reload()
+      await expect(status(page)).toHaveText(READY)
+      expect(await savedOptional(page)).toEqual([JA_FILE])
+
+      await page.getByRole('button', { name: 'Remove Japanese' }).click()
+      await expect(page.getByText('The Japanese translation was removed.')).toBeVisible()
+      await expect(page.getByRole('button', { name: 'Save Japanese' })).toBeFocused()
+      expect(await savedOptional(page)).toEqual([])
+      await returnToTab(page)
+      await expect(status(page)).toHaveText(READY)
+      expect(await savedOptional(page)).toEqual([])
+
+      // Saved without showing it.
+      await page.getByRole('button', { name: 'Save Indonesian' }).click()
+      await expect(page.getByText('The Indonesian translation is saved.')).toBeVisible()
+      expect(await savedOptional(page)).toEqual([ID_FILE])
+      await site.stop()
+      await page.reload()
+      await expect(page.getByRole('button', { name: 'Remove Indonesian' })).toBeVisible()
+      await page.getByRole('button', { name: 'Save Japanese' }).click()
+      await expect(page.getByText('The Japanese translation could not be saved.')).toBeVisible()
+      await page.goto(`${site.url}#/2/255`)
+      await chooseTranslations(page, INDONESIAN)
+      await expect(page.locator('#ayah-255 [data-translation-text]')).toContainText('Allah, tidak ada tuhan selain Dia')
+    })
+
+    test('says which chosen translation is not saved, and saves it when that is possible', async ({ page }) => {
+      const changed = new Map<string, string | null>([[JA_FILE, null]])
+      const site = await serveSite(base, 0, changed)
+      await page.goto(`${site.url}#/112`)
+      await expect(status(page)).toHaveText(READY)
+      await chooseTranslations(page, JAPANESE)
+      await expect(page.getByRole('alert')).toContainText('The Japanese translation could not be loaded')
+      await expect(status(page)).toHaveText('Ready to read offline, but not the Japanese translation. Ayah will try again later.')
+      changed.clear()
+      await returnToTab(page)
+      await expect(status(page)).toHaveText(READY)
+      expect(await savedOptional(page)).toEqual([JA_FILE])
+      await site.stop()
+    })
+
+    test('keeps the translations that an earlier version saved, also with a new content', async ({ page }) => {
+      const changed = new Map<string, string | null>()
+      const site = await serveSite(base, 0, changed)
+      await page.goto(site.url)
+      await expect(status(page)).toHaveText(READY)
+      // Earlier versions saved all translations. Here, one is an older text and nobody has chosen it.
+      await page.evaluate(async (file) => {
+        const cache = await caches.open((await caches.keys()).find((name) => name.includes('precache'))!)
+        await cache.put(`${file}?__WB_REVISION__=old`, new Response('{}'))
+      }, JA_FILE)
+      const { index, worker } = newVersion('2')
+      changed.set('index.html', index).set('sw.js', worker)
+      await page.reload()
+      await page.getByRole('button', { name: 'Load it now' }).click()
+      await expect(page.locator('html')).toHaveAttribute('data-version', '2')
+      await expect(status(page)).toHaveText(READY)
+      // Only the new one, complete.
+      await expect.poll(() => savedOptional(page)).toEqual([JA_FILE])
+      await site.stop()
+      await page.goto(`${site.url}#/112`)
+      await chooseTranslations(page, JAPANESE)
+      await expect(page.locator('[data-translation-text]')).toHaveCount(4)
+    })
+
+    test('answers a page of an earlier version with a number', async ({ page }) => {
+      const site = await serveSite(base)
+      await page.goto(site.url)
+      await expect(status(page)).toHaveText(READY)
+      const missing = await page.evaluate(async () => {
+        const { active } = await navigator.serviceWorker.ready
+        return new Promise((resolve) => {
+          const { port1, port2 } = new MessageChannel()
+          port1.onmessage = ({ data }) => resolve(data)
+          active!.postMessage({ type: 'COUNT_MISSING' }, [port2])
+        })
+      })
+      expect(missing).toBe(0)
       await site.stop()
     })
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.12.0 (December 2026)
+
+- **Choose which translations are saved for offline reading.** The Indonesian and Japanese translations are now saved only when you choose them under "Display". They stay saved until you remove them on the new page "Offline reading", where you can also save one without showing it.
+- The first visit downloads about 1.1 MB less. The Arabic text, the word information and the English translation are still saved for everyone.
+- If you have used Ayah before, the translations that are already saved on your device stay there.
+- The bottom of the page says if a translation that you have chosen is not saved yet.
+
 ## 1.11.1 (December 2026)
 
 - If a chosen translation cannot be loaded, search and the pages of the roots still show the others. In 1.11.0, they showed only an error. All pages now name the missing translation, and search says when it could not search one.

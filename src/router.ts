@@ -6,6 +6,7 @@ import JuzList from './views/JuzList.vue'
 import MemorizeView from './views/MemorizeView.vue'
 import NotebookView from './views/NotebookView.vue'
 import NotFound from './views/NotFound.vue'
+import OfflineView from './views/OfflineView.vue'
 import PlanView from './views/PlanView.vue'
 import PracticeView from './views/PracticeView.vue'
 import RootsView from './views/RootsView.vue'
@@ -54,6 +55,7 @@ export const router = createRouter({
       component: WordsView,
       props: ({ params }) => ({ surah: Number(params.surah), ayah: Number(params.ayah), word: params.word ? Number(params.word) : null }),
     },
+    { path: '/offline', name: 'offline', component: OfflineView },
     { path: '/roots', name: 'roots', component: RootsView },
     {
       path: '/root/:root',

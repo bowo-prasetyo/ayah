@@ -56,8 +56,9 @@ load()
 
     <h2>Offline reading and installation</h2>
     <p>
-      Ayah saves the whole Qur'an, its translations and font, the text for searching, the word information, and the application on your device
-      during the first visit. The bottom of every page says when it is ready to read offline. Browsers can delete this data, for example after a long time
+      Ayah saves the whole Qur'an, its font, the English translation, the text for searching, the word information, and the application on your device
+      during the first visit. Other translations are saved when you choose them.
+      <RouterLink to="/offline">Choose which translations are saved</RouterLink>. The bottom of every page says when it is ready to read offline. Browsers can delete this data, for example after a long time
       without a visit. Ayah then saves it again when you are online.
     </p>
     <p>
