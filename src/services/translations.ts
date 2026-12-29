@@ -10,6 +10,8 @@ interface TranslationInfo {
   language: string
   lang: string
   by: string
+  /** What a reader has to know to understand its text. */
+  remark?: string
 }
 
 export const TRANSLATION_INFO: Record<TranslationId, TranslationInfo> = {
@@ -19,6 +21,13 @@ export const TRANSLATION_INFO: Record<TranslationId, TranslationInfo> = {
     language: 'Indonesian',
     lang: 'id',
     by: 'by the Ministry of Religious Affairs of Indonesia, published by QuranEnc.com (version 1.0.1)',
+  },
+  'quranenc-saeed-sato': {
+    option: 'Japanese: Saeed Sato, QuranEnc.com',
+    language: 'Japanese',
+    lang: 'ja',
+    by: 'by Saeed Sato, published by QuranEnc.com (version 1.0.13)',
+    remark: 'For the terms with a star (*), its footnotes refer to a glossary, which QuranEnc.com does not include.',
   },
 }
 

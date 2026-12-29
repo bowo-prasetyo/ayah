@@ -1,6 +1,6 @@
 import type { GeneratedSurah } from '../types/quran.ts'
 import { loadSearchText, loadSurah, loadTranslation } from './quran-data.ts'
-import { normalizeArabic, normalizeLatin, type SearchLine, type SearchSource } from './search.ts'
+import { normalizeArabic, normalizeTranslation, type SearchLine, type SearchSource } from './search.ts'
 import { splitBasmalah } from './surah-text.ts'
 import type { TranslationId } from './translations.ts'
 
@@ -29,7 +29,7 @@ export async function loadLines(source: SearchSource, translation: TranslationId
     source === 'translation'
       ? (await everySurah((number) => loadTranslation(translation, number))).map(({ ayahs }) => ayahs)
       : await loadTexts(source)
-  const normalize = source === 'translation' ? normalizeLatin : normalizeArabic
+  const normalize = source === 'translation' ? normalizeTranslation : normalizeArabic
   const lines = surahs.flatMap((ayahs, s) => ayahs.map((text, a) => ({ surah: s + 1, ayah: a + 1, text: normalize(text) })))
   prepared.set(key, lines)
   return lines

@@ -223,6 +223,7 @@ watch([() => props.ayah, status], showAyah)
         {{ TRANSLATION_INFO[translation.id].by }}, not a replacement for the Arabic.
         <RouterLink to="/about">About this translation</RouterLink>
       </p>
+      <p v-if="TRANSLATION_INFO[translation.id].remark">{{ TRANSLATION_INFO[translation.id].remark }}</p>
       <p v-if="translation.numberingNote">{{ translation.numberingNote }}</p>
     </div>
     <LoadError v-else-if="translationFailed" @retry="showTranslation">The translation</LoadError>

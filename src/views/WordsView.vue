@@ -99,7 +99,7 @@ watch(() => [props.surah, props.ayah, preferences.translation], showTranslation,
       <TranslationText v-bind="translation" />
       <p class="word-source">
         The {{ TRANSLATION_INFO[translation.id].language }} is an interpretation of the meaning of the whole ayah
-        {{ TRANSLATION_INFO[translation.id].by }}.
+        {{ TRANSLATION_INFO[translation.id].by }}. {{ TRANSLATION_INFO[translation.id].remark }}
       </p>
     </template>
     <nav class="choices" aria-label="Previous and next ayah">

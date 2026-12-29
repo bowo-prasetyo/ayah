@@ -5,7 +5,7 @@ import {
   isPart,
   markMatches,
   normalizeArabic,
-  normalizeLatin,
+  normalizeTranslation,
   parseQuery,
   parseReference,
   searchLines,
@@ -13,6 +13,7 @@ import {
 } from '../../src/services/search.ts'
 import { splitBasmalah } from '../../src/services/surah-text.ts'
 import type { GeneratedMetadata, GeneratedSurah } from '../../src/types/quran.ts'
+import type { TranslationFile } from '../../src/types/translation.ts'
 
 const json = <T>(path: string) => JSON.parse(readFileSync(join(import.meta.dirname, '../../public/data', path), 'utf8')) as T
 const metadata = json<GeneratedMetadata>('quran/metadata.json')
@@ -26,7 +27,7 @@ const english = surahFiles<{ ayahs: string[] }>('translations/en/pickthall-1930'
 const lines = {
   arabic: toLines(json<{ surahs: GeneratedSurah[] }>('quran/search/simple-clean.json').surahs.map(splitBasmalah), normalizeArabic),
   uthmani: toLines(uthmani, normalizeArabic),
-  translation: toLines(english, normalizeLatin),
+  translation: toLines(english, normalizeTranslation),
 }
 const find = (input: string, within = '') => {
   const query = parseQuery(input)
@@ -83,7 +84,7 @@ describe('Arabic', () => {
 
 describe('English', () => {
   it('ignores case, accents, apostrophes and punctuation', () => {
-    expect(normalizeLatin('The Qur’ân, Ṣâliḥ—“Say:”')).toBe('the quran salih say')
+    expect(normalizeTranslation('The Qur’ân, Ṣâliḥ—“Say:”')).toBe('the quran salih say')
     expect(find('quran')).toEqual(find("QUR'ÂN"))
     expect(find('quran').length).toBeGreaterThan(40)
   })
@@ -113,7 +114,7 @@ describe('English', () => {
       for (const text of ayahs) {
         const parts = markMatches(text, ['the', 'lord of'])
         expect(parts.map((part) => part.text).join('')).toBe(text)
-        const found = ['the', 'lord of'].some((term) => ` ${normalizeLatin(text)}`.includes(` ${term}`))
+        const found = ['the', 'lord of'].some((term) => ` ${normalizeTranslation(text)}`.includes(` ${term}`))
         expect(parts.some(({ match }) => match)).toBe(found)
       }
     }
@@ -121,10 +122,46 @@ describe('English', () => {
 })
 
 it('finds Indonesian words, with or without signs', () => {
-  expect(normalizeLatin('Al-Qur’an, “rāji‘ūn” (salat)')).toBe('al quran rajiun salat')
-  expect(normalizeLatin('ʻArasy')).toBe(normalizeLatin('Arasy'))
+  expect(normalizeTranslation('Al-Qur’an, “rāji‘ūn” (salat)')).toBe('al quran rajiun salat')
+  expect(normalizeTranslation('ʻArasy')).toBe(normalizeTranslation('Arasy'))
   // As QuranEnc writes them, with an invisible hyphen.
-  expect(normalizeLatin('Al-Qur`an memper\u00ADsekutukan')).toBe('al quran mempersekutukan')
+  expect(normalizeTranslation('Al-Qur`an memper\u00ADsekutukan')).toBe('al quran mempersekutukan')
+})
+
+describe('Japanese', () => {
+  const japanese = json<TranslationFile>('translations/ja/quranenc-saeed-sato/translation.json')
+  const lines = toLines(japanese.surahs, normalizeTranslation)
+  const search = (input: string) => searchLines(lines, parseQuery(input), '', metadata).map(({ surah, ayah }) => `${surah}:${ayah}`)
+
+  it('finds a word anywhere, because there are no spaces', () => {
+    expect(search('愛深き')).toContain('1:1')
+    expect(search('慈悲 アッラー')).toContain('1:1')
+    // Every ayah that has the word, and no other.
+    const having = japanese.surahs.flatMap(({ ayahs }, index) =>
+      ayahs.flatMap((text, at) => (text.replaceAll('*', '').includes('天使たち') ? [`${index + 1}:${at + 1}`] : [])),
+    )
+    expect(having.length).toBeGreaterThan(20)
+    expect(search('天使たち')).toEqual(having)
+  })
+
+  it('ignores the stars and the width of letters, but not the marks of kana', () => {
+    expect(search('アッラーの御名')).toContain('1:1')
+    expect(search('ｱｯﾗｰの御名')).toEqual(search('アッラーの御名'))
+    expect(normalizeTranslation('か\u3099')).toBe('が')
+    expect(normalizeTranslation('が')).not.toBe(normalizeTranslation('か'))
+  })
+
+  it('marks what was found, without changing the text', () => {
+    expect(markMatches('慈愛深き*アッラー*の御名', ['アッラーの'])).toEqual([
+      { text: '慈愛深き*', match: false },
+      { text: 'アッラー*の', match: true },
+      { text: '御名', match: false },
+    ])
+  })
+
+  it('reads an ayah number in full-width digits', () => {
+    expect(parseReference('２：２５５', metadata)).toEqual({ surah: 2, ayah: 255 })
+  })
 })
 
 it('finds nothing for an empty query', () => {

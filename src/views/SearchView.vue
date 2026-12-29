@@ -203,6 +203,9 @@ watch(searched, () => {
         The English translation is from 1930 and uses older words, such as “believeth” and “thou”. Try the beginning of a
         word, or fewer words.
       </p>
+      <p v-else-if="found.query.source === 'translation' && found.translation === 'quranenc-saeed-sato'">
+        Try a shorter part of a word, or another spelling: a word in kana does not find the same word in kanji.
+      </p>
       <p v-else>Try fewer words, or a shorter part of a word.</p>
       <p v-if="within">You searched only in a part of the Qur'an.</p>
     </div>

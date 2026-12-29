@@ -68,19 +68,17 @@ for (const base of ['/', '/ayah/']) {
       await expect(status(later)).toHaveText(READY)
       expect(await later.evaluate(() => [...document.fonts].map((font) => font.status))).toEqual(['loaded'])
 
-      // The translation of a surah that was never opened with it.
-      await later.getByRole('button', { name: 'Display' }).click()
-      await later.getByLabel('English: Pickthall, 1930').check()
-      await later.keyboard.press('Escape')
-      await expect(later.locator('#ayah-255 [data-translation-text]')).toContainText('Allah! There is no God save Him')
-      await later.getByRole('button', { name: 'Display' }).click()
-      await later.getByLabel('Indonesia: Kemenag, QuranEnc.com').check()
-      await later.keyboard.press('Escape')
-      await expect(later.locator('#ayah-255 [data-translation-text]')).toContainText('Allah, tidak ada tuhan selain Dia. Yang Mahahidup')
-      await later.getByRole('button', { name: 'Display' }).click()
-      await later.getByLabel('English: Pickthall, 1930').check()
-      await later.keyboard.press('Escape')
-      await expect(later.locator('#ayah-255 [data-translation-text]')).toContainText('Allah! There is no God save Him')
+      // The translations of a surah that was never opened with them.
+      for (const [name, text] of [
+        ['Indonesia: Kemenag, QuranEnc.com', 'Allah, tidak ada tuhan selain Dia. Yang Mahahidup'],
+        ['Japanese: Saeed Sato, QuranEnc.com', 'まどろみも眠りも、かれを捉えることはない'],
+        ['English: Pickthall, 1930', 'Allah! There is no God save Him'],
+      ] as const) {
+        await later.getByRole('button', { name: 'Display' }).click()
+        await later.getByLabel(name).check()
+        await later.keyboard.press('Escape')
+        await expect(later.locator('#ayah-255 [data-translation-text]')).toContainText(text)
+      }
       await expect(later.locator('.current-place')).toHaveText('Page 42 · Juz 3 · Hizb 5')
 
       // Search, in Arabic and in English.

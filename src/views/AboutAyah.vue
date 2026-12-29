@@ -37,7 +37,7 @@ load()
       means both a verse of the Qur'an and a sign.
     </p>
     <p>
-      You can read the complete Arabic text by surah, ayah or page, with an English or Indonesian translation if you choose one under
+      You can read the complete Arabic text by surah, ayah or page, with an English, Indonesian or Japanese translation if you choose one under
       “Display”, and search them, online or offline. You can look up the grammar and the root of every word. You can also bookmark ayahs, and write private notes and a study journal.
     </p>
     <p>
@@ -158,6 +158,20 @@ load()
         >
       </p>
 
+      <h2>The Japanese translation</h2>
+      <p>
+        By Saeed Sato, developed under the supervision of Rowwad Translation Center, and published by
+        <a href="https://quranenc.com/en/browse/japanese_saeedsato">QuranEnc.com</a>, version 1.0.13. A translation is an
+        interpretation of the meaning. It does not replace the Arabic text.
+      </p>
+      <p>
+        Ayah shows its text and footnotes unchanged. For the terms with a star (*), the footnotes refer to a glossary, which
+        QuranEnc.com does not include. If you find a mistake in the translation, please tell QuranEnc.com.
+        <a href="https://github.com/bowo-prasetyo/ayah/blob/main/public/data/translations/ja/quranenc-saeed-sato/README.md"
+          >Terms, and how it was converted</a
+        >
+      </p>
+
       <h2>The word information</h2>
       <p>
         The roots, dictionary forms and grammar of the words come from the
@@ -190,8 +204,8 @@ load()
         <a href="https://github.com/bowo-prasetyo/ayah/tree/main/public/data/words">keeps the original file unchanged</a>.
       </p>
       <p>
-        QuranEnc.com allows republishing the Indonesian translation if it is not changed, and if the publisher, the source and the
-        version are named. Ayah's license does not cover it.
+        QuranEnc.com allows republishing the Indonesian and the Japanese translation if they are not changed, and if the publisher, the source and the
+        version are named. Ayah's license does not cover them.
       </p>
       <p>
         Pickthall's translation is in the public domain in the United States, and where copyright ends 70 years or less

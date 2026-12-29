@@ -214,3 +214,28 @@ test.describe('in Indonesian', () => {
     })
   }
 })
+
+test('in Japanese: shows the translation, its footnotes and its glossary remark, and is searched', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  await page.goto('./#/1')
+  await choose(page, 'Japanese: Saeed Sato, QuranEnc.com')
+  await expect(texts(page)).toHaveCount(7)
+  await expect(texts(page).nth(0)).toHaveText('慈悲あまねく*慈愛深き*アッラー*の御名において。')
+  await expect(texts(page).nth(4)).toHaveText('私たちはあなただけを崇拝*し、あなただけにお力添えを乞います[1]。')
+  await expect(texts(page).nth(0)).toHaveAttribute('lang', 'ja')
+  await expect(page.locator('#ayah-7').getByRole('listitem')).toHaveCount(3)
+  await expect(page.getByText('by Saeed Sato, published by QuranEnc.com (version 1.0.13)')).toBeVisible()
+  await expect(page.getByText('refer to a glossary, which QuranEnc.com does not include')).toBeVisible()
+  expect((await new AxeBuilder({ page }).analyze()).violations.map(({ id }) => id)).toEqual([])
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+
+  await page.goto('./#/search')
+  await page.getByLabel('Words in Arabic or Japanese').fill('アッラーの御名において')
+  await page.keyboard.press('Enter')
+  const first = page.locator('.results > li').first()
+  await expect(first.locator('[data-result-translation]')).toHaveText('慈悲あまねく*慈愛深き*アッラー*の御名において。')
+  await expect(first.locator('mark')).toHaveText('アッラー*の御名において')
+  await page.getByLabel('Words in Arabic or Japanese').fill('ぬぬぬ')
+  await page.keyboard.press('Enter')
+  await expect(page.getByText('does not find the same word in kanji')).toBeVisible()
+})
