@@ -431,6 +431,77 @@ for (const base of ['/', '/ayah/']) {
       await expect(page.locator('#ayah-255 [data-translation-text]')).toContainText('Allah, tidak ada tuhan selain Dia')
     })
 
+    test('does not save a removed translation again because of another tab', async ({ page, context }) => {
+      const site = await serveSite(base)
+      await page.goto(`${site.url}#/112`)
+      await expect(status(page)).toHaveText(READY)
+      await chooseTranslations(page, JAPANESE)
+      await expect.poll(() => savedOptional(page)).toEqual([JA_FILE])
+      const other = await context.newPage()
+      await other.goto(`${site.url}#/113`)
+      await expect(other.locator('[data-translation-text]')).toHaveCount(5)
+
+      await page.goto(`${site.url}#/offline`)
+      await page.getByRole('button', { name: 'Display' }).click()
+      await page.getByLabel(JAPANESE).uncheck()
+      await page.keyboard.press('Escape')
+      await page.getByRole('button', { name: 'Remove Japanese' }).click()
+      await expect(page.getByText('The Japanese translation was removed.')).toBeVisible()
+      site.requested.length = 0
+
+      // The other tab follows, whatever it does next.
+      await expect(other.locator('[data-translation-text]')).toHaveCount(0)
+      await returnToTab(other)
+      await expect(status(other)).toHaveText(READY)
+      await other.getByRole('link', { name: 'Next' }).click()
+      await expect(other.locator('#ayah-6')).toBeAttached()
+      await other.getByRole('button', { name: 'Display' }).click()
+      await other.getByLabel('Wider').check()
+      await other.keyboard.press('Escape')
+      await expect(page.locator('html')).toHaveAttribute('data-line-spacing', 'wider')
+      expect(await other.evaluate(() => JSON.parse(localStorage.getItem('ayah:preferences')!).translations)).toEqual([])
+      await other.waitForTimeout(500)
+      expect(site.requested.filter((name) => name.endsWith('/translation.json'))).toEqual([])
+      expect(await savedOptional(page)).toEqual([])
+
+      // Chosen again, it is saved again, once.
+      await chooseTranslations(other, JAPANESE)
+      await expect.poll(() => savedOptional(page)).toEqual([JA_FILE])
+      await expect(status(other)).toHaveText(READY)
+      await site.stop()
+    })
+
+    test('does not save a translation that is removed while it is being downloaded', async ({ page }) => {
+      let deliver = () => {}
+      const held = new Map([[JA_FILE, new Promise<void>((resolve) => (deliver = resolve))]])
+      const site = await serveSite(base, 0, new Map(), held)
+      await page.goto(site.url)
+      await expect(status(page)).toHaveText(READY)
+      const ask = (message: object) =>
+        page.evaluate(async (data) => {
+          const { active } = await navigator.serviceWorker.ready
+          return new Promise((resolve) => {
+            const { port1, port2 } = new MessageChannel()
+            port1.onmessage = (event) => resolve(event.data)
+            active!.postMessage(data, [port2])
+          })
+        }, message)
+      // For a page that reads it, and for a check that saves it.
+      const read = page.evaluate(async (file) => (await (await fetch(file)).text()).length, JA_FILE)
+      const saving = ask({ type: 'SAVE_MISSING', translations: [JA_FILE] })
+      await expect.poll(() => site.requested.filter((name) => name === JA_FILE)).toHaveLength(1)
+      expect(await ask({ type: 'REMOVE', translations: [], remove: JA_FILE })).toEqual({ missing: 0, translations: [] })
+      deliver()
+      // It can still be read.
+      expect(await read).toBe(readBuild(JA_FILE).length)
+      expect(await saving).toEqual({ missing: 0, translations: [] })
+      expect(await savedOptional(page)).toEqual([])
+      // Wanted again.
+      expect(await ask({ type: 'SAVE_MISSING', translations: [JA_FILE] })).toEqual({ missing: 0, translations: [JA_FILE] })
+      expect(await savedOptional(page)).toEqual([JA_FILE])
+      await site.stop()
+    })
+
     test('says which chosen translation is not saved, and saves it when that is possible', async ({ page }) => {
       const changed = new Map<string, string | null>([[JA_FILE, null]])
       const site = await serveSite(base, 0, changed)

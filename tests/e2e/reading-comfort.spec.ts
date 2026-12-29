@@ -422,3 +422,30 @@ for (const theme of ['light', 'dark']) {
     await expect(panel).toBeHidden()
   })
 }
+
+test('a change of the settings applies to all open tabs, and an older one never comes back', async ({ page, context }) => {
+  await page.goto('./#/112')
+  const other = await context.newPage()
+  await other.goto('./#/113')
+  await other.getByRole('button', { name: 'Display' }).click()
+  await page.getByRole('button', { name: 'Display' }).click()
+  const size = page.getByLabel('Arabic text size')
+  await size.focus()
+  for (let step = 0; step < 8; step++) await size.press('ArrowRight')
+  await page.getByLabel('Dark').check()
+  for (const tab of [page, other]) {
+    await expect(tab.locator('html')).toHaveAttribute('data-theme', 'dark')
+    await expect(tab.getByLabel('Arabic text size')).toHaveValue('180')
+  }
+  // Also after every message between the tabs has arrived.
+  await page.waitForTimeout(500)
+  await expect(size).toHaveValue('180')
+  await other.getByLabel('Wide', { exact: true }).check()
+  await expect(page.getByLabel('Wide', { exact: true })).toBeChecked()
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('ayah:preferences')!))).toEqual({
+    theme: 'dark',
+    textSize: 180,
+    lineSpacing: 'wide',
+    translations: [],
+  })
+})

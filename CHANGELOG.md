@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.12.1 (December 2026)
+
+- A translation that you remove from your device is not saved again because of another open tab, or because it was just being downloaded.
+- A change under "Display" now applies to all open tabs of Ayah. Before, another tab could store its old settings again.
+
 ## 1.12.0 (December 2026)
 
 - **Choose which translations are saved for offline reading.** The Indonesian and Japanese translations are now saved only when you choose them under "Display". They stay saved until you remove them on the new page "Offline reading", where you can also save one without showing it.
