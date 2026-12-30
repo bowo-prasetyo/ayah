@@ -1,4 +1,5 @@
 # How to cite Ayah. GitHub shows this under "Cite this repository". Change version and date-released with every release.
+# "doi" is only for the archive of exactly this version. Remove it for a version that is not archived on Zenodo.
 cff-version: 1.2.0
 message: If you use Ayah or its statistics, please cite it as below, with the version that you used. Please also cite the sources of the text and the word information, which are listed under references.
 type: software
@@ -8,6 +9,14 @@ authors:
     given-names: Bowo
 version: 1.13.0
 date-released: 2026-12-30
+doi: 10.5281/zenodo.25779291
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25779291
+    description: Archive of version 1.13.0
+  - type: doi
+    value: 10.5281/zenodo.25779290
+    description: All archived versions
 url: https://bowo-prasetyo.github.io/ayah/
 repository-code: https://github.com/bowo-prasetyo/ayah
 # For the source code. The texts and the word information have their own terms, see THIRD_PARTY_NOTICES.md.

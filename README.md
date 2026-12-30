@@ -55,7 +55,7 @@ The text is Tanzil's Uthmani text, in the transmission of Hafs 'an Asim with Kuf
 
 ## Citing Ayah
 
-If you use Ayah or its statistics in a publication, please cite it with the version that you used. [CITATION.cff](CITATION.cff) has the reference; GitHub shows it under "Cite this repository". Please also cite the Tanzil Project for the text and the Quranic Arabic Corpus for roots, dictionary forms and the division into words. The files from "Download as CSV" name their version and sources.
+If you use Ayah or its statistics in a publication, please cite it with the version that you used. [CITATION.cff](CITATION.cff) has the reference; GitHub shows it under "Cite this repository". Version 1.13.0 is archived on Zenodo with its statistics: [doi.org/10.5281/zenodo.25779291](https://doi.org/10.5281/zenodo.25779291). The archive leaves out the Indonesian and Japanese translations, because it cannot be kept up to date as their terms ask. Please also cite the Tanzil Project for the text and the Quranic Arabic Corpus for roots, dictionary forms and the division into words. The files from "Download as CSV" name their version and sources.
 
 ## License
 
