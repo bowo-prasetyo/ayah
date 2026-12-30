@@ -1,0 +1,83 @@
+{
+  "dataset": "themes-en-pickthall-1930-index",
+  "purpose": "subjects and the ayahs they refer to",
+  "title": "General Index and Index of Legislation of “The Meaning of the Glorious Koran”",
+  "translator": "Marmaduke Pickthall (1875-1936)",
+  "language": "en",
+  "provider": "Ayah project (transcription of the printed book)",
+  "version": "1.0",
+  "source": "https://archive.org/details/dli.ministry.16944",
+  "edition": "First edition, 1930: Alfred A. Knopf, New York, and George Allen & Unwin, London. Both imprints were printed in England by Richard Clay & Sons from the same setting of type.",
+  "pages": "685-693",
+  "notice": "Subject index of The Meaning of the Glorious Koran, translated by Marmaduke Pickthall, 1930. Public domain in the United States and where copyright ends 70 years or less after the death of the author. Transcribed from the first edition by the Ayah project. It is the selection of one book, not a complete list of the ayahs on a subject.",
+  "license": "Public domain in the United States (published 1930) and in countries where copyright ends 70 years or less after the death of the author (1936). Not verified for other countries.",
+  "terms": {
+    "source": "https://web.law.duke.edu/cspd/publicdomainday/2026/",
+    "quotes": []
+  },
+  "open_questions": [
+    "Copyright law differs between countries. This entry is not legal advice.",
+    "Some countries protect an author's right to be named, and to object to changes, after copyright has ended. Which countries this concerns has not been verified.",
+    "The book does not say who made the index. If it was another person than the translator, copyright could end later in countries that count from the death of the author.",
+    "The transcription has not yet been reviewed by a person."
+  ],
+  "rights": {
+    "basis": "copyright_expired",
+    "scopes": [
+      {
+        "applies_to": "United States",
+        "reason": "Published in 1930",
+        "text_modification_allowed": true,
+        "verbatim_redistribution_allowed": true,
+        "attribution_required": false
+      },
+      {
+        "applies_to": "Countries where copyright ends 70 years or less after the death of the author",
+        "reason": "The translator died in 1936",
+        "text_modification_allowed": "not_verified",
+        "verbatim_redistribution_allowed": true,
+        "attribution_required": "not_verified"
+      }
+    ],
+    "elsewhere": "not_verified",
+    "request": "Please name the translator and the edition everywhere, also where the law does not require it."
+  },
+  "attribution": "Marmaduke Pickthall, The Meaning of the Glorious Koran, 1930, index",
+  "obtained": "2026-12-30",
+  "file": "source/index.txt",
+  "source_checksum": "sha256:ed685c405e8fe0c1156be5ff7761e82ef57a544882f076e873bab847a3ef309f",
+  "corrections_file": "source/corrections.json",
+  "ayah_numbering": "The index uses the verse numbers of the book. index.json has the numbers of the Arabic text, converted with alignment.json of the translation.",
+  "scans": [
+    {
+      "source": "https://archive.org/details/dli.ministry.16944",
+      "imprint": "George Allen & Unwin, London, 1930",
+      "use": "machine-read text; all page images"
+    },
+    {
+      "source": "https://archive.org/details/MN40248ucmf_9",
+      "imprint": "Alfred A. Knopf, New York, 1930 (microfilm)",
+      "use": "machine-read text; all page images"
+    },
+    {
+      "source": "https://archive.org/details/dli.csl.3756",
+      "imprint": "George Allen & Unwin, London, dated 1930 in the catalogue",
+      "use": "machine-read text"
+    },
+    {
+      "source": "https://archive.org/details/in.ernet.dli.2015.283503",
+      "imprint": "Alfred A. Knopf, London, dated 1930 in the catalogue",
+      "use": "machine-read text"
+    },
+    {
+      "source": "https://archive.org/details/in.ernet.dli.2015.216140",
+      "imprint": "Dated 1930 in the catalogue",
+      "use": "machine-read text"
+    },
+    {
+      "source": "https://archive.org/details/in.ernet.dli.2015.125196",
+      "imprint": "Fourth impression, 1957",
+      "use": "machine-read text"
+    }
+  ]
+}

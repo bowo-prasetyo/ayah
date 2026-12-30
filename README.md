@@ -53,6 +53,10 @@ The text is Tanzil's Uthmani text, in the transmission of Hafs 'an Asim with Kuf
 
 `public/data/translations/id/quranenc-indonesian-affairs/` holds an Indonesian translation of the Ministry of Religious Affairs, from [QuranEnc.com](https://quranenc.com/en/browse/indonesian_affairs). `public/data/translations/ja/quranenc-saeed-sato/` holds the Japanese translation by Saeed Sato from the same publisher. They must not be changed, and must be kept up to date: `npm run data:updates` tells whether there is a newer version. The README in each folder has the terms. These two are saved for offline reading only when the reader wants them.
 
+## Subject index
+
+`public/data/themes/pickthall-1930-index/` holds the subject index of the same book, with 1,424 references from subjects to ayahs. The app does not use it yet. Its [README](public/data/themes/pickthall-1930-index/README.md) describes how it was transcribed and checked. No person has reviewed it yet.
+
 ## Citing Ayah
 
 If you use Ayah or its statistics in a publication, please cite it with the version that you used. [CITATION.cff](CITATION.cff) has the reference; GitHub shows it under "Cite this repository". Version 1.13.0 is archived on Zenodo with its statistics: [doi.org/10.5281/zenodo.25779291](https://doi.org/10.5281/zenodo.25779291). The archive leaves out the Indonesian and Japanese translations, because it cannot be kept up to date as their terms ask. Please also cite the Tanzil Project for the text and the Quranic Arabic Corpus for roots, dictionary forms and the division into words. The files from "Download as CSV" name their version and sources.
