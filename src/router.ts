@@ -15,6 +15,8 @@ import SearchView from './views/SearchView.vue'
 import StatisticsView from './views/StatisticsView.vue'
 import SurahList from './views/SurahList.vue'
 import SurahReader from './views/SurahReader.vue'
+import ThemesView from './views/ThemesView.vue'
+import ThemeView from './views/ThemeView.vue'
 import WordsView from './views/WordsView.vue'
 
 export const router = createRouter({
@@ -62,6 +64,13 @@ export const router = createRouter({
       name: 'root',
       component: RootView,
       props: ({ params, query }) => ({ root: String(params.root), form: [query.form].flat()[0] ?? '' }),
+    },
+    { path: '/themes', name: 'themes', component: ThemesView },
+    {
+      path: '/themes/:part/:id',
+      name: 'theme',
+      component: ThemeView,
+      props: ({ params }) => ({ part: String(params.part), id: String(params.id) }),
     },
     {
       path: '/statistics',

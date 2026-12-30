@@ -8,7 +8,7 @@
 **Deployment:** Static website / Progressive Web Application (PWA)  
 **Proposed frontend:** Vue 3 + TypeScript  
 **Application license:** MIT  
-**Version:** 1.13.1  
+**Version:** 1.14.0  
 **Date:** December 2026
 
 ---
@@ -350,11 +350,16 @@ Curated themes must include editorial provenance and references.
 
 The application must distinguish editorial classification from automatically generated associations.
 
-**Status:** The data is prepared, the pages are not started.
+**Status:** Implemented in version 1.14.0, for the themes that the book has.
 
 - The themes are the headings of the subject index in Pickthall's book of 1930 (Appendix B, decision 47). They are shown as the selection of this book, not as a complete list.
 - The index has no headings for mercy, patience, knowledge and human responsibility. Ayah does not choose ayahs for them itself.
 - The book often says "and following" without an end. Ayah shows the first ayah and says so, and does not guess the end.
+- A passage of more than 5 ayahs shows its first 3 and continues in the reader.
+- Where the book refers to another heading, the page links to it. An explanation by Ayah is marked as a note by Ayah.
+- The ayahs of a theme can be copied to a private collection. After "and following", only the first ayah is copied. The copy belongs to the reader, and does not change with the theme.
+- The page says that this is the selection of one book, that no person has reviewed the transcription, and which subjects are missing.
+- The index is saved for offline reading for everyone, because it is small (77 kB).
 
 ## 4.6 Personal Study Notebook
 
@@ -1395,7 +1400,7 @@ Deliverables:
 - Surah statistics.
 - Data visualizations.
 
-**Status:** Statistics are implemented in version 1.8.0 (Section 4.7). For the thematic collections, the data is prepared (Section 4.5).
+**Status:** Statistics are implemented in version 1.8.0 (Section 4.7). The themes are implemented in version 1.14.0 (Section 4.5).
 
 ## Phase 8 — Memorization and Reading Plans
 
@@ -1530,7 +1535,7 @@ The recommended MVP includes:
 - Offline PWA support.
 - Dataset attribution and validation.
 
-This corresponds to Phases 1 to 4 of the roadmap. Word Explorer, comparative translation, themes, statistics, Hifz, and reading plans are not part of it. Reading plans were added in version 1.4.0, and memorizing in version 1.5.0. Both are part of an export since version 1.6.0. Word Explorer was added in version 1.7.0, statistics in version 1.8.0, and the comparison of translations in version 1.11.0.
+This corresponds to Phases 1 to 4 of the roadmap. Word Explorer, comparative translation, themes, statistics, Hifz, and reading plans are not part of it. Reading plans were added in version 1.4.0, and memorizing in version 1.5.0. Both are part of an export since version 1.6.0. Word Explorer was added in version 1.7.0, statistics in version 1.8.0, the comparison of translations in version 1.11.0, and themes in version 1.14.0.
 
 **Status:** Implemented as version 1.0.0. The items above were checked on the published website in Chromium. These parts of Phases 1 to 4 are not in it:
 

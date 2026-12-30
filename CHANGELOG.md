@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.14.0 (December 2026)
+
+- **Find ayahs by theme.** The new page "Themes" has the 322 headings of the subject index in a book of 1930, *The Meaning of the Glorious Koran*, translated by Marmaduke Pickthall. Each heading shows its ayahs. This is the selection of one book, not a complete list.
+- The ayahs of a theme can be copied to a private collection, which you can change.
+- Known limits: no person has reviewed the transcription of the index yet. Where the book says "and following", it does not say where the passage ends, so Ayah shows the first ayah. The book has no headings for some subjects, such as mercy, patience and knowledge.
+
 ## 1.13.1 (December 2026)
 
 - Ticking or clearing a collection twice in quick succession no longer shows the wrong state for a moment. What was saved was already right.

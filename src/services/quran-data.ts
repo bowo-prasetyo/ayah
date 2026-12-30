@@ -1,4 +1,5 @@
 import type { AyahRef, GeneratedMetadata, GeneratedSurah, MushafDivisions, MushafPages, SurahFile } from '../types/quran.ts'
+import type { ThemeIndex } from '../types/themes.ts'
 import type { GeneratedTranslationSurah, TranslationFile } from '../types/translation.ts'
 import type { WordData } from '../types/words.ts'
 import { TRANSLATION_INFO, type ShownTranslation, type TranslationId } from './translations.ts'
@@ -37,6 +38,9 @@ export const loadSearchText = () => load<{ notice: string; surahs: GeneratedSura
 
 /** The grammar and the roots of all words. */
 export const loadWords = () => load<WordData>('words/words.json')
+
+/** The subject index of a book from 1930. */
+export const loadThemes = () => load<ThemeIndex>('themes/pickthall-1930-index/index.json')
 
 /** The file of a translation that has one for all surahs, below `data/`. */
 export const translationFile = (id: TranslationId) => `translations/${TRANSLATION_INFO[id].lang}/${id}/translation.json`

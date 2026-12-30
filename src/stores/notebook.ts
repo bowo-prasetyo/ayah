@@ -242,6 +242,14 @@ export const findCollection = (name: string) => collections.value.find((known) =
 export const setCollection = (at: AyahRef, name: string, included: boolean) =>
   saveEntry(at, (saved) => withCollection(saved, findCollection(name)?.name ?? name, included, new Date()))
 
+/** Puts several ayahs into a collection, all or none, and returns its name as it is written there. */
+export async function addToCollection(ayahs: AyahRef[], name: string) {
+  const known = findCollection(name)?.name ?? name
+  const now = new Date()
+  await save({ entries: ayahs.map((at) => ({ ref: at, change: (saved = emptyEntry(at)) => withCollection(saved, known, true, now) })) })
+  return known
+}
+
 /** Changes every ayah of a collection, all or none. */
 function changeCollection(name: string, change: (entry: Entry) => Entry) {
   const inside = [...entries.values()].filter((entry) => entry.collections.some((other) => nameKey(other) === nameKey(name)))
