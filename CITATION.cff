@@ -1,0 +1,34 @@
+# How to cite Ayah. GitHub shows this under "Cite this repository". Change version and date-released with every release.
+cff-version: 1.2.0
+message: If you use Ayah or its statistics, please cite it as below, with the version that you used. Please also cite the sources of the text and the word information, which are listed under references.
+type: software
+title: "Ayah: an open-source, offline-first Qur'an study environment"
+authors:
+  - family-names: Prasetyo
+    given-names: Bowo
+version: 1.13.0
+date-released: 2026-12-30
+url: https://bowo-prasetyo.github.io/ayah/
+repository-code: https://github.com/bowo-prasetyo/ayah
+# For the source code. The texts and the word information have their own terms, see THIRD_PARTY_NOTICES.md.
+license: MIT
+keywords:
+  - Qur'an
+  - Arabic
+  - corpus linguistics
+  - offline web application
+references:
+  - type: data
+    title: Tanzil Quran Text (Uthmani and Simple Clean)
+    authors:
+      - name: Tanzil Project
+    version: "1.1"
+    url: https://tanzil.net/
+  - type: data
+    title: Quranic Arabic Corpus (morphology)
+    authors:
+      - family-names: Dukes
+        given-names: Kais
+    version: "0.4"
+    year: 2011
+    url: http://corpus.quran.com

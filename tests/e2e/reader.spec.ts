@@ -115,6 +115,8 @@ test('states its version, which has an entry in the changelog', async ({ page })
   await page.goto('./#/about')
   await expect(page.getByText(`Version ${version}.`)).toBeVisible()
   expect(readFileSync('CHANGELOG.md', 'utf8')).toContain(`\n## ${version} `)
+  // Others cite this version. Its date must be changed too.
+  expect(readFileSync('CITATION.cff', 'utf8')).toContain(`\nversion: ${version}\n`)
 })
 
 test('introduces Ayah and its privacy, even when the text data cannot be loaded', async ({ page }) => {
