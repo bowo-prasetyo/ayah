@@ -53,6 +53,10 @@ The text is Tanzil's Uthmani text, in the transmission of Hafs 'an Asim with Kuf
 
 `public/data/translations/id/quranenc-indonesian-affairs/` holds an Indonesian translation of the Ministry of Religious Affairs, from [QuranEnc.com](https://quranenc.com/en/browse/indonesian_affairs). `public/data/translations/ja/quranenc-saeed-sato/` holds the Japanese translation by Saeed Sato from the same publisher. They must not be changed, and must be kept up to date: `npm run data:updates` tells whether there is a newer version. The README in each folder has the terms. These two are saved for offline reading only when the reader wants them.
 
+## Citing Ayah
+
+If you use Ayah or its statistics in a publication, please cite it with the version that you used. [CITATION.cff](CITATION.cff) has the reference; GitHub shows it under "Cite this repository". Please also cite the Tanzil Project for the text and the Quranic Arabic Corpus for roots, dictionary forms and the division into words. The files from "Download as CSV" name their version and sources.
+
 ## License
 
 The source code is available under the [MIT License](LICENSE). The Qur'an text and other datasets have their own terms, listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
