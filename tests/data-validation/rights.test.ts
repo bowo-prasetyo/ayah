@@ -21,6 +21,7 @@ describe('rights', () => {
       'quran-arabic-simple-clean',
       'quran-arabic-uthmani',
       'quran-metadata',
+      'themes-en-pickthall-1930-index',
       'translation-en-pickthall-1930',
       'translation-id-quranenc-indonesian-affairs',
       'translation-ja-quranenc-saeed-sato',

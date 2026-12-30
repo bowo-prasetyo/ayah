@@ -350,6 +350,12 @@ Curated themes must include editorial provenance and references.
 
 The application must distinguish editorial classification from automatically generated associations.
 
+**Status:** The data is prepared, the pages are not started.
+
+- The themes are the headings of the subject index in Pickthall's book of 1930 (Appendix B, decision 47). They are shown as the selection of this book, not as a complete list.
+- The index has no headings for mercy, patience, knowledge and human responsibility. Ayah does not choose ayahs for them itself.
+- The book often says "and following" without an end. Ayah shows the first ayah and says so, and does not guess the end.
+
 ## 4.6 Personal Study Notebook
 
 **Priority: P0 for bookmarks, notes, reading progress, and export; P1 for the remainder**
@@ -1389,7 +1395,7 @@ Deliverables:
 - Surah statistics.
 - Data visualizations.
 
-**Status:** Statistics are implemented in version 1.8.0 (Section 4.7). The thematic collections are not started.
+**Status:** Statistics are implemented in version 1.8.0 (Section 4.7). For the thematic collections, the data is prepared (Section 4.5).
 
 ## Phase 8 — Memorization and Reading Plans
 
@@ -1634,11 +1640,13 @@ The following decisions should be established before implementation:
 44. Readers can choose several translations. They always appear in the same order, whatever was chosen first, and together, so that the text moves only once. A search finds an ayah if one of the chosen translations has all the words; words from different translations are not combined. One that cannot be loaded is named and does not hide the others. A search says which translation it could not search, so that "No ayah found" is not misunderstood.
 45. The Indonesian and Japanese translations are saved for offline reading when the reader first shows them, or on request, and stay until the reader removes them. English is always saved, because search uses it when no translation is chosen. What is saved is itself the record of the choice, so there is no second list that could differ from it. The service worker saves one only when a page has asked to keep it, and otherwise only passes it on. Browsers can stop a service worker at any time, and then it forgets such requests, but never saves something that was removed. Readers of earlier versions keep what they have. "Ready to read offline" now covers everything that is always saved, and names a chosen translation that is missing. All open tabs share the display settings, so that no tab asks for a translation that the reader has removed in another.
 46. The statistics can be downloaded as CSV, so that others can use and check the numbers. The rules and notices are in the file itself, because a file is passed on without the page. They stand below the table and not above it, so that a spreadsheet opens with the table.
+47. The themes come from the subject index of the 1930 book, because choosing the ayahs of a theme is an interpretation, which should have a named and checkable source. It is in the public domain in the same places as the translation. Modern lists of topics were not used, because for those that were found, it could not be established who chose the ayahs, or under which terms. The index is transcribed as printed. Only a reference to a verse that does not exist was corrected.
 
 The following questions are still open:
 
 1. Review of the five recorded differences (three in code points, 15:7 in word spacing, 17:7 in font rendering), the comparison rules, and the drawing of the text in Scheherazade New by someone qualified in Qur'anic orthography.
 2. Review of a sample of the transcribed translation, against the 1930 book, by someone who knows Pickthall's translation.
-3. Whether Ayah's Arabic text needs a certificate of verification in Indonesia.
+3. Review of the transcribed subject index against the 1930 book.
+4. Whether Ayah's Arabic text needs a certificate of verification in Indonesia.
 
 **End of Design Document**
