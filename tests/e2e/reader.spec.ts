@@ -116,7 +116,11 @@ test('states its version, which has an entry in the changelog', async ({ page })
   await expect(page.getByText(`Version ${version}.`)).toBeVisible()
   expect(readFileSync('CHANGELOG.md', 'utf8')).toContain(`\n## ${version} `)
   // Others cite this version. Its date must be changed too.
-  expect(readFileSync('CITATION.cff', 'utf8')).toContain(`\nversion: ${version}\n`)
+  const citation = readFileSync('CITATION.cff', 'utf8')
+  expect(citation).toContain(`\nversion: ${version}\n`)
+  // The identifier of an archive belongs to one version.
+  const doi = /^doi: (.+)$/m.exec(citation)?.[1]
+  if (doi) expect(citation).toContain(`value: ${doi}\n    description: Archive of version ${version}\n`)
 })
 
 test('introduces Ayah and its privacy, even when the text data cannot be loaded', async ({ page }) => {
