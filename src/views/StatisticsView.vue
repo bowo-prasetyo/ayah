@@ -4,6 +4,7 @@ import { RouterLink, useRouter } from 'vue-router'
 import FontError from '../components/FontError.vue'
 import LoadError from '../components/LoadError.vue'
 import WordSource from '../components/WordSource.vue'
+import { offerFile } from '../services/download.ts'
 import { divisionsFrom, startOf } from '../services/parts.ts'
 import { loadDivisions, loadMetadata, loadWords } from '../services/quran-data.ts'
 import { deviceFontChosen, loadQuranFont } from '../services/quran-font.ts'
@@ -22,6 +23,7 @@ import {
   type Measure,
   type Size,
 } from '../services/statistics.ts'
+import { writeStatistics } from '../services/statistics-file.ts'
 import { spacedRoot } from '../services/words.ts'
 
 /** Taken from the address. Anything unknown means the first choice. */
@@ -39,6 +41,8 @@ const LISTS = {
 type List = keyof typeof LISTS
 const MEASURES: Record<Measure, string> = { words: 'Words', letters: 'Letters', ayahs: 'Ayahs' }
 const AT_ONCE = 20
+/** What the shares are shares of, if not of all words. */
+const WHOLE: Partial<Record<List, string>> = { roots: 'words that have a root', forms: 'words that have a dictionary form', letters: 'letters' }
 
 const router = useRouter()
 const list = computed(() => (Object.hasOwn(LISTS, props.show) ? props.show : 'surahs') as List)
@@ -49,7 +53,7 @@ const isParts = computed(() => list.value === 'surahs' || list.value === 'juz')
 const status = ref<'loading' | 'ready' | 'failed' | 'no-font'>('loading')
 const totals = shallowRef<{ size: Size; roots: number; forms: number } | null>(null)
 const revelation = shallowRef<{ name: string; surahs: number; size: Size }[]>([])
-const parts = shallowRef<{ name: string; to: object; size: Size }[]>([])
+const parts = shallowRef<{ name: string; to: object; size: Size; cells: (string | number)[] }[]>([])
 const frequencies = shallowRef<Frequency[]>([])
 const query = ref('')
 const shown = ref(AT_ONCE)
@@ -100,11 +104,17 @@ async function load() {
     const { juzs } = divisionsFrom(quarters)
     const newParts =
       wanted === 'juz'
-        ? sizesOf(juzs, texts, data).map((size, index) => ({ name: `Juz ${index + 1}`, to: startOf(juzs[index]!), size }))
+        ? sizesOf(juzs, texts, data).map((size, index) => ({
+            name: `Juz ${index + 1}`,
+            to: startOf(juzs[index]!),
+            size,
+            cells: [index + 1, juzs[index]!.surah, juzs[index]!.ayah],
+          }))
         : surahs.map((surah, index) => ({
             name: `${surah.number}. ${surah.transliteration}`,
             to: { name: 'reader', params: { surah: surah.number } },
             size: bySurah[index]!,
+            cells: [surah.number, surah.transliteration, surah.revelationType],
           }))
     const newFrequencies = wanted === 'surahs' || wanted === 'juz' ? [] : await prepare(wanted, texts)
     // Only lists of whole words have signs that another font may draw incorrectly.
@@ -134,6 +144,21 @@ async function showMore() {
   await nextTick()
   // The button moves down, or disappears. Keyboard and screen reader users continue at the first new row.
   body.value?.querySelectorAll<HTMLElement>('tbody th')[next]?.focus()
+}
+
+/** The whole list, also what a filter or "Show more" hides now. */
+async function download() {
+  const { size } = totals.value!
+  const name = list.value
+  const isForms = name === 'forms'
+  const cells = isParts.value
+    ? parts.value.map(({ cells, size }) => [...cells, size.ayahs, size.words, size.letters])
+    : frequencies.value.map(({ name, count, root }) => (isForms ? [name, root ?? '', count] : [name, count]))
+  const counted = isParts.value
+    ? `All together: ${size.ayahs} ayahs, ${size.words} words, ${size.letters} letters.`
+    : `Shares on the page are shares of ${whole.value} ${WHOLE[name] ?? 'words'}.`
+  const version = import.meta.env.APP_VERSION
+  offerFile(`ayah-${version}-${name}.csv`, await writeStatistics(name, LISTS[name].title, cells, counted, version), 'text/csv')
 }
 
 const choose = (by: string, order: string) => router.replace({ name: 'statistics', query: { show: list.value, by, order } })
@@ -257,7 +282,14 @@ watch(query, () => (shown.value = AT_ONCE))
         </tbody>
       </table>
     </div>
-    <button v-if="shown < rows.length" type="button" @click="showMore">Show more</button>
+    <div class="finders">
+      <button v-if="shown < rows.length" type="button" @click="showMore">Show more</button>
+      <button type="button" @click="download">Download as CSV</button>
+    </div>
+    <p class="word-source">
+      The file has the whole list as a table for a spreadsheet or a program for statistics, with the way of counting, the sources and
+      their terms below it. When you publish these numbers, name the sources.
+    </p>
 
     <template v-if="list === 'surahs'">
       <h2>Meccan and Medinan surahs</h2>

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.13.0 (December 2026)
+
+- **Download the statistics.** Each list under "Statistics" can be saved as a CSV file, for a spreadsheet or a program for statistics. The file has the whole list, and below it the way of counting, the version of Ayah, and the sources with their terms.
+
 ## 1.12.2 (December 2026)
 
 - A translation is saved on your device only if you have chosen it or asked to save it. Before, one that you had removed could be saved again if its file was requested after the browser had stopped Ayah's background process.
