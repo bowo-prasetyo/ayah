@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.13.1 (December 2026)
+
+- Ticking or clearing a collection twice in quick succession no longer shows the wrong state for a moment. What was saved was already right.
+
 ## 1.13.0 (December 2026)
 
 - **Download the statistics.** Each list under "Statistics" can be saved as a CSV file, for a spreadsheet or a program for statistics. The file has the whole list, and below it the way of counting, the version of Ayah, and the sources with their terms.
