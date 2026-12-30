@@ -52,6 +52,13 @@ describe('index of Pickthall 1930', () => {
     expect(index.notice).toBe(manifest.notice)
   })
 
+  it('claims no rights that depend on who made the index, because the book does not say it', () => {
+    const { scopes } = (manifest as unknown as { rights: { scopes: Record<string, unknown>[] } }).rights
+    const allowed = scopes.filter((scope) => scope.verbatim_redistribution_allowed === true)
+    expect(allowed.map((scope) => scope.applies_to)).toEqual(['United States'])
+    for (const field of ['license', 'notice']) expect(manifest[field], field).toContain('does not say who made the index')
+  })
+
   it('has every entry and reference of the transcription', () => {
     expect(index.parts.map(({ title }) => title)).toEqual(['General Index', 'Index of Legislation'])
     const lines = source.trimEnd().split('\n').filter((line) => !/^[@#]/.test(line))
