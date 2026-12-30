@@ -38,7 +38,7 @@ load()
     </p>
     <p>
       You can read the complete Arabic text by surah, ayah or page, with English, Indonesian and Japanese translations if you choose them under
-      “Display”, and search them, online or offline. You can look up the grammar and the root of every word. You can also bookmark ayahs, and write private notes and a study journal.
+      “Display”, and search them, online or offline. You can look up the grammar and the root of every word, and find ayahs by theme. You can also bookmark ayahs, and write private notes and a study journal.
     </p>
     <p>
       Version {{ version }}.
@@ -56,7 +56,7 @@ load()
 
     <h2>Offline reading and installation</h2>
     <p>
-      Ayah saves the whole Qur'an, its font, the English translation, the text for searching, the word information, and the application on your device
+      Ayah saves the whole Qur'an, its font, the English translation, the text for searching, the word information, the themes, and the application on your device
       during the first visit. Other translations are saved when you choose them.
       <RouterLink to="/offline">Choose which translations are saved</RouterLink>. The bottom of every page says when it is ready to read offline. Browsers can delete this data, for example after a long time
       without a visit. Ayah then saves it again when you are online.
@@ -187,6 +187,21 @@ load()
         <a href="https://github.com/bowo-prasetyo/ayah/blob/main/docs/data-sources/word-data.md">How the source was chosen and compared</a>
       </p>
 
+      <h2>The themes</h2>
+      <p>
+        <RouterLink to="/themes">The themes</RouterLink> are the General Index and the Index of Legislation of
+        <cite>The Meaning of the Glorious Koran</cite>, translated by Marmaduke Pickthall, 1930. They are the selection of this book,
+        not a complete list, and which ayahs belong to a subject is an interpretation. Ayah adds no ayahs of its own.
+      </p>
+      <p>
+        The index was transcribed for Ayah from scans of the printed book. One misprint was corrected, and the verse numbers of the
+        book were changed to those of the Arabic text. Some references seem to be an ayah or two off in the book. They were kept.
+        <strong>No person has reviewed the transcription yet</strong>.
+        <a href="https://github.com/bowo-prasetyo/ayah/blob/main/public/data/themes/pickthall-1930-index/README.md"
+          >How it was made and checked</a
+        >
+      </p>
+
       <h2>The statistics</h2>
       <p>
         <RouterLink to="/statistics">The statistics</RouterLink> are counted in the texts above. Counts of words and letters differ
@@ -213,6 +228,10 @@ load()
         Pickthall's translation is in the public domain in the United States, and where copyright ends 70 years or less
         after the death of the author (1936). Other countries may differ. Some also protect
         an author's right to be named, and to object to changes, after copyright has ended.
+      </p>
+      <p>
+        The subject index of the same book is in the public domain in the United States. The book does not say who made it, so the
+        rights in other countries have not been verified.
       </p>
       <p>
         The Arabic text is set in Scheherazade New, a font by SIL, under the

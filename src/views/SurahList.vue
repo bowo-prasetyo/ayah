@@ -65,6 +65,7 @@ load()
       <RouterLink v-if="!plan || plan.days.length === portionCount(plan)" to="/plan">Reading plan</RouterLink>
       <RouterLink to="/history">Reading history</RouterLink>
       <RouterLink to="/memorize">Memorize<template v-if="readyCount > 0">, {{ readyCount }} to revise</template></RouterLink>
+      <RouterLink to="/themes">Themes</RouterLink>
       <RouterLink to="/statistics">Statistics</RouterLink>
     </p>
     <p v-if="unsavedDrafts.length + unsavedJournalDrafts.length > 0" class="message">

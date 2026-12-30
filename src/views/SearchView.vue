@@ -197,7 +197,10 @@ watch(
       “Display” has more translations. Those that you choose are searched.
     </p>
   </form>
-  <p><RouterLink to="/roots">Find ayahs by the root of a word</RouterLink></p>
+  <p class="reading-links">
+    <RouterLink to="/roots">Find ayahs by the root of a word</RouterLink>
+    <RouterLink to="/themes">Find ayahs by theme</RouterLink>
+  </p>
 
   <p class="search-summary" role="status">{{ summary }}</p>
   <LoadError v-if="status === 'failed'" @retry="search()" />

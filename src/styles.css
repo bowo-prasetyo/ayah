@@ -930,6 +930,40 @@ progress {
   color: var(--muted);
 }
 
+/* Themes */
+
+.themes {
+  margin: 0 0 1.5rem;
+  padding: 0;
+  list-style: none;
+  columns: 18rem;
+  column-gap: 2rem;
+}
+
+.themes li {
+  padding-block: 0.5rem;
+  border-bottom: 1px solid var(--line);
+  break-inside: avoid;
+  overflow-wrap: anywhere;
+}
+
+.themes span,
+.themes p,
+.passage-note {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.themes p,
+.passage-note {
+  margin: 0;
+}
+
+.theme-part {
+  margin: 1.5rem 0 0;
+  overflow-wrap: anywhere;
+}
+
 /* Reading history */
 
 .history h2 {

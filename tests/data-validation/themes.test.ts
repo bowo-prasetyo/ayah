@@ -7,6 +7,7 @@ import {
   bookConverter,
   buildThemes,
   correctIndex,
+  linkIndex,
   parseEntry,
   parseIndex,
   parseReferences,
@@ -16,7 +17,7 @@ import {
 } from '../../scripts/generate-data/themes.ts'
 import { TRANSLATION_DIR } from '../../scripts/generate-data/translation.ts'
 import type { GeneratedMetadata } from '../../src/types/quran.ts'
-import type { ThemeEntry, ThemeIndex } from '../../src/types/themes.ts'
+import type { Theme, ThemeEntry, ThemeIndex } from '../../src/types/themes.ts'
 import type { GeneratedTranslationSurah } from '../../src/types/translation.ts'
 
 const read = (path: string) => readFileSync(join(THEMES_DIR, path), 'utf8')
@@ -31,7 +32,7 @@ const metadata = JSON.parse(readFileSync(join(DATA_DIR, 'metadata.json'), 'utf8'
 const convert = await bookConverter()
 
 const withBelow = (entries: ThemeEntry[]): ThemeEntry[] => entries.flatMap((entry) => [entry, ...withBelow(entry.entries ?? [])])
-const [general, legislation] = index.parts.map(({ entries }) => entries) as [ThemeEntry[], ThemeEntry[]]
+const [general, legislation] = index.parts.map(({ themes }) => themes) as [Theme[], Theme[]]
 const all = withBelow([...general, ...legislation])
 const find = (heading: string, entries = general) => entries.find((entry) => entry.heading === heading)!
 const translation = new Map<number, string[]>()
@@ -92,17 +93,40 @@ describe('index of Pickthall 1930', () => {
     }
   })
 
-  it('refers only to headings that exist', () => {
-    // The book writes "see Safâ (As)" and "Safa (As- and Al-Marwah)".
-    const plain = (text: string) => text.normalize('NFD').replaceAll(/\p{M}/gu, '').replaceAll(/[-()]/g, ' ').trim().split(/\s+/)[0]
-    for (const [entries, targets] of [[general, [...general, ...legislation]], [legislation, legislation]] as const) {
-      const headings = new Set(targets.map(({ heading }) => plain(heading)))
-      for (const { heading, see = [] } of withBelow([...entries])) {
-        for (const target of see) {
-          expect(target === 'Legislation' || headings.has(plain(target)), `${heading}: ${target}`).toBe(true)
-        }
+  it('links every reference to another heading with one that has ayahs', () => {
+    const page = (part: string, id: string) => index.parts.find((other) => other.id === part)?.themes.find((theme) => theme.id === id)
+    for (const { heading, see = [] } of all) {
+      for (const { text, part, id } of see) {
+        const target = page(part, id)
+        expect(target, `${heading}: ${text}`).toBeDefined()
+        expect(target!.references.length + (target!.entries?.length ?? 0), `${heading}: ${text}`).toBeGreaterThan(0)
       }
     }
+    // Where the words of the book do not lead there directly.
+    const expected: [string, string][] = [
+      ['Al-Lât', 'general/lat-al'],
+      ['Daughters', 'legislation/children'],
+      ['People of the Scriptures', 'general/scripture-people-of-the'],
+      ['Poor-due', 'legislation/zakah-az'],
+      ['War', 'legislation/war-and-fighting'],
+    ]
+    for (const [heading, address] of expected) expect(find(heading).see!.map(({ part, id }) => `${part}/${id}`), heading).toEqual([address])
+    expect(find('Israel').entries![0]!.see![0]!.id).toBe('children-the-of-israel')
+  })
+
+  it('has a page for every main heading, and one link where the book only refers to another one', () => {
+    for (const { themes } of index.parts) {
+      expect(new Set(themes.map(({ id }) => id)).size).toBe(themes.length)
+      for (const { id, heading, references, entries, see } of themes) {
+        expect(id, heading).toMatch(/^[a-z]+(-[a-z]+)*$/)
+        if (references.length === 0 && !entries) expect(see, heading).toHaveLength(1)
+      }
+    }
+  })
+
+  it('marks the explanations of Ayah as such', () => {
+    expect(all.filter(({ note }) => note).map(({ heading }) => heading)).toEqual(['foretell birth of Jesus'])
+    expect(source).not.toContain('about angels in general')
   })
 
   it('names ayahs that speak of the subject, in the numbering of the Arabic text', () => {
@@ -190,6 +214,14 @@ describe('reading an index', () => {
     expect(parseEntry('Ezekiel, see footnote II. 259', convert).references).toEqual([{ surah: 2, from: 259, to: 259, footnote: true }])
     expect(parseEntry('Zakâh (Az), II. 43, footnote.', convert).references).toEqual([{ surah: 2, from: 43, to: 43, footnote: true }])
     expect(parseEntry('Mary, Mother of Jesus, II. 87', convert).heading).toBe('Mary, Mother of Jesus')
+  })
+
+  it('stops at a link that does not lead to one heading', () => {
+    const link = (text: string) => linkIndex(parseIndex(`# General Index\n${text}`, convert))
+    expect(link('Man, II. 1\nPeople, see Man\n')[0]!.themes[1]!.see).toEqual([{ text: 'Man', part: 'general', id: 'man' }])
+    expect(() => link('People, see Man\n')).toThrow('leads to 0 headings')
+    expect(() => link('Man (old), II. 1\nMan (new), II. 1\nPeople, see Man\n')).toThrow('leads to 2 headings')
+    expect(() => link('Man, II. 1\n(Man), II. 1\n')).toThrow('the same address')
   })
 
   it('stops at lines that do not fit', () => {

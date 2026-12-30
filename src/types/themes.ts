@@ -5,18 +5,35 @@ export interface ThemeIndex {
 }
 
 export interface ThemePart {
+  /** For the address of a page. */
+  id: string
   title: string
-  entries: ThemeEntry[]
+  themes: Theme[]
 }
 
 export interface ThemeEntry {
   /** As printed. */
   heading: string
   references: ThemeReference[]
-  /** Other headings that the book refers to, as printed. "Legislation" is the second part. */
-  see?: string[]
+  see?: ThemeLink[]
   /** What the book lists below the heading. */
   entries?: ThemeEntry[]
+  /** An explanation by Ayah, which is not in the book. */
+  note?: string
+}
+
+/** A main heading. */
+export interface Theme extends ThemeEntry {
+  /** For the address of its page. Unique in its part. */
+  id: string
+}
+
+/** Another heading that the book refers to. */
+export interface ThemeLink {
+  /** As printed. "Legislation" is the second part. */
+  text: string
+  part: string
+  id: string
 }
 
 /** Ayahs in the numbering of the Arabic text. */

@@ -47,6 +47,7 @@
   "file": "source/index.txt",
   "source_checksum": "sha256:ed685c405e8fe0c1156be5ff7761e82ef57a544882f076e873bab847a3ef309f",
   "corrections_file": "source/corrections.json",
+  "notes_file": "source/notes.json",
   "ayah_numbering": "The index uses the verse numbers of the book. index.json has the numbers of the Arabic text, converted with alignment.json of the translation.",
   "scans": [
     {
