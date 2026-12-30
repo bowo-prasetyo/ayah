@@ -51,7 +51,7 @@ load()
       you start them) are saved only on this device.
       They are not encrypted: anyone who can use this browser can read them, and so can other websites published under the same
       address, {{ host }}. Browsers can delete them, so export your
-      <RouterLink to="/notebook">notebook</RouterLink> regularly. The website is hosted by GitHub, which may record visits as any web host does.
+      <RouterLink to="/notebook">notebook</RouterLink> regularly. If you share a collection, its name and ayahs are in the link or file that you pass on, and nothing else. The website is hosted by GitHub, which may record visits as any web host does.
     </p>
 
     <h2>Offline reading and installation</h2>

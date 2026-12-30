@@ -242,6 +242,10 @@ export const findCollection = (name: string) => collections.value.find((known) =
 export const setCollection = (at: AyahRef, name: string, included: boolean) =>
   saveEntry(at, (saved) => withCollection(saved, findCollection(name)?.name ?? name, included, new Date()))
 
+const isInside = (name: string) => (entry: Entry) => entry.collections.some((other) => nameKey(other) === nameKey(name))
+/** The ayahs of a collection, and nothing else about them. */
+export const ayahsIn = (name: string): AyahRef[] => [...entries.values()].filter(isInside(name)).map(({ surah, ayah }) => ({ surah, ayah }))
+
 /** Puts several ayahs into a collection, all or none, and returns its name as it is written there. */
 export async function addToCollection(ayahs: AyahRef[], name: string) {
   const known = findCollection(name)?.name ?? name
@@ -252,7 +256,7 @@ export async function addToCollection(ayahs: AyahRef[], name: string) {
 
 /** Changes every ayah of a collection, all or none. */
 function changeCollection(name: string, change: (entry: Entry) => Entry) {
-  const inside = [...entries.values()].filter((entry) => entry.collections.some((other) => nameKey(other) === nameKey(name)))
+  const inside = [...entries.values()].filter(isInside(name))
   return save({ entries: inside.map((at) => ({ ref: at, change: (saved = emptyEntry(at)) => change(saved) })) })
 }
 export const renameCollection = (from: string, to: string) =>

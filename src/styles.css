@@ -964,6 +964,21 @@ progress {
   overflow-wrap: anywhere;
 }
 
+/* Sharing */
+
+.shared-name {
+  margin-bottom: 0;
+  overflow-wrap: anywhere;
+}
+
+#share-link {
+  width: 100%;
+}
+
+#share-link + .passage-note {
+  margin-block: 0.5rem 0.75rem;
+}
+
 /* Reading history */
 
 .history h2 {

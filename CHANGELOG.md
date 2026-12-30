@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.15.0 (December 2026)
+
+- **Share a collection.** Each collection has a "Share" button, for a link or a file. Others get only its name and its ayahs. Your notes, bookmarks and everything else stay private.
+- A shared collection is shown first, and is saved only if the reader adds it. Ayah says that it has not checked it.
+- Known limits: later changes to a collection are not shared. On an iPhone, a link can open in Safari, which may store its data separately from Ayah on the home screen. Then use a file. This has not been tested on a real iPhone.
+
 ## 1.14.0 (December 2026)
 
 - **Find ayahs by theme.** The new page "Themes" has the 322 headings of the subject index in a book of 1930, *The Meaning of the Glorious Koran*, translated by Marmaduke Pickthall. Each heading shows its ayahs. This is the selection of one book, not a complete list.

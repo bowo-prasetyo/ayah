@@ -7,7 +7,7 @@ title: "Ayah: an open-source, offline-first Qur'an study environment"
 authors:
   - family-names: Prasetyo
     given-names: Bowo
-version: 1.14.0
+version: 1.15.0
 date-released: 2026-12-30
 identifiers:
   - type: doi
