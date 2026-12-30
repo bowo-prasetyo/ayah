@@ -1,4 +1,5 @@
 import { computed, ref, shallowReactive, shallowRef } from 'vue'
+import { offerFile } from '../services/download.ts'
 import { changeNotebook, deleteAll, readAll, type Changes } from '../services/notebook-db.ts'
 import {
   complete,
@@ -305,13 +306,8 @@ export async function exportNotebook(withProgress: boolean): Promise<{ name: str
   const progress = withProgress ? { plan: readPlan(), passages: readPassages() } : NO_PROGRESS
   const saved = { ...(await readAll()), ...progress }
   const now = new Date()
-  const url = URL.createObjectURL(new Blob([writeNotebook(saved, now)], { type: 'application/json' }))
-  const link = document.createElement('a')
-  link.href = url
   const name = `ayah-notebook-${now.toISOString().slice(0, 10)}.json`
-  link.download = name
-  link.click()
-  setTimeout(() => URL.revokeObjectURL(url), 60_000)
+  offerFile(name, writeNotebook(saved, now), 'application/json')
   const exported = copyOf(saved, now.toISOString())
   return { name, copy: withProgress ? exported : withEarlierProgress(exported, copy.value) }
 }

@@ -8,7 +8,7 @@
 **Deployment:** Static website / Progressive Web Application (PWA)  
 **Proposed frontend:** Vue 3 + TypeScript  
 **Application license:** MIT  
-**Version:** 1.12.2  
+**Version:** 1.13.0  
 **Date:** December 2026
 
 ---
@@ -442,6 +442,16 @@ Everything is counted on the device, from the files that the app shows. There is
 
 - Every list explains its rule, and the page says that other sources count differently and that a number says nothing about importance or meaning.
 - The tests compare the counts with values from outside the project where they are known: the letters of surahs 1 (139) and 112 (47), and the words of seven roots on the website of the corpus.
+
+### Download as CSV
+
+**Status:** Implemented in version 1.13.0.
+
+- Each list can be downloaded as a CSV file with a name such as `ayah-1.13.0-roots.csv`. It has the whole list, also when the page is filtered. The files of surahs and juz have ayahs, words and letters.
+- The table comes first, with the names of the columns in the first row. After an empty line, lines that start with `#` give the rules, the version of Ayah, and the complete copyright notices of the sources. Programs for statistics can skip these lines, for example with `comment="#"` in pandas and `comment.char="#"` in R.
+- The file is UTF-8 with a byte order mark, because Excel shows Arabic incorrectly without it. All numbers are whole. Shares are left out, because spreadsheets in some languages read "4.6" as a date or a text, and the file says what they are shares of.
+- The file has no date, so the same version of Ayah always makes the same file.
+- Where the comma is the decimal sign, for example in Indonesian, Excel can show a CSV file in one column when it is opened directly. It then has to be imported with "Data", "From Text/CSV".
 
 ## 4.8 Memorization Mode (Hifz)
 
@@ -1623,6 +1633,7 @@ The following decisions should be established before implementation:
 43. The Japanese translation is the one by Saeed Sato from QuranEnc.com. Its stars are kept, although the glossary they refer to is not available, because the terms forbid changes. The reader is told. It was saved for offline reading for everyone until version 1.12.0 (decision 45).
 44. Readers can choose several translations. They always appear in the same order, whatever was chosen first, and together, so that the text moves only once. A search finds an ayah if one of the chosen translations has all the words; words from different translations are not combined. One that cannot be loaded is named and does not hide the others. A search says which translation it could not search, so that "No ayah found" is not misunderstood.
 45. The Indonesian and Japanese translations are saved for offline reading when the reader first shows them, or on request, and stay until the reader removes them. English is always saved, because search uses it when no translation is chosen. What is saved is itself the record of the choice, so there is no second list that could differ from it. The service worker saves one only when a page has asked to keep it, and otherwise only passes it on. Browsers can stop a service worker at any time, and then it forgets such requests, but never saves something that was removed. Readers of earlier versions keep what they have. "Ready to read offline" now covers everything that is always saved, and names a chosen translation that is missing. All open tabs share the display settings, so that no tab asks for a translation that the reader has removed in another.
+46. The statistics can be downloaded as CSV, so that others can use and check the numbers. The rules and notices are in the file itself, because a file is passed on without the page. They stand below the table and not above it, so that a spreadsheet opens with the table.
 
 The following questions are still open:
 
