@@ -15,7 +15,11 @@ It has 457 entries, of which 322 are main headings, and 1,424 references.
 
 ## Rights
 
-The index is part of the book, and `manifest.json` states the same rights as for the [translation](../../translations/en/pickthall-1930/README.md), together with where they apply. The book does not say who made the index. The Ayah project claims no rights in the transcription.
+The index is in the public domain in the United States, because the book was published in 1930.
+
+**For other countries, the rights are not verified.** The book does not say who made the index, and the translator's foreword does not mention it. Many countries count from the death of the author. For the [translation](../../translations/en/pickthall-1930/README.md) that is 1936, but for the index only if Pickthall made it too. That is likely, but not shown. `manifest.json` therefore claims less for the index than for the translation. This is not legal advice.
+
+The Ayah project claims no rights in the transcription.
 
 ## How it was made and checked
 

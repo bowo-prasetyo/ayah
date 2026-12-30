@@ -91,6 +91,12 @@ The data stays in files of its own and is not part of Ayah's source code, which 
 - **Files:** `public/data/translations/en/pickthall-1930/`, transcribed for Ayah from [scans of the book](https://archive.org/details/dli.ministry.16944). The method and the changes are described in the README of that folder
 - **Rights:** Public domain in the United States, and where copyright ends 70 years or less after the author's death (1936). Other countries may differ, and some protect an author's right to be named after copyright has ended. Please name the translator and the edition everywhere. This is not legal advice
 
+## Subject index of the same book
+
+- **Work:** General Index and Index of Legislation of *The Meaning of the Glorious Koran*, translated by Marmaduke Pickthall, first edition, 1930
+- **Files:** `public/data/themes/pickthall-1930-index/`, transcribed for Ayah from [scans of the book](https://archive.org/details/dli.ministry.16944). The method and the changes are described in the README of that folder
+- **Rights:** Public domain in the United States. The book does not say who made the index, so the rights in other countries have not been verified. Please name the book, its translator and the edition everywhere. This is not legal advice
+
 ## Indonesian and Japanese translations from QuranEnc.com
 
 - **Work:** Indonesian translation of the meanings of the Qur'an, issued by the Ministry of Religious Affairs of the Republic of Indonesia, developed under the supervision of Rowwad Translation Center

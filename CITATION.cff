@@ -1,7 +1,7 @@
 # How to cite Ayah. GitHub shows this under "Cite this repository". Change version and date-released with every release.
 # "doi" is only for the archive of exactly this version. Remove it for a version that is not archived on Zenodo.
 cff-version: 1.2.0
-message: If you use Ayah or its statistics, please cite it as below, with the version that you used. Please also cite the sources of the text and the word information, which are listed under references.
+message: If you use Ayah or its statistics, please cite it as below, with the version that you used. Please also cite the sources of what you used, such as the text, the word information, a translation or the subject index. The main sources are listed under references.
 type: software
 title: "Ayah: an open-source, offline-first Qur'an study environment"
 authors:
@@ -41,3 +41,15 @@ references:
     version: "0.4"
     year: 2011
     url: http://corpus.quran.com
+  - type: book
+    title: The Meaning of the Glorious Koran
+    authors:
+      - family-names: Pickthall
+        given-names: Marmaduke
+    edition: First edition
+    publisher:
+      name: George Allen & Unwin
+      city: London
+    year: 1930
+    url: https://archive.org/details/dli.ministry.16944
+    notes: Pickthall is the translator. Ayah uses the translation and, after version 1.13.0, the subject index. The book does not say who made the index.

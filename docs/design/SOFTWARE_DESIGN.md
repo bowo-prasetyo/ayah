@@ -1573,6 +1573,7 @@ The original Qur'an text will remain protected from accidental modification, whi
 | MASAQ | Not used: no roots or dictionary forms | CC BY-NC 3.0 |
 | Q-RAN | Linguistic data and research | CC BY 4.0 for its identified data; upstream restrictions apply |
 | Pickthall 1930 | English translation | Public domain in the United States and where copyright ends 70 years or less after the author's death; transcribed from the first edition |
+| Pickthall 1930, index | Themes | Public domain in the United States; not verified elsewhere, because the book does not say who made the index |
 | LPMQ, Kemenag | Indonesian translation (2019) | Not used; it would need permission from LPMQ |
 | QuranEnc | Indonesian (Ministry of Religious Affairs, version 1.0.1) and Japanese (Saeed Sato, version 1.0.13) translations | Republishing allowed under conditions |
 | Tokyo Camii Publishing | Japanese translation | Permission required unless otherwise licensed |
@@ -1640,13 +1641,14 @@ The following decisions should be established before implementation:
 44. Readers can choose several translations. They always appear in the same order, whatever was chosen first, and together, so that the text moves only once. A search finds an ayah if one of the chosen translations has all the words; words from different translations are not combined. One that cannot be loaded is named and does not hide the others. A search says which translation it could not search, so that "No ayah found" is not misunderstood.
 45. The Indonesian and Japanese translations are saved for offline reading when the reader first shows them, or on request, and stay until the reader removes them. English is always saved, because search uses it when no translation is chosen. What is saved is itself the record of the choice, so there is no second list that could differ from it. The service worker saves one only when a page has asked to keep it, and otherwise only passes it on. Browsers can stop a service worker at any time, and then it forgets such requests, but never saves something that was removed. Readers of earlier versions keep what they have. "Ready to read offline" now covers everything that is always saved, and names a chosen translation that is missing. All open tabs share the display settings, so that no tab asks for a translation that the reader has removed in another.
 46. The statistics can be downloaded as CSV, so that others can use and check the numbers. The rules and notices are in the file itself, because a file is passed on without the page. They stand below the table and not above it, so that a spreadsheet opens with the table.
-47. The themes come from the subject index of the 1930 book, because choosing the ayahs of a theme is an interpretation, which should have a named and checkable source. It is in the public domain in the same places as the translation. Modern lists of topics were not used, because for those that were found, it could not be established who chose the ayahs, or under which terms. The index is transcribed as printed. Only a reference to a verse that does not exist was corrected.
+47. The themes come from the subject index of the 1930 book, because choosing the ayahs of a theme is an interpretation, which should have a named and checkable source. It is in the public domain in the United States. For other countries the rights are not verified, because the book does not say who made the index; the date for the translation (1936) applies only if Pickthall made the index too. Modern lists of topics were not used, because for those that were found, it could not be established who chose the ayahs, or under which terms. The index is transcribed as printed. Only a reference to a verse that does not exist was corrected.
 
 The following questions are still open:
 
 1. Review of the five recorded differences (three in code points, 15:7 in word spacing, 17:7 in font rendering), the comparison rules, and the drawing of the text in Scheherazade New by someone qualified in Qur'anic orthography.
 2. Review of a sample of the transcribed translation, against the 1930 book, by someone who knows Pickthall's translation.
 3. Review of the transcribed subject index against the 1930 book.
-4. Whether Ayah's Arabic text needs a certificate of verification in Indonesia.
+4. Who made the index of the 1930 book, and with that its rights outside the United States.
+5. Whether Ayah's Arabic text needs a certificate of verification in Indonesia.
 
 **End of Design Document**
