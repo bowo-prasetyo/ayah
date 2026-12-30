@@ -12,6 +12,7 @@ import PracticeView from './views/PracticeView.vue'
 import RootsView from './views/RootsView.vue'
 import RootView from './views/RootView.vue'
 import SearchView from './views/SearchView.vue'
+import SharedView from './views/SharedView.vue'
 import StatisticsView from './views/StatisticsView.vue'
 import SurahList from './views/SurahList.vue'
 import SurahReader from './views/SurahReader.vue'
@@ -81,6 +82,12 @@ export const router = createRouter({
     { path: '/plan', name: 'plan', component: PlanView },
     { path: '/history', name: 'history', component: HistoryView },
     { path: '/notebook', name: 'notebook', component: NotebookView, props: ({ query }) => ({ collection: [query.in].flat()[0] ?? '' }) },
+    {
+      path: '/shared',
+      name: 'shared',
+      component: SharedView,
+      props: ({ query }) => ({ name: [query.name].flat()[0] ?? '', ayahs: [query.ayahs].flat()[0] ?? '' }),
+    },
     { path: '/journal', name: 'journal', component: JournalView },
     { path: '/about', name: 'about', component: AboutAyah },
     { path: '/:path(.*)*', name: 'not-found', component: NotFound },

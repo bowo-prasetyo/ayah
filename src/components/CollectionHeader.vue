@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { nextTick, ref, useTemplateRef, watch } from 'vue'
 import { useRouter } from 'vue-router'
+import ShareCollection from './ShareCollection.vue'
 import { cleanName, MAX_NAME_LENGTH, nameKey } from '../services/notebook.ts'
 import { deleteCollection, findCollection, renameCollection } from '../stores/notebook.ts'
 
@@ -12,7 +13,7 @@ const props = defineProps<{
 }>()
 
 const router = useRouter()
-const doing = ref<'rename' | 'delete' | null>(null)
+const doing = ref<'rename' | 'delete' | 'share' | null>(null)
 const newName = ref('')
 const error = ref('')
 const input = useTemplateRef('input')
@@ -40,6 +41,12 @@ async function close() {
   error.value = ''
   await nextTick()
   document.getElementById('rename-collection')?.focus()
+}
+
+async function closeSharing() {
+  doing.value = null
+  await nextTick()
+  document.getElementById('share-collection')?.focus()
 }
 
 async function rename() {
@@ -80,9 +87,11 @@ async function remove() {
   <h2><bdi>{{ name }}</bdi></h2>
   <p>{{ count }} {{ count === 1 ? 'ayah' : 'ayahs' }}</p>
   <div v-if="doing === null" class="choices">
+    <button id="share-collection" type="button" @click="doing = 'share'">Share</button>
     <button id="rename-collection" type="button" @click="startRename">Rename</button>
     <button type="button" @click="doing = 'delete'">Delete collection</button>
   </div>
+  <ShareCollection v-else-if="doing === 'share'" :name="name" @close="closeSharing" />
   <form v-else-if="doing === 'rename'" @submit.prevent="rename">
     <label for="new-name">New name</label>
     <div class="choices">

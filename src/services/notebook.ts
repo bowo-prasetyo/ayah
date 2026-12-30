@@ -60,7 +60,7 @@ const JOURNAL_FIELDS = ['id', 'day', 'text', 'createdAt', 'updatedAt']
 const PLAN_FIELDS = ['id', 'unit', 'amount', 'first', 'days', 'place']
 const PASSAGE_FIELDS = ['surah', 'from', 'to', 'revised', 'next', 'pause']
 /** The numbering that surah and ayah numbers in the file refer to. */
-const NUMBERING = 'Kufan (6,236 ayahs)'
+export const NUMBERING = 'Kufan (6,236 ayahs)'
 
 export const keyOf = ({ surah, ayah }: AyahRef) => `${surah}:${ayah}`
 type Item = Entry | JournalEntry | Plan | Passage
@@ -186,7 +186,8 @@ const isTime = (value: unknown): value is string =>
   !Number.isNaN(Date.parse(value)) &&
   new Date(value).toISOString() === value
 
-const isName = (value: unknown): value is string =>
+/** Whether it is a name as Ayah saves it. */
+export const isName = (value: unknown): value is string =>
   typeof value === 'string' && value !== '' && value === cleanName(value) && [...value].length <= MAX_NAME_LENGTH
 
 function readEntry(value: unknown, position: number, surahs: SurahInfo[]): Entry {

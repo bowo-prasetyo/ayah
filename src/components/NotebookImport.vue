@@ -1,14 +1,18 @@
 <script setup lang="ts">
 import { computed, ref, shallowRef, useTemplateRef } from 'vue'
+import { useRouter } from 'vue-router'
 import { compareNotebooks, MAX_FILE_SIZE, NotebookFileError, readNotebook, type NoteChoice, type PlanChoice } from '../services/notebook.ts'
 import { portionCount } from '../services/plan.ts'
 import { loadMetadata } from '../services/quran-data.ts'
+import { readFile } from '../services/sharing.ts'
 import { passages } from '../stores/memorize.ts'
 import { entries, importNotebook, journal } from '../stores/notebook.ts'
 import { plan } from '../stores/plan.ts'
+import { opened } from '../stores/sharing.ts'
 
 const emit = defineEmits<{ imported: [message: string] }>()
 
+const router = useRouter()
 const input = useTemplateRef('input')
 const error = ref('')
 const read = shallowRef<ReturnType<typeof readNotebook> | null>(null)
@@ -38,7 +42,13 @@ async function choose() {
   try {
     if (file.size > MAX_FILE_SIZE) throw new NotebookFileError('The file is too large to be a notebook exported from Ayah.')
     const text = await file.text()
-    read.value = readNotebook(text, (await loadMetadata()).surahs)
+    const { surahs } = await loadMetadata()
+    const shared = readFile(text, surahs)
+    if (shared) {
+      // A collection from someone else has its own page, which shows it before anything is saved.
+      opened.value = shared
+      await router.push({ name: 'shared' })
+    } else read.value = readNotebook(text, surahs)
   } catch (reason) {
     error.value = reason instanceof NotebookFileError ? reason.message : 'The file could not be read.'
   } finally {

@@ -7,7 +7,7 @@
 
 An open-source Qur'an study environment that runs entirely in the browser and is designed to be offline-first.
 
-Read the complete Qur'an by surah, juz, hizb, ayah or page of the Medina Mushaf, with optional English, Indonesian and Japanese translations, one at a time or together. Ayah has search in Arabic and in the translations, the grammar and root of every word, statistics with the way they are counted, themes from the subject index of a book of 1930, light and dark colours and text settings, private bookmarks, notes, collections and a study journal, help with memorizing, optional reading plans, an export and import of all these, an optional reading history, and offline reading. It has no accounts, ads or tracking.
+Read the complete Qur'an by surah, juz, hizb, ayah or page of the Medina Mushaf, with optional English, Indonesian and Japanese translations, one at a time or together. Ayah has search in Arabic and in the translations, the grammar and root of every word, statistics with the way they are counted, themes from the subject index of a book of 1930, light and dark colours and text settings, private bookmarks, notes, collections that can be shared and a study journal, help with memorizing, optional reading plans, an export and import of all these, an optional reading history, and offline reading. It has no accounts, ads or tracking.
 
 **Open it at <https://bowo-prasetyo.github.io/ayah/>.** The [changelog](CHANGELOG.md) lists what is new and the known limits. See the [design document](docs/design/SOFTWARE_DESIGN.md) and the [brand guide](docs/design/BRAND.md).
 

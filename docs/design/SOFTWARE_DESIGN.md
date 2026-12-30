@@ -8,7 +8,7 @@
 **Deployment:** Static website / Progressive Web Application (PWA)  
 **Proposed frontend:** Vue 3 + TypeScript  
 **Application license:** MIT  
-**Version:** 1.14.0  
+**Version:** 1.15.0  
 **Date:** December 2026
 
 ---
@@ -357,7 +357,7 @@ The application must distinguish editorial classification from automatically gen
 - The book often says "and following" without an end. Ayah shows the first ayah and says so, and does not guess the end.
 - A passage of more than 5 ayahs shows its first 3 and continues in the reader.
 - Where the book refers to another heading, the page links to it. An explanation by Ayah is marked as a note by Ayah.
-- The ayahs of a theme can be copied to a private collection. After "and following", only the first ayah is copied. The copy belongs to the reader, and does not change with the theme.
+- The ayahs of a theme can be copied to a private collection. After "and following", only the first ayah is copied. The copy belongs to the reader, does not change with the theme, and can be shared (Section 4.6).
 - The page says that this is the selection of one book, that no person has reviewed the transcription, and which subjects are missing.
 - The index is saved for offline reading for everyone, because it is small (77 kB).
 
@@ -399,6 +399,10 @@ No personal notes may be transmitted to external services.
 - An import only adds. Before anything changes, the reader sees what is new. If notes differ, the reader chooses between both texts (the default), the notes on the device, and the notes in the file. Importing the same file twice changes nothing.
 - There is only one reading plan. If the file has another one, the reader chooses, and the plan on the device is the default. Of the same plan, the one with more read is kept. Of the same passage, the one that was revised last is kept.
 - The plan and the passages are not in the same database as the notebook. An import saves them first, and puts them back if saving the rest fails.
+- A collection can be shared since version 1.15.0, as a link or a file. Both contain only its name and its ayahs. Notes are left out, because they would be mixed with the notes of the receiver.
+- The link has everything after "#", for example `#/shared?name=Prayer&ayahs=2:43-44`. Browsers do not send this part to the web server, but whoever sees the link can read it. Links of more than 2,000 characters are not offered, because some apps cut them off.
+- The receiver sees the ayahs before anything is saved. The page says that Ayah has not checked the selection and does not know who made it. There is no free message, because anyone could then show a text of their own under Ayah's address.
+- A link or file is refused as a whole if any ayah does not exist, appears twice or is not understood.
 - The start page reminds the reader to export when a bookmark or note has had no copy for a week.
 - Ayah counts something as copied only if the reader confirms to have the file, because browsers do not tell whether a download was kept. It records which version of each entry the file contains, not only the time: an entry can be saved during an export, and clocks can be set back. When in doubt, Ayah reminds once more.
 - The notebook is not encrypted. The application tells the reader that anyone who can use the browser can read it, and so can other websites of the same origin (Section 6.3). Another database name or encryption would not change that, because those websites could also read the key. Only a separate origin does.
@@ -1535,7 +1539,7 @@ The recommended MVP includes:
 - Offline PWA support.
 - Dataset attribution and validation.
 
-This corresponds to Phases 1 to 4 of the roadmap. Word Explorer, comparative translation, themes, statistics, Hifz, and reading plans are not part of it. Reading plans were added in version 1.4.0, and memorizing in version 1.5.0. Both are part of an export since version 1.6.0. Word Explorer was added in version 1.7.0, statistics in version 1.8.0, the comparison of translations in version 1.11.0, and themes in version 1.14.0.
+This corresponds to Phases 1 to 4 of the roadmap. Word Explorer, comparative translation, themes, statistics, Hifz, and reading plans are not part of it. Reading plans were added in version 1.4.0, and memorizing in version 1.5.0. Both are part of an export since version 1.6.0. Word Explorer was added in version 1.7.0, statistics in version 1.8.0, the comparison of translations in version 1.11.0, themes in version 1.14.0, and sharing collections in version 1.15.0.
 
 **Status:** Implemented as version 1.0.0. The items above were checked on the published website in Chromium. These parts of Phases 1 to 4 are not in it:
 
@@ -1647,6 +1651,7 @@ The following decisions should be established before implementation:
 45. The Indonesian and Japanese translations are saved for offline reading when the reader first shows them, or on request, and stay until the reader removes them. English is always saved, because search uses it when no translation is chosen. What is saved is itself the record of the choice, so there is no second list that could differ from it. The service worker saves one only when a page has asked to keep it, and otherwise only passes it on. Browsers can stop a service worker at any time, and then it forgets such requests, but never saves something that was removed. Readers of earlier versions keep what they have. "Ready to read offline" now covers everything that is always saved, and names a chosen translation that is missing. All open tabs share the display settings, so that no tab asks for a translation that the reader has removed in another.
 46. The statistics can be downloaded as CSV, so that others can use and check the numbers. The rules and notices are in the file itself, because a file is passed on without the page. They stand below the table and not above it, so that a spreadsheet opens with the table.
 47. The themes come from the subject index of the 1930 book, because choosing the ayahs of a theme is an interpretation, which should have a named and checkable source. It is in the public domain in the United States. For other countries the rights are not verified, because the book does not say who made the index; the date for the translation (1936) applies only if Pickthall made the index too. Modern lists of topics were not used, because for those that were found, it could not be established who chose the ayahs, or under which terms. The index is transcribed as printed. Only a reference to a verse that does not exist was corrected.
+48. A shared collection has its own small format, and not that of an export, so that private content cannot be in it by mistake. It is a link first of all, because files are hard to open on a phone, and a file where a link is too long or opens in another browser.
 
 The following questions are still open:
 
