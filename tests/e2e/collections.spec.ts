@@ -56,9 +56,38 @@ test('undoes a mistake while the form is open', async ({ page }) => {
   const box = form(page, '112:1').getByRole('checkbox', { name: 'Prayer' })
   await expect(box).toBeFocused()
   await box.uncheck()
-  await expect(page.locator('#ayah-1 [data-collections]')).toHaveCount(0)
   await box.check()
   await page.getByRole('button', { name: 'Done' }).click()
+  await expect(page.locator('#ayah-1 [data-collections] a')).toHaveText('Prayer')
+})
+
+test('shows the last choice while an earlier one is still being saved', async ({ page }) => {
+  await page.goto('./#/112')
+  await collect(page, '112:1', 'Prayer')
+  await open(page, '112:1')
+  const box = form(page, '112:1').getByRole('checkbox', { name: 'Prayer' })
+  // Two clicks before the first is saved. Afterwards, Ayah must not set the box to anything but the last choice.
+  const shown = await box.evaluate(async (element: HTMLInputElement) => {
+    const { get, set } = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'checked')!
+    const values: boolean[] = []
+    element.click()
+    element.click()
+    values.push(element.checked)
+    Object.defineProperty(element, 'checked', {
+      configurable: true,
+      get,
+      set(value: boolean) {
+        values.push(value)
+        set!.call(this, value)
+      },
+    })
+    await new Promise((resolve) => setTimeout(resolve, 1000))
+    return values
+  })
+  expect(new Set(shown)).toEqual(new Set([true]))
+  await page.getByRole('button', { name: 'Done' }).click()
+  await expect(page.locator('#ayah-1 [data-collections] a')).toHaveText('Prayer')
+  await page.reload()
   await expect(page.locator('#ayah-1 [data-collections] a')).toHaveText('Prayer')
 })
 

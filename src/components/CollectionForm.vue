@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, useTemplateRef } from 'vue'
+import { computed, onMounted, ref, shallowReactive, useTemplateRef } from 'vue'
 import { cleanName, keyOf, MAX_NAME_LENGTH, nameKey } from '../services/notebook.ts'
 import { collections, entries, setCollection } from '../stores/notebook.ts'
 
@@ -31,10 +31,18 @@ async function set(collection: string, included: boolean) {
   }
 }
 
+/** What the reader has chosen last, until it is saved. An earlier choice that is saved meanwhile must not change the box. */
+const choices = shallowReactive(new Map<string, { included: boolean }>())
+const isShownIn = (collection: string) => choices.get(nameKey(collection))?.included ?? isIn(collection)
+
 async function toggle(collection: string, event: Event) {
   const box = event.target as HTMLInputElement
-  await set(collection, box.checked)
-  // If it could not be saved, nothing has changed that would correct the box.
+  const choice = { included: box.checked }
+  choices.set(nameKey(collection), choice)
+  await set(collection, choice.included)
+  if (choices.get(nameKey(collection)) !== choice) return
+  choices.delete(nameKey(collection))
+  // If it could not be saved, nothing may have changed that would correct the box.
   box.checked = isIn(collection)
 }
 
@@ -53,7 +61,7 @@ onMounted(() => (first.value?.[0] ?? input.value)?.focus())
     <fieldset v-if="names.length > 0">
       <legend class="note-label">Collections of {{ key }}</legend>
       <label v-for="collection in names" :key="collection">
-        <input ref="first" type="checkbox" :checked="isIn(collection)" @change="toggle(collection, $event)" />
+        <input ref="first" type="checkbox" :checked="isShownIn(collection)" @change="toggle(collection, $event)" />
         <bdi>{{ collection }}</bdi>
       </label>
     </fieldset>
