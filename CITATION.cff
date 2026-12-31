@@ -9,7 +9,11 @@ authors:
     given-names: Bowo
 version: 1.15.0
 date-released: 2026-12-30
+doi: 10.5281/zenodo.25821589
 identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25821589
+    description: Archive of version 1.15.0
   - type: doi
     value: 10.5281/zenodo.25779291
     description: Archive of version 1.13.0
